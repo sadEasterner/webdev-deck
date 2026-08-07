@@ -1,0 +1,271 @@
+--- PAGE 1 ---
+Build Your First Interactive 
+Profile Card
+HTML, CSS & JavaScript — working together to create something real.
+🏗️ HTML
+Creates the structure
+🎨 CSS
+Adds style & color
+⚡ JavaScript
+Makes it interactive
+By the end of class, you'll have built a real, working profile card 
+for Sara Ahmadi — a beginner web developer.
+
+
+--- PAGE 2 ---
+The Three Languages Work Together
+Think of building a house. Each language has a distinct, essential role.
+HTML — The Structure
+Walls, floors, and rooms. HTML defines 
+what exists on the page — headings, 
+images, buttons, and text.
+CSS — The Decoration
+Paint, furniture, and style. CSS controls 
+how everything looks — colors, fonts, 
+spacing, and layout.
+JavaScript — The Electricity
+Lights, switches, and moving parts. 
+JavaScript makes things respond — 
+clicks, counters, and live updates.
+🔍 Try it: Open browser DevTools on any webpage and spot the three languages in action.
+2
+
+
+--- PAGE 3 ---
+Create Your First HTML Page
+Every page starts here
+Save this file as index.html. The browser reads it top to bottom.
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+   <title>Sara's Profile</title>
+ </head>
+ <body>
+   <h1>Sara Ahmadi</h1>
+   <p>Beginner Web Developer</p>
+ </body>
+</html>
+What each part does
+<!DOCTYPE html>
+Tells the browser: "This is HTML5."
+<head>
+Invisible settings — title, links to CSS.
+<body>
+Everything the user actually sees.
+✏️ Try it: Change the <h1> text, save, and refresh the 
+browser.
+3
+
+
+--- PAGE 4 ---
+Build the Profile Structure with HTML
+Semantic HTML for the card
+<article class="profile-card">
+ <header>
+   <img src="avatar.jpg"
+        alt="Sara Ahmadi" />
+   <h1>Sara Ahmadi</h1>
+   <p>Beginner Web Developer</p>
+ </header>
+ <section>
+   <p>I'm learning how websites
+      are built.</p>
+   <ul>
+     <li>HTML</li>
+     <li>CSS</li>
+     <li>JavaScript</li>
+   </ul>
+ </section>
+ <footer>
+   <button>Follow</button>
+   <a href="#">Contact</a>
+ </footer>
+</article>
+Key HTML concepts
+Opening & Closing Tags
+<p>content</p> — always in pairs.
+Nesting
+Tags inside tags create structure — like 
+folders inside folders.
+Attributes
+class, src, alt, href — extra information on 
+a tag.
+Semantic Tags
+article, header, section, footer — 
+meaningful names, not just divs.
+4
+
+
+--- PAGE 5 ---
+Style the Card with CSS
+CSS anatomy: selector → property → value
+.profile-card {
+ background: #ffffff;
+ border-radius: 16px;
+ box-shadow: 0 4px 24px
+   rgba(109, 40, 217, 0.12);
+ padding: 32px;
+ font-family: 'Inter', sans-serif;
+ color: #1e1b4b;
+}
+h1 {
+ color: #7c3aed;
+ font-size: 1.5rem;
+}
+button {
+ background: #7c3aed;
+ color: white;
+ border-radius: 8px;
+ border: none;
+ padding: 10px 24px;
+}
+What each rule changes
+border-radius
+Rounds the card corners — gives it a modern, 
+soft look.
+box-shadow
+Adds a subtle violet glow — lifts the card off 
+the page.
+color: #7c3aed
+Applies the lavender accent to headings and 
+buttons.
+✏️ Try it: Remove the profile-card class in 
+DevTools and watch the styles disappear.
+5
+
+
+--- PAGE 6 ---
+The CSS Box Model
+Every HTML element is a box. Understanding how boxes are sized is the key to controlling layout.
+A real-world analogy
+📦 Content = Product
+The actual item — Sara's name, 
+photo, or text.
+🫧 Padding = Bubble 
+Wrap
+Space inside the box — keeps 
+content from touching the 
+edges.
+🟫 Border = The Box
+The visible edge around the 
+element.
+📏 Margin = Space 
+Between Boxes
+Pushes this element away from 
+its neighbors.
+✏️ Try it: In DevTools, increase padding on the card and watch it 
+grow outward.
+6
+
+
+--- PAGE 7 ---
+Layout & Responsive Design
+Flexbox: place avatar beside the info
+.card-header {
+ display: flex;
+ align-items: center;
+ gap: 20px;
+}
+/* Mobile: stack vertically */
+@media (max-width: 600px) {
+ .card-header {
+   flex-direction: column;
+   text-align: center;
+ }
+}
+display: flex
+Turns the container into a flexible row.
+align-items: center
+Vertically centers the avatar and text.
+gap
+Adds consistent space between flex children.
+Desktop (Row)
+Avatar left, name 
+and role aligned in 
+a row
+Mobile 
+(Column)
+Avatar stacked 
+above name and 
+role
+The media query detects screen width and switches the layout — no extra libraries needed.
+✏️ Try it: Drag your browser window narrow and watch the card reflow into a column.
+7
+
+
+--- PAGE 8 ---
+JavaScript & the DOM
+The DOM is the browser's live family tree of your page. JavaScript finds any element and changes it instantly.
+Core tools you'll use
+// 1. Find an element
+const nameEl =
+ document.querySelector('h1');
+// 2. Read or change its text
+nameEl.textContent = 'Sara Ahmadi';
+// 3. Add or remove a CSS class
+nameEl.classList.add('highlight');
+nameEl.classList.remove('highlight');
+Update textContent
+Query Selector
+HTML Builds DOM
+Variable
+A named container: const name = 'Sara'
+Function
+A reusable action: function greet() {}
+✏️ Try it: Type document.querySelector('h1').textContent = 'Hello!' in the DevTools Console.
+8
+
+
+--- PAGE 9 ---
+Events Make the Card Interactive
+Three interactive buttons
+Event: Click
+Listener Runs
+Page Update
+The pattern is always the same
+1
+Event
+User clicks a button
+2
+Function runs
+Your code executes
+3
+Page updates
+DOM reflects the change
+✏️ Try it: Add console.log('clicked!') inside the handler and check the Console tab.
+9
+
+
+--- PAGE 10 ---
+Your Complete Profile Card 🎉
+🏗️ HTML
+Created the structure — article, header, section, 
+footer, button
+🎨 CSS
+Added appearance — lavender colors, rounded 
+card, Flexbox layout, media query
+⚡ JavaScript
+Powered behavior — Follow toggle, Like counter, Dark Mode switch
+🚀 Choose Your Challenge
+1
+Show / Hide Bio
+Toggle the biography paragraph with a 
+button click.
+2
+Swap Profile Image
+Change the avatar src when the card is 
+clicked.
+3
+Validate a Contact Field
+Check that an email input isn't empty 
+before submitting.
+✅ Quick Knowledge Check
+Q1
+Which language would you use to change the 
+background color of a button?
+Q2
+What does document.querySelector do?
+Q3
+Which CSS property makes elements sit side 
+by side in a row?
+10

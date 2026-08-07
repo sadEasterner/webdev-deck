@@ -1,0 +1,230 @@
+--- PAGE 1 ---
+From Computer to Website
+Web Development Fundamentals
+Computer
+OS & Programs
+Network
+Internet
+Website
+By the end of today, you'll understand every step of this journey.
+
+
+--- PAGE 2 ---
+Inside a Computer
+Think of a computer like a restaurant kitchen. Every part has a job.
+CPU — The Chef
+Does all the thinking and calculating. Fast and in charge.
+RAM — The Counter
+Holds what you're working on right now. Gone when power is off.
+Storage — The Pantry
+Saves everything long-term. Files stay here when the computer sleeps.
+Software — The Recipes
+Instructions that tell hardware what to do. No physical form.
+💬 Quick prompt: "Name one thing happening in your computer's RAM right now."
+2
+
+
+--- PAGE 3 ---
+The Operating System
+The OS is the restaurant manager — it makes sure everyone 
+works together smoothly.
+Examples: Windows, macOS, Linux
+💬 Quick prompt: "Which OS are you using right 
+now — and how do you know?"
+🖥️ Manages Hardware
+Talks to CPU, RAM, screen, keyboard
+📁 Organizes Files
+Keeps your documents, photos, code in order
+⚙️ Runs Programs
+Opens apps, allocates memory, handles crashes
+3
+
+
+--- PAGE 4 ---
+How a Program Runs
+Every time you open an app, the OS follows these steps behind the scenes.
+Result 
+Appears
+Instructions 
+Run
+OS Creates 
+Process
+Open File
+A tiny JavaScript example
+let name = "Alice";
+console.log("Hello, " + name);
+// Output: Hello, Alice
+The OS runs this. The CPU reads each line. The result appears instantly.
+🧠 What's a process?
+A process is just a running program. Open Chrome three times — that's three 
+processes. The OS juggles them all.
+💬 Quick prompt: "How many apps are open on your device right now? Each 
+one is a process!"
+4
+
+
+--- PAGE 5 ---
+Files, Folders & the Terminal
+A web project looks like this:
+my-website/
+├── index.html
+├── style.css
+├── script.js
+└── images/
+   └── logo.png
+Every file has a path (its address) and an extension (its type).
+.html
+Structure
+.css
+Style
+.js
+Behavior
+Safe beginner terminal commands
+pwd        # where am I?
+ls         # list files here
+cd folder  # move into folder
+cd ..      # go back up
+mkdir app  # create a folder
+The terminal is just a text-based way to talk to your OS — like texting instead 
+of calling.
+💬 Try it: Open your terminal and type pwd. What path do you 
+see?
+5
+
+
+--- PAGE 6 ---
+Network Basics
+How does data get from your device to the rest of the world?
+Device
+Your device sends 
+the request
+Router (LAN)
+Shares data across 
+your local network
+ISP
+Connects you to the 
+wider internet
+Internet
+Routes data across 
+the globe
+🏠 LAN — Local Network
+Devices in the same building sharing one 
+router. Fast, private, nearby.
+🌍 The Internet
+Millions of networks connected together. 
+Your ISP is the door between your LAN and 
+the world.
+💬 Quick prompt: "What devices at home are on the same LAN right now?"
+6
+
+
+--- PAGE 7 ---
+The Life of a Packet ✉️
+When you send the word "HELLO" across the internet, it doesn't travel as one big chunk. It breaks apart, travels in pieces, and rebuilds at the other end.
+Split
+Message divided into small pieces: HE · LL · O
+Label
+Each piece gets an order number: 1, 2, 3 + destination address
+Send
+Device hands all packets to the router
+Travel
+Packets may take different routes across the internet
+Reassemble
+Destination sorts by number → rebuilds "HELLO" ✅
+📦 Real-life analogy
+Imagine sending three numbered delivery boxes to the same house. Box 3 arrives first, then Box 1, 
+then Box 2. You unpack them in order — and the gift is complete.
+🎮 Classroom activity!
+Each student gets a numbered card (1–5). The teacher removes card 3.
+TCP team: must request card 3 back and rebuild 1-2-3-4-5 before continuing.
+UDP team: immediately uses 1-2-4-5 and keeps playing.
+7
+
+
+--- PAGE 8 ---
+What If a Packet Gets Lost?
+Two strategies: TCP vs UDP
+💬 First, ask yourself: "Would you rather wait for the missing piece — or continue with the newest update?"
+📷 TCP — Downloading a Photo
+01
+Packets 1, 2, 3 are sent
+02
+Packet 2 is lost ❌
+03
+Receiver: "Packet 2 is missing!"
+04
+Packet 2 is sent again ✅
+05
+Complete photo opens correctly 🖼️
+TCP checks delivery and replaces missing pieces. Use when complete, correct data 
+matters.
+🎮 UDP — Online Multiplayer Game
+01
+Position updates A, B, C are sent
+02
+Update B is lost ❌
+03
+Game does NOT pause to recover B
+04
+Uses update C — newest position ✅
+05
+Game continues without lag 🕹️
+UDP keeps moving without waiting. Useful when low delay and fresh information 
+matter.
+8
+
+
+--- PAGE 9 ---
+DNS, Clients & Servers
+You type google.com — but computers only understand numbers. How does that work?
+Server 
+responds
+Send request
+DNS lookup
+Type domain
+📖 DNS = Address Book
+DNS translates google.com → 142.250.80.46
+Just like saving "Mom" in contacts instead of 
+memorizing her number.
+🤝 Client vs Server
+Client 💻
+Your browser — asks for things
+Server 🏢
+Remote computer — sends things back
+💬 Quick prompt: "When you open 
+Instagram, who is the client and who is the 
+server?"
+9
+
+
+--- PAGE 10 ---
+The Browser Builds the Page
+Three languages work together every time a webpage loads.
+HTML — Structure 🏗️
+The skeleton. Headings, paragraphs, buttons — the raw 
+content.
+CSS — Appearance 🎨
+Colors, fonts, layouts. Makes the skeleton look beautiful.
+JavaScript — Behavior ⚡
+Clicks, animations, live data. Makes the page do things.
+Mini profile card demo
+<!-- HTML -->
+<h1>Alice</h1>
+<p>Web Developer</p>
+/* CSS */
+h1 { color: purple; }
+// JavaScript
+document.querySelector("h1")
+ .addEventListener("click",
+   () => alert("Hi!"));
+🧠 Recap — three quick questions
+1
+What does DNS do?
+Translates domain names into IP addresses
+2
+What are the three web languages?
+HTML (structure) · CSS (style) · JS (behavior)
+3
+TCP or UDP for a video call?
+UDP — a tiny delay is fine; stalling the call is not!
+10
