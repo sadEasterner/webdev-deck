@@ -1,91 +1,24 @@
-import {
-  Slide1,
-  Slide2,
-  Slide3,
-  Slide4,
-  Slide5,
-  Slide6,
-  Slide7,
-  Slide8,
-  Slide9,
-  Slide10,
-} from './act1'
-import {
-  Slide11,
-  Slide12,
-  Slide13,
-  Slide14,
-  Slide15,
-  Slide16,
-  Slide17,
-  Slide18,
-  Slide19,
-  Slide20,
-} from './act2'
-import {
-  Slide21,
-  Slide22,
-  Slide23,
-  Slide24,
-  Slide25,
-  Slide26,
-  Slide27,
-  Slide28,
-  Slide29,
-  Slide30,
-} from './act3'
-import {
-  Slide31,
-  Slide32,
-  Slide33,
-  Slide34,
-  Slide35,
-  Slide36,
-  Slide37,
-  Slide38,
-  Slide39,
-  Slide40,
-} from './act4'
+import * as Act1 from './act1'
+import * as Act2 from './act2'
+import * as Html from './actHtml'
+import * as Css from './actCss'
+import * as JsFoundations from './act3'
+import * as JsAdvanced from './act4'
+
+const group = (start, count, act, actNameKey, titlePrefix, titleStart, componentPrefix, componentStart, source) =>
+  Array.from({ length: count }, (_, offset) => ({
+    id: start + offset,
+    act,
+    actNameKey,
+    titlePath: `${titlePrefix}${titleStart + offset}.title`,
+    Component: source[`${componentPrefix}${componentStart + offset}`],
+  }))
 
 export const slides = [
-  { id: 1, act: 'I', actNameKey: 'act1Name', titlePath: 's1.title', Component: Slide1 },
-  { id: 2, act: 'I', actNameKey: 'act1Name', titlePath: 's2.title', Component: Slide2 },
-  { id: 3, act: 'I', actNameKey: 'act1Name', titlePath: 's3.title', Component: Slide3 },
-  { id: 4, act: 'I', actNameKey: 'act1Name', titlePath: 's4.title', Component: Slide4 },
-  { id: 5, act: 'I', actNameKey: 'act1Name', titlePath: 's5.title', Component: Slide5 },
-  { id: 6, act: 'I', actNameKey: 'act1Name', titlePath: 's6.title', Component: Slide6 },
-  { id: 7, act: 'I', actNameKey: 'act1Name', titlePath: 's7.title', Component: Slide7 },
-  { id: 8, act: 'I', actNameKey: 'act1Name', titlePath: 's8.title', Component: Slide8 },
-  { id: 9, act: 'I', actNameKey: 'act1Name', titlePath: 's9.title', Component: Slide9 },
-  { id: 10, act: 'I', actNameKey: 'act1Name', titlePath: 's10.title', Component: Slide10 },
-  { id: 11, act: 'II', actNameKey: 'act2Name', titlePath: 's11.title', Component: Slide11 },
-  { id: 12, act: 'II', actNameKey: 'act2Name', titlePath: 's12.title', Component: Slide12 },
-  { id: 13, act: 'II', actNameKey: 'act2Name', titlePath: 's13.title', Component: Slide13 },
-  { id: 14, act: 'II', actNameKey: 'act2Name', titlePath: 's14.title', Component: Slide14 },
-  { id: 15, act: 'II', actNameKey: 'act2Name', titlePath: 's15.title', Component: Slide15 },
-  { id: 16, act: 'II', actNameKey: 'act2Name', titlePath: 's16.title', Component: Slide16 },
-  { id: 17, act: 'II', actNameKey: 'act2Name', titlePath: 's17.title', Component: Slide17 },
-  { id: 18, act: 'II', actNameKey: 'act2Name', titlePath: 's18.title', Component: Slide18 },
-  { id: 19, act: 'II', actNameKey: 'act2Name', titlePath: 's19.title', Component: Slide19 },
-  { id: 20, act: 'II', actNameKey: 'act2Name', titlePath: 's20.title', Component: Slide20 },
-  { id: 21, act: 'III', actNameKey: 'act3Name', titlePath: 's21.title', Component: Slide21 },
-  { id: 22, act: 'III', actNameKey: 'act3Name', titlePath: 's22.title', Component: Slide22 },
-  { id: 23, act: 'III', actNameKey: 'act3Name', titlePath: 's23.title', Component: Slide23 },
-  { id: 24, act: 'III', actNameKey: 'act3Name', titlePath: 's24.title', Component: Slide24 },
-  { id: 25, act: 'III', actNameKey: 'act3Name', titlePath: 's25.title', Component: Slide25 },
-  { id: 26, act: 'III', actNameKey: 'act3Name', titlePath: 's26.title', Component: Slide26 },
-  { id: 27, act: 'III', actNameKey: 'act3Name', titlePath: 's27.title', Component: Slide27 },
-  { id: 28, act: 'III', actNameKey: 'act3Name', titlePath: 's28.title', Component: Slide28 },
-  { id: 29, act: 'III', actNameKey: 'act3Name', titlePath: 's29.title', Component: Slide29 },
-  { id: 30, act: 'III', actNameKey: 'act3Name', titlePath: 's30.title', Component: Slide30 },
-  { id: 31, act: 'IV', actNameKey: 'act4Name', titlePath: 's31.title', Component: Slide31 },
-  { id: 32, act: 'IV', actNameKey: 'act4Name', titlePath: 's32.title', Component: Slide32 },
-  { id: 33, act: 'IV', actNameKey: 'act4Name', titlePath: 's33.title', Component: Slide33 },
-  { id: 34, act: 'IV', actNameKey: 'act4Name', titlePath: 's34.title', Component: Slide34 },
-  { id: 35, act: 'IV', actNameKey: 'act4Name', titlePath: 's35.title', Component: Slide35 },
-  { id: 36, act: 'IV', actNameKey: 'act4Name', titlePath: 's36.title', Component: Slide36 },
-  { id: 37, act: 'IV', actNameKey: 'act4Name', titlePath: 's37.title', Component: Slide37 },
-  { id: 38, act: 'IV', actNameKey: 'act4Name', titlePath: 's38.title', Component: Slide38 },
-  { id: 39, act: 'IV', actNameKey: 'act4Name', titlePath: 's39.title', Component: Slide39 },
-  { id: 40, act: 'IV', actNameKey: 'act4Name', titlePath: 's40.title', Component: Slide40 },
+  ...group(1, 10, 'I', 'act1Name', 's', 1, 'Slide', 1, Act1),
+  ...group(11, 10, 'II', 'act2Name', 's', 11, 'Slide', 11, Act2),
+  ...group(21, 10, 'III', 'act3Name', 'h', 1, 'HtmlSlide', 1, Html),
+  ...group(31, 10, 'IV', 'act4Name', 'c', 1, 'CssSlide', 1, Css),
+  ...group(41, 10, 'V', 'act5Name', 's', 21, 'Slide', 21, JsFoundations),
+  ...group(51, 10, 'VI', 'act6Name', 's', 31, 'Slide', 31, JsAdvanced),
 ]

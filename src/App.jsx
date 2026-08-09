@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { slides } from './slides'
 import { useLang } from './i18n'
 import { FONTS, PALETTES, useTheme } from './theme'
@@ -148,6 +148,7 @@ export default function App() {
   const [index, setIndex] = useState(parseHash)
   const [overview, setOverview] = useState(false)
   const [animKey, setAnimKey] = useState(0)
+  const viewportRef = useRef(null)
   const { t, fmtNum, isRtl } = useLang()
 
   const goTo = useCallback((i) => {
@@ -212,6 +213,39 @@ export default function App() {
   const total = fmtNum(slides.length, 2)
   const actName = t[slide.actNameKey]
 
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current
+    if (!viewport) return undefined
+    let frame
+
+    const fitSlide = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const content = viewport.querySelector('.slide')
+        if (!content) return
+        content.style.zoom = '1'
+        const availableHeight = viewport.clientHeight
+        const availableWidth = viewport.clientWidth
+        const naturalHeight = content.scrollHeight
+        const naturalWidth = content.scrollWidth
+        const scale = Math.min(1, availableHeight / naturalHeight, availableWidth / naturalWidth)
+        content.style.zoom = String(Math.max(0.5, scale))
+      })
+    }
+
+    fitSlide()
+    window.addEventListener('resize', fitSlide)
+    const observer = new ResizeObserver(fitSlide)
+    observer.observe(viewport)
+    document.fonts?.ready.then(fitSlide)
+
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('resize', fitSlide)
+      observer.disconnect()
+    }
+  }, [index, isRtl, animKey])
+
   return (
     <div className="app">
       <div className="progress" aria-hidden="true">
@@ -237,7 +271,7 @@ export default function App() {
         />
       </div>
 
-      <main className="slide-viewport" dir={isRtl ? 'rtl' : 'ltr'}>
+      <main className="slide-viewport" ref={viewportRef} dir={isRtl ? 'rtl' : 'ltr'}>
         <SlideComponent key={`${animKey}-${isRtl ? 'fa' : 'en'}`} />
       </main>
 
@@ -250,7 +284,7 @@ export default function App() {
           aria-label={t.previousSlide}
           title={t.previousSlide}
         >
-          <span aria-hidden="true">←</span>
+          <span className="slide-nav__icon slide-nav__icon--previous" aria-hidden="true">→</span>
         </button>
         <button
           type="button"
@@ -260,7 +294,7 @@ export default function App() {
           aria-label={t.nextSlide}
           title={t.nextSlide}
         >
-          <span aria-hidden="true">→</span>
+          <span className="slide-nav__icon slide-nav__icon--next" aria-hidden="true">→</span>
         </button>
       </nav>
 
