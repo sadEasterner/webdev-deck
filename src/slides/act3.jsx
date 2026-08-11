@@ -186,7 +186,7 @@ export function Slide25() {
   const current = step < skills.length ? step : null;
 
   return (
-    <Shell s={s}>
+    <Shell s={s} className="js-arrays-slide">
       <div className="iteration-lab interactive">
         <div className="iteration-source">
           <div className="iteration-label"><span>01</span><strong>{s.arrayLabel}</strong><small>{s.arrayBody}</small></div>

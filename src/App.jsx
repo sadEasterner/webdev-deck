@@ -212,7 +212,6 @@ export default function App() {
   const counter = fmtNum(index + 1, 2)
   const total = fmtNum(slides.length, 2)
   const actName = t[slide.actNameKey]
-
   useLayoutEffect(() => {
     const viewport = viewportRef.current
     if (!viewport) return undefined
@@ -327,7 +326,7 @@ export default function App() {
                   </span>
                   <span className="overview__label">{t[sk][tk]}</span>
                   <span className="overview__act">
-                    {t.actPrefix} {s.act}
+                    {t.actPrefix} {isRtl ? ({ I: '۱', II: '۲', III: '۳', IV: '۴', V: '۵', VI: '۶', VII: '۷' }[s.act] || s.act) : s.act}
                   </span>
                 </button>
               )
