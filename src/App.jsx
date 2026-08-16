@@ -326,7 +326,7 @@ export default function App() {
                   </span>
                   <span className="overview__label">{t[sk][tk]}</span>
                   <span className="overview__act">
-                    {t.actPrefix} {isRtl ? ({ I: '۱', II: '۲', III: '۳', IV: '۴', V: '۵', VI: '۶', VII: '۷', VIII: '۸', IX: '۹' }[s.act] || s.act) : s.act}
+                    {t.actPrefix} {isRtl ? ({ I: '۱', II: '۲', III: '۳', IV: '۴', V: '۵', VI: '۶', VII: '۷', VIII: '۸', IX: '۹', X: '۱۰', XI: '۱۱', XII: '۱۲', XIII: '۱۳', XIV: '۱۴', XV: '۱۵', XVI: '۱۶', XVII: '۱۷', XVIII: '۱۸', XIX: '۱۹' }[s.act] || s.act) : s.act}
                   </span>
                 </button>
               )
