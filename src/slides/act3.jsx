@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import CodeBlock from "../components/CodeBlock";
 import { useLang } from "../i18n";
 
@@ -11,56 +11,55 @@ const Shell = ({ s, children, className = "" }) => (
   </div>
 );
 
+/* 1 — HTML looks, CSS paints, JS behaves */
 export function Slide21() {
   const { t } = useLang();
   const s = t.s21;
-  const [active, setActive] = useState(0);
-  const steps = [s.read, s.think, s.change];
-
-  useEffect(() => {
-    const id = setInterval(() => setActive((value) => (value + 1) % 3), 1400);
-    return () => clearInterval(id);
-  }, []);
+  const [active, setActive] = useState(2);
+  const layers = [
+    { id: "html", label: "HTML", body: s.htmlBody, code: `<h1 class="hero">Hello</h1>\n<button>Like</button>` },
+    { id: "css", label: "CSS", body: s.cssBody, code: `.hero { color: #E8B98A; }\nbutton { border-radius: 8px; }` },
+    { id: "js", label: "JS", body: s.jsBody, code: `button.addEventListener('click', () => {\n  likes += 1;\n  count.textContent = likes;\n});` },
+  ];
+  const layer = layers[active];
 
   return (
     <Shell s={s} className="js-intro">
-      <div className="js-hero-grid">
-        <div className="js-engine" aria-label={s.engineLabel}>
-          <div className="js-engine__core">JS</div>
-          {steps.map((step, index) => (
-            <button
-              type="button"
-              key={step}
-              className={`js-engine__node js-engine__node--${index + 1} ${active === index ? "is-active" : ""}`}
-              onClick={() => setActive(index)}
-            >
-              <span>{["01", "02", "03"][index]}</span>
-              {step}
+      <div className="js-layers interactive">
+        {layers.map((item, index) => (
+          <button
+            type="button"
+            key={item.id}
+            className={`js-layer-card is-${item.id} ${active === index ? "is-active" : ""}`}
+            onClick={() => setActive(index)}
+          >
+            <span>{String(index + 1).padStart(2, "0")}</span>
+            <strong>{item.label}</strong>
+            <small>{item.body}</small>
+          </button>
+        ))}
+      </div>
+      <div className="js-two-col">
+        <div className="js-page-preview">
+          <div className="js-page-preview__bar"><i /><i /><i /><span>index.html</span></div>
+          <div className={`js-page-preview__body is-${layer.id}`}>
+            <h2 className={active >= 1 ? "is-styled" : ""}>Hello</h2>
+            <button type="button" className={active >= 1 ? "is-styled" : ""}>
+              {active === 2 ? s.likeLive : s.like}
             </button>
-          ))}
-          <div className="js-engine__orbit" />
-        </div>
-        <div className="js-runtime">
-          <div className="js-runtime__bar"><i /><i /><i /><span>app.js</span></div>
-          <CodeBlock lang="js" code={`const button = document.querySelector('button');
-
-button.addEventListener('click', () => {
-  document.body.classList.toggle('alive');
-});`} />
-          <div className="js-runtime__output">
-            <span className="js-runtime__prompt">›</span>
-            <span>{steps[active]}</span>
-            <i />
+            {active === 2 && <em>{s.behaves}</em>}
           </div>
         </div>
-      </div>
-      <div className="js-pill-row">
-        <span>{s.p1}</span><span>{s.p2}</span><span>{s.p3}</span><span>{s.p4}</span>
+        <div>
+          <CodeBlock lang={layer.id === "js" ? "js" : layer.id} code={layer.code} label={layer.label} />
+          <p className="js-script-note"><code>&lt;script src="app.js"&gt;&lt;/script&gt;</code> — {s.scriptNote}</p>
+        </div>
       </div>
     </Shell>
   );
 }
 
+/* 2 — Values live in variables */
 export function Slide22() {
   const { t } = useLang();
   const s = t.s22;
@@ -107,9 +106,45 @@ console.log(typeof score); // "number"`} />
   );
 }
 
+/* 3 — Expressions decide (NEW) */
 export function Slide23() {
   const { t } = useLang();
   const s = t.s23;
+  const [expr, setExpr] = useState(0);
+  const demos = [
+    { label: "===", code: `score === 80  // ${80 === 80}\n"80" === 80 // false`, note: s.strict },
+    { label: "&& / ||", code: `isOnline && canEdit  // both must be true\nisAdmin || isOwner   // either is enough`, note: s.logic },
+    { label: "`template`", code: "const msg = `Hi, ${name}!`;\n// → \"Hi, Hosein!\"", note: s.template },
+  ];
+  const current = demos[expr];
+
+  return (
+    <Shell s={s}>
+      <div className="js-expr-lab interactive">
+        <div className="js-chip-row">
+          {demos.map((item, index) => (
+            <button type="button" key={item.label} className={`js-chip ${expr === index ? "is-active" : ""}`} onClick={() => setExpr(index)}>
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <div className="js-two-col">
+          <CodeBlock lang="js" code={current.code} />
+          <div className="js-inspector-card">
+            <small>{s.selected}</small>
+            <h3>{current.label}</h3>
+            <p>{current.note}</p>
+          </div>
+        </div>
+      </div>
+    </Shell>
+  );
+}
+
+/* 4 — Code can choose a path (was conditions) */
+export function Slide24() {
+  const { t } = useLang();
+  const s = t.s24;
   const [score, setScore] = useState(72);
   const result = score >= 80 ? s.excellent : score >= 50 ? s.keepGoing : s.retry;
   const branch = score >= 80 ? 0 : score >= 50 ? 1 : 2;
@@ -142,9 +177,10 @@ else message = "Try again";`} />
   );
 }
 
-export function Slide24() {
+/* 5 — Functions */
+export function Slide25() {
   const { t } = useLang();
-  const s = t.s24;
+  const s = t.s25;
   const [price, setPrice] = useState(100);
   const [rate, setRate] = useState(20);
   const output = Math.round(price * (1 - rate / 100));
@@ -178,9 +214,10 @@ applyDiscount(${price}, ${rate}); // ${output}`} />
   );
 }
 
-export function Slide25() {
+/* 6 — Arrays and loops */
+export function Slide26() {
   const { t } = useLang();
-  const s = t.s25;
+  const s = t.s26;
   const skills = ["HTML", "CSS", "JavaScript", "Git"];
   const [step, setStep] = useState(0);
   const current = step < skills.length ? step : null;
@@ -237,9 +274,10 @@ export function Slide25() {
   );
 }
 
-export function Slide26() {
+/* 7 — Objects (no spread) */
+export function Slide27() {
   const { t } = useLang();
-  const s = t.s26;
+  const s = t.s27;
   const profile = { name: "Hosein", role: "Web Developer", online: true, projects: 3 };
   const [property, setProperty] = useState("name");
 
@@ -263,14 +301,19 @@ export function Slide26() {
           <div>{s.valueType}: <code>{typeof profile[property]}</code></div>
         </div>
       </div>
-      <div className="js-method-row"><span><code>object.key</code>{s.dotBody}</span><span><code>object[key]</code>{s.bracketBody}</span><span><code>{"{ ...object }"}</code>{s.copyBody}</span></div>
+      <div className="js-method-row">
+        <span><code>object.key</code>{s.dotBody}</span>
+        <span><code>object[key]</code>{s.bracketBody}</span>
+        <span><code>typeof</code>{s.typeofBody}</span>
+      </div>
     </Shell>
   );
 }
 
-export function Slide27() {
+/* 8 — DOM */
+export function Slide28() {
   const { t } = useLang();
-  const s = t.s27;
+  const s = t.s28;
   const [heading, setHeading] = useState(s.defaultHeading);
   const [accent, setAccent] = useState(false);
   const [visible, setVisible] = useState(true);
@@ -301,9 +344,10 @@ export function Slide27() {
   );
 }
 
-export function Slide28() {
+/* 9 — Events + state */
+export function Slide29() {
   const { t } = useLang();
-  const s = t.s28;
+  const s = t.s29;
   const [count, setCount] = useState(0);
   const [lastEvent, setLastEvent] = useState("—");
   const update = (amount, label) => { setCount((value) => Math.max(0, value + amount)); setLastEvent(label); };
@@ -334,44 +378,7 @@ button.addEventListener('click', () => {
   );
 }
 
-export function Slide29() {
-  const { t } = useLang();
-  const s = t.s29;
-  const [stage, setStage] = useState("idle");
-  const [run, setRun] = useState(0);
-
-  useEffect(() => {
-    if (!run) return undefined;
-    setStage("pending");
-    const response = setTimeout(() => setStage("response"), 900);
-    const parsed = setTimeout(() => setStage("fulfilled"), 1800);
-    return () => { clearTimeout(response); clearTimeout(parsed); };
-  }, [run]);
-
-  const status = { idle: s.idle, pending: s.pending, response: s.response, fulfilled: s.fulfilled }[stage];
-  return (
-    <Shell s={s}>
-      <div className="async-scene">
-        <div className="async-stack"><strong>{s.callStack}</strong><span>renderPage()</span><span className={stage === "pending" ? "is-active" : ""}>fetchUsers()</span></div>
-        <div className="async-lane">
-          <div className={`async-packet async-packet--${stage}`}>GET /users</div>
-          <div className="async-server">☁️<strong>API</strong></div>
-          <div className={`async-status is-${stage}`}><i />{status}</div>
-        </div>
-        <div className="async-result">
-          {stage === "fulfilled" ? <><span>HS</span><div><strong>Hosein</strong><small>Web Developer</small></div></> : <div className="async-skeleton"><i /><i /></div>}
-        </div>
-      </div>
-      <button type="button" className="async-run interactive" onClick={() => setRun((value) => value + 1)}>{stage === "pending" || stage === "response" ? s.loading : s.runRequest}</button>
-      <CodeBlock lang="js" code={`async function loadUsers() {
-  const response = await fetch('/users');
-  const users = await response.json();
-  render(users);
-}`} />
-    </Shell>
-  );
-}
-
+/* 10 — Capstone task board (no async) */
 export function Slide30() {
   const { t } = useLang();
   const s = t.s30;

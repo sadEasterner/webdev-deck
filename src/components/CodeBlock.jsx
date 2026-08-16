@@ -1,6 +1,6 @@
 /**
  * Tiny token-based syntax highlighter — no external deps.
- * Supports html, css, js, bash (generic).
+ * Supports html, css, js, bash, sql (generic).
  *
  * Important: never re-process highlighter markup. Attribute/property regexes
  * must run before span tags are injected (or only match escaped source text),
@@ -166,6 +166,74 @@ function highlightBash(code) {
   return html
 }
 
+const SQL_KEYWORDS = new Set([
+  'SELECT', 'FROM', 'WHERE', 'INSERT', 'UPDATE', 'DELETE', 'JOIN', 'ON',
+  'AND', 'OR', 'LIKE', 'ORDER', 'BY', 'INTO', 'VALUES', 'SET', 'INNER',
+  'LEFT', 'RIGHT', 'FULL', 'OUTER', 'AS', 'NOT', 'NULL', 'IN', 'BETWEEN',
+  'DISTINCT', 'LIMIT', 'ASC', 'DESC', 'CREATE', 'TABLE', 'PRIMARY', 'KEY',
+  'FOREIGN', 'REFERENCES',
+])
+
+function highlightSql(code) {
+  const tokens = []
+  const push = (type, value) => {
+    tokens.push({ type, value })
+  }
+
+  const src = code
+  let pos = 0
+  while (pos < src.length) {
+    // line comment --
+    if (src[pos] === '-' && src[pos + 1] === '-') {
+      let end = src.indexOf('\n', pos)
+      if (end === -1) end = src.length
+      push('cm', src.slice(pos, end))
+      pos = end
+      continue
+    }
+    // string
+    if (src[pos] === "'" || src[pos] === '"') {
+      const q = src[pos]
+      let end = pos + 1
+      while (end < src.length && src[end] !== q) {
+        if (src[end] === q && src[end + 1] === q) end += 2
+        else end++
+      }
+      end = Math.min(end + 1, src.length)
+      push('str', src.slice(pos, end))
+      pos = end
+      continue
+    }
+    // number
+    if (/\d/.test(src[pos]) && (pos === 0 || /[\s(,=:[\]+\-*/%<>!]/.test(src[pos - 1]))) {
+      let end = pos
+      while (end < src.length && /[\d.]/.test(src[end])) end++
+      push('num', src.slice(pos, end))
+      pos = end
+      continue
+    }
+    // word / keyword
+    if (/[a-zA-Z_]/.test(src[pos])) {
+      let end = pos
+      while (end < src.length && /[a-zA-Z0-9_]/.test(src[end])) end++
+      const word = src.slice(pos, end)
+      if (SQL_KEYWORDS.has(word.toUpperCase())) push('kw', word)
+      else push('plain', word)
+      pos = end
+      continue
+    }
+    push('plain', src[pos])
+    pos++
+  }
+
+  return tokens
+    .map((t) => {
+      if (t.type === 'plain') return escapeHtml(t.value)
+      return `<span class="tok-${t.type}">${escapeHtml(t.value)}</span>`
+    })
+    .join('')
+}
+
 function highlight(code, lang) {
   switch (lang) {
     case 'html':
@@ -178,6 +246,8 @@ function highlight(code, lang) {
     case 'bash':
     case 'shell':
       return highlightBash(code)
+    case 'sql':
+      return highlightSql(code)
     default:
       return escapeHtml(code)
   }

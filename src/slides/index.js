@@ -5,6 +5,8 @@ import * as Css from './actCss'
 import * as Programming from './actProgramming'
 import * as JsFoundations from './act3'
 import * as JsAdvanced from './act4'
+import * as JsFront from './actJsFrontend'
+import * as Sql from './actSql'
 
 const group = (start, count, act, actNameKey, titlePrefix, titleStart, componentPrefix, componentStart, source) =>
   Array.from({ length: count }, (_, offset) => ({
@@ -23,4 +25,6 @@ export const slides = [
   ...group(41, 10, 'V', 'act5Name', 'p', 1, 'ProgrammingSlide', 1, Programming),
   ...group(51, 10, 'VI', 'act6Name', 's', 21, 'Slide', 21, JsFoundations),
   ...group(61, 10, 'VII', 'act7Name', 's', 31, 'Slide', 31, JsAdvanced),
+  ...group(71, 10, 'VIII', 'act8Name', 'jf', 1, 'JsFrontSlide', 1, JsFront),
+  ...group(81, 10, 'IX', 'act9Name', 'sql', 1, 'SqlSlide', 1, Sql),
 ]
