@@ -1473,6 +1473,219 @@ const fa = {
   },
 }
 
+// ── New strings injected into en before dict export ──────────────────────────
+// These must be merged into the en object but since it's a const we patch after.
+// Extend en with home page, gate, and CS50 deck strings
+Object.assign(en, {
+  // Home page
+  homeKicker: 'Presentation Decks',
+  homeTitle: 'Choose a Course',
+  homeSubtitle: 'Select a deck to begin. Each deck has its own access key.',
+  homeFooter: 'Use ← → or Space to navigate. Press O for overview.',
+  backToHome: 'All Presentations',
+
+  // Passkey gate
+  gateTitle: 'Access Required',
+  gateLede: 'This presentation is protected. Enter the access key to continue.',
+  gateLabel: 'Access Key',
+  gateError: 'Incorrect key — please try again.',
+  gateSubmit: 'Enter',
+
+  // Deck catalog
+  webdevDeckTitle: 'Web Development Fundamentals',
+  webdevDeckBlurb: 'A full-stack course covering HTML, CSS, JavaScript, React, SQL, and Django through 19 acts of hands-on lessons.',
+  webdevDeckMeta: (n) => `${n} slides · 19 acts`,
+
+  cs50DeckTitle: "CS50's Web Programming",
+  cs50DeckBlurb: 'Follows the Harvard CS50W curriculum: HTML/CSS, Git, Python, Django, SQL, JavaScript, User Interfaces, Testing, and Security — with project briefings.',
+  cs50DeckMeta: (n) => `${n} slides · CS50W`,
+
+  // CS50 deck act names (differ from webdev deck names for the same components)
+  cs50act1Name: 'Intro — From Computer to Website',
+  cs50act2Name: 'Week 0 — Interactive Profile Card',
+  cs50act3Name: 'Week 0 — HTML in Depth',
+  cs50act4Name: 'Week 0 — CSS Visual Foundations',
+  cs50proj0Name: 'Project 0 — Search',
+  cs50act6Name: 'Week 1 — Git',
+  cs50act7Name: 'Week 2 — Python & Programming Fundamentals',
+  cs50act8Name: 'Week 3 — Django Projects and JSON',
+  cs50act9Name: 'Week 3 — Models, ORM, Admin',
+  cs50proj1Name: 'Project 1 — Wiki',
+  cs50act11Name: 'Week 4 — SQL Basics',
+  cs50act12Name: 'Week 4 — REST by Hand',
+  cs50proj2Name: 'Project 2 — Commerce',
+  cs50act14Name: 'Week 5 — JavaScript on the Page',
+  cs50act15Name: 'Week 5 — How JavaScript Runs',
+  cs50act16Name: 'Week 5 — JavaScript for Frontend Engineers',
+  cs50proj3Name: 'Project 3 — Mail',
+  cs50act18Name: 'Week 6 — React on the Screen',
+  cs50act19Name: 'Week 6 — Lists, Conditions, Forms',
+  cs50act20Name: 'Week 6 — State Patterns',
+  cs50act21Name: 'Week 6 — Effects and Fetch',
+  cs50act22Name: 'Week 6 — App Structure for an API Client',
+  cs50proj4Name: 'Project 4 — Network',
+  cs50act24Name: 'Week 6 — DRF Serializers and ViewSets',
+  cs50act25Name: 'Week 6 — Auth and the React Client',
+  cs50act26Name: 'Week 7 — Testing, CI/CD',
+  cs50act27Name: 'Week 8 — Scalability and Security',
+  cs50finalName: 'Final Project — Capstone',
+
+  // Git slide titles
+  git1: { title: 'Why Version Control?' },
+  git2: { title: 'The Three Areas' },
+  git3: { title: 'Commits Tell a Story' },
+  git4: { title: 'Branches Isolate Work' },
+  git5: { title: 'GitHub: Remote Repositories' },
+  git6: { title: 'Pull Requests' },
+  git7: { title: 'Merge Conflicts' },
+  git8: { title: '.gitignore' },
+  git9: { title: 'Git Commands Cheatsheet' },
+  git10: { title: 'Activity: Version Your Search Project' },
+
+  // Testing slide titles
+  test1: { title: 'Why Test?' },
+  test2: { title: 'assert and unittest' },
+  test3: { title: 'Django Test Client' },
+  test4: { title: 'Testing Models' },
+  test5: { title: 'Selenium: Browser Tests' },
+  test6: { title: 'CI/CD Concepts' },
+  test7: { title: 'GitHub Actions' },
+  test8: { title: 'Test Coverage' },
+  test9: { title: 'TDD: Red → Green → Refactor' },
+  test10: { title: 'Activity: Write Tests for Your Wiki' },
+
+  // Scalability/Security slide titles
+  sec1: { title: 'Scalability: The Problem' },
+  sec2: { title: 'Load Balancers' },
+  sec3: { title: 'Caching' },
+  sec4: { title: 'SQL Injection' },
+  sec5: { title: 'Cross-Site Scripting (XSS)' },
+  sec6: { title: 'CSRF Protection' },
+  sec7: { title: 'HTTPS and TLS' },
+  sec8: { title: 'Environment Variables and Secrets' },
+  sec9: { title: 'Docker and Deployment' },
+  sec10: { title: 'Activity: Security Checklist' },
+
+  // Project homework slide titles
+  proj01: { title: 'Search — Build a Google Front-End' },
+  proj02: { title: 'Search — Tips and Common Mistakes' },
+  proj11: { title: 'Wiki — Build a Markdown Encyclopedia' },
+  proj12: { title: 'Wiki — Tips and Edge Cases' },
+  proj21: { title: 'Commerce — Auction Site' },
+  proj22: { title: 'Commerce — Bid Validation & Closing' },
+  proj31: { title: 'Mail — Single-Page Email Client' },
+  proj32: { title: 'Mail — View, Mark Read, Archive' },
+  proj41: { title: 'Network — Social Network' },
+  proj42: { title: 'Network — Inline Edit and Pagination' },
+  final501: { title: 'Design Your Own Web Application' },
+  final502: { title: 'Final Project — Checklist Before Submitting' },
+})
+
+Object.assign(fa, {
+  // Home page
+  homeKicker: 'دک‌های ارائه',
+  homeTitle: 'یک دوره انتخاب کنید',
+  homeSubtitle: 'برای شروع یک دک انتخاب کنید. هر دک کلید دسترسی مخصوص خود را دارد.',
+  homeFooter: 'از ← → یا Space برای پیمایش استفاده کنید. O برای نمای کلی.',
+  backToHome: 'همهٔ ارائه‌ها',
+
+  // Passkey gate
+  gateTitle: 'دسترسی لازم است',
+  gateLede: 'این ارائه محافظت‌شده است. برای ادامه کلید دسترسی را وارد کنید.',
+  gateLabel: 'کلید دسترسی',
+  gateError: 'کلید نادرست است — لطفاً دوباره امتحان کنید.',
+  gateSubmit: 'ورود',
+
+  // Deck catalog
+  webdevDeckTitle: 'مبانی طراحی وب',
+  webdevDeckBlurb: 'یک دورهٔ full-stack که HTML، CSS، JavaScript، React، SQL و Django را از طریق ۱۹ پرده آموزش می‌دهد.',
+  webdevDeckMeta: (n) => `${n} اسلاید · ۱۹ پرده`,
+
+  cs50DeckTitle: 'برنامه‌نویسی وب CS50',
+  cs50DeckBlurb: 'برنامهٔ درسی CS50W هاروارد: HTML/CSS، Git، Python، Django، SQL، JavaScript، رابط کاربری، تست و امنیت.',
+  cs50DeckMeta: (n) => `${n} اسلاید · CS50W`,
+
+  // CS50 act names
+  cs50act1Name: 'مقدمه — از رایانه تا وب‌سایت',
+  cs50act2Name: 'هفتهٔ ۰ — کارت پروفایل تعاملی',
+  cs50act3Name: 'هفتهٔ ۰ — HTML عمیق',
+  cs50act4Name: 'هفتهٔ ۰ — پایه‌های بصری CSS',
+  cs50proj0Name: 'Project 0 — Search',
+  cs50act6Name: 'هفتهٔ ۱ — Git',
+  cs50act7Name: 'هفتهٔ ۲ — Python و مبانی برنامه‌نویسی',
+  cs50act8Name: 'هفتهٔ ۳ — پروژهٔ Django و JSON',
+  cs50act9Name: 'هفتهٔ ۳ — Model، ORM، Admin',
+  cs50proj1Name: 'Project 1 — Wiki',
+  cs50act11Name: 'هفتهٔ ۴ — مبانی SQL',
+  cs50act12Name: 'هفتهٔ ۴ — REST با دست',
+  cs50proj2Name: 'Project 2 — Commerce',
+  cs50act14Name: 'هفتهٔ ۵ — جاوااسکریپت روی صفحه',
+  cs50act15Name: 'هفتهٔ ۵ — جاوااسکریپت چگونه اجرا می‌شود',
+  cs50act16Name: 'هفتهٔ ۵ — جاوااسکریپت برای مهندس فرانت‌اند',
+  cs50proj3Name: 'Project 3 — Mail',
+  cs50act18Name: 'هفتهٔ ۶ — React روی صفحه',
+  cs50act19Name: 'هفتهٔ ۶ — فهرست، شرط، فرم',
+  cs50act20Name: 'هفتهٔ ۶ — الگوهای state',
+  cs50act21Name: 'هفتهٔ ۶ — Effect و Fetch',
+  cs50act22Name: 'هفتهٔ ۶ — ساختار اپ برای API',
+  cs50proj4Name: 'Project 4 — Network',
+  cs50act24Name: 'هفتهٔ ۶ — DRF و ViewSet',
+  cs50act25Name: 'هفتهٔ ۶ — Auth و کلاینت React',
+  cs50act26Name: 'هفتهٔ ۷ — تست و CI/CD',
+  cs50act27Name: 'هفتهٔ ۸ — مقیاس‌پذیری و امنیت',
+  cs50finalName: 'پروژهٔ نهایی — Capstone',
+
+  // Git slide titles (FA)
+  git1: { title: 'چرا کنترل نسخه؟' },
+  git2: { title: 'سه ناحیه' },
+  git3: { title: 'Commitها داستان می‌گویند' },
+  git4: { title: 'Branch کار را جدا می‌کند' },
+  git5: { title: 'GitHub: مخزن‌های راه‌دور' },
+  git6: { title: 'Pull Request' },
+  git7: { title: 'تعارض هنگام Merge' },
+  git8: { title: '.gitignore' },
+  git9: { title: 'برگهٔ تقلب Git' },
+  git10: { title: 'فعالیت: پروژهٔ Search را نسخه‌بندی کنید' },
+
+  // Testing slide titles (FA)
+  test1: { title: 'چرا تست بنویسیم؟' },
+  test2: { title: 'assert و unittest' },
+  test3: { title: 'Django Test Client' },
+  test4: { title: 'تست Model' },
+  test5: { title: 'Selenium: تست مرورگر' },
+  test6: { title: 'مفاهیم CI/CD' },
+  test7: { title: 'GitHub Actions' },
+  test8: { title: 'پوشش تست' },
+  test9: { title: 'TDD: قرمز ← سبز ← بازنویسی' },
+  test10: { title: 'فعالیت: تست برای Wiki بنویسید' },
+
+  // Security slide titles (FA)
+  sec1: { title: 'مقیاس‌پذیری: مسئله' },
+  sec2: { title: 'Load Balancer' },
+  sec3: { title: 'کش' },
+  sec4: { title: 'SQL Injection' },
+  sec5: { title: 'XSS — اسکریپت از سایت دیگر' },
+  sec6: { title: 'محافظت از CSRF' },
+  sec7: { title: 'HTTPS و TLS' },
+  sec8: { title: 'متغیرهای محیطی و اسرار' },
+  sec9: { title: 'Docker و استقرار' },
+  sec10: { title: 'فعالیت: چک‌لیست امنیت' },
+
+  // Project slide titles (FA)
+  proj01: { title: 'Search — یک رابط کاربری شبیه Google بسازید' },
+  proj02: { title: 'Search — نکات و اشتباهات رایج' },
+  proj11: { title: 'Wiki — یک دانشنامهٔ Markdown بسازید' },
+  proj12: { title: 'Wiki — نکات و حالات مرزی' },
+  proj21: { title: 'Commerce — سایت حراجی' },
+  proj22: { title: 'Commerce — اعتبارسنجی پیشنهاد و بستن حراج' },
+  proj31: { title: 'Mail — کلاینت ایمیل تک‌صفحه‌ای' },
+  proj32: { title: 'Mail — مشاهده، خوانده‌شده، آرشیو' },
+  proj41: { title: 'Network — شبکهٔ اجتماعی' },
+  proj42: { title: 'Network — ویرایش خطی و صفحه‌بندی' },
+  final501: { title: 'اپ وب خودتان را طراحی کنید' },
+  final502: { title: 'پروژهٔ نهایی — چک‌لیست قبل از ارسال' },
+})
+
 const dict = { en, fa }
 
 const LangContext = createContext(null)

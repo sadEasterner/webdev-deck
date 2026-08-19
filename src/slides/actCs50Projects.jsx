@@ -1,0 +1,347 @@
+import { useState } from 'react'
+import CodeBlock from '../components/CodeBlock'
+import { useLang } from '../i18n'
+
+// Shared layout for all project slides
+function ProjectSlide({ kicker, title, lede, reqs, code, codeHint, activityTitle, activity, activityCode, activityCodeHint, specUrl }) {
+  const { lang } = useLang()
+  const fa = lang === 'fa'
+  const [tab, setTab] = useState(0)
+
+  return (
+    <div className="slide proj-slide">
+      <p className="kicker">{fa ? kicker[1] : kicker[0]}</p>
+      <h1 className="slide-title">{fa ? title[1] : title[0]}</h1>
+      <p className="lede">{fa ? lede[1] : lede[0]}</p>
+      <div className="proj-tabs">
+        <button type="button" className={tab === 0 ? 'is-active' : ''} onClick={() => setTab(0)}>
+          {fa ? 'نیازمندی‌ها' : 'Requirements'}
+        </button>
+        <button type="button" className={tab === 1 ? 'is-active' : ''} onClick={() => setTab(1)}>
+          {fa ? 'فعالیت کلاسی' : 'Class Activity'}
+        </button>
+      </div>
+      {tab === 0 && (
+        <div className="proj-body">
+          <ul className="proj-reqs">
+            {(fa ? reqs[1] : reqs[0]).map((r, i) => (
+              <li key={i}>{r}</li>
+            ))}
+          </ul>
+          <CodeBlock lang={codeHint || 'html'} code={code} />
+          {specUrl && (
+            <p className="proj-spec">
+              {fa ? 'مشخصات رسمی: ' : 'Official spec: '}
+              <code>{specUrl}</code>
+            </p>
+          )}
+        </div>
+      )}
+      {tab === 1 && (
+        <div className="proj-body">
+          <strong className="proj-activity-title">{fa ? activityTitle[1] : activityTitle[0]}</strong>
+          <ul className="proj-reqs">
+            {(fa ? activity[1] : activity[0]).map((a, i) => (
+              <li key={i}>{a}</li>
+            ))}
+          </ul>
+          <CodeBlock lang={activityCodeHint || 'html'} code={activityCode} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ── Project 0: Search ──────────────────────────────────────────────────────────
+export function Proj0Slide1() {
+  return (
+    <ProjectSlide
+      kicker={['Project 0 · HTML & CSS', 'Project 0 · HTML و CSS']}
+      title={['Search — Build a Google Front-End', 'Search — یک رابط کاربری شبیه Google بسازید']}
+      lede={['Design three pages — Google Search, Image Search, and Advanced Search — using only HTML forms and CSS.', 'سه صفحه طراحی کنید — Google Search، Image Search و Advanced Search — فقط با HTML فرم و CSS.']}
+      reqs={[
+        ['Three pages: index.html, image.html, advanced.html', 'Navigation links between pages (upper-right)', 'Text search submits to google.com/search?q=…', 'Image search submits to google.com/search?tbm=isch&q=…', 'Advanced search with four stacked fields', '"I\'m Feeling Lucky" button on the main page', 'Visual styling close to Google\'s own aesthetic'],
+        ['سه صفحه: index.html، image.html، advanced.html', 'لینک‌های پیمایش بین صفحات (بالا-راست)', 'جستجوی متن به google.com/search?q=… می‌رود', 'جستجوی تصویر به google.com/search?tbm=isch&q=… می‌رود', 'جستجوی پیشرفته با چهار فیلد عمودی', 'دکمهٔ «I\'m Feeling Lucky» روی صفحهٔ اصلی', 'ظاهر بصری نزدیک به ظاهر Google'],
+      ]}
+      code={`<!-- index.html — core form pattern -->\n<form action="https://google.com/search" method="get">\n  <input name="q" type="search" placeholder="Search…" />\n  <button type="submit">Google Search</button>\n  <button type="submit"\n    formaction="https://www.google.com/search"\n    onclick="window.location='https://www.google.com/search?btnI=1&q='+this.form.q.value;return false;">\n    I\'m Feeling Lucky\n  </button>\n</form>\n\n<!-- Advanced search extra fields -->\n<input name="as_epq" placeholder='All these exact words' />\n<input name="as_oq" placeholder='Any of these words' />`}
+      codeHint="html"
+      activityTitle={['Starter Activity (30 min)', 'فعالیت شروع (۳۰ دقیقه)']}
+      activity={[
+        ['Open a new folder: search-project/', 'Create index.html with the basic Google form', 'Make the search actually work in the browser', 'Add links to image.html and advanced.html (create as stubs)', 'Commit: git init && git add . && git commit -m "Initial search pages"'],
+        ['یک پوشهٔ جدید باز کنید: search-project/', 'index.html با فرم پایهٔ Google بسازید', 'مطمئن شوید جستجو در مرورگر کار می‌کند', 'لینک‌هایی به image.html و advanced.html اضافه کنید (stub)', 'Commit: git init && git add . && git commit -m "Initial search pages"'],
+      ]}
+      activityCode={`search-project/\n├── index.html      # main search\n├── image.html      # image search\n├── advanced.html   # advanced search\n└── style.css       # shared styles`}
+      activityCodeHint="bash"
+      specUrl="https://cs50.harvard.edu/web/projects/0/search/"
+    />
+  )
+}
+
+export function Proj0Slide2() {
+  return (
+    <ProjectSlide
+      kicker={['Project 0 · Common Pitfalls', 'Project 0 · خطاهای رایج']}
+      title={['Search — Tips and Common Mistakes', 'Search — نکات و اشتباهات رایج']}
+      lede={["Most problems come from wrong form action URLs or GET vs POST confusion. Here's what to watch for.", 'بیشتر مشکلات از URL نادرست action فرم یا اشتباه در GET و POST می‌آیند. این نکات را زیر نظر داشته باشید.']}
+      reqs={[
+        ['Use method="get" — Google search uses query strings, not POST body', 'Name inputs correctly: q, tbm, as_q, as_epq, as_oq, as_eq', 'Advanced search button must be blue with white text (match Google CSS)', 'Upper-right links must appear on every page, not just index.html', 'Pages must be linkable by URL (no JavaScript-only navigation)', 'Run an HTML validator before submitting'],
+        ['از method="get" استفاده کنید — جستجوی Google از query string استفاده می‌کند نه body', 'نام input‌ها را درست بنویسید: q، tbm، as_q، as_epq، as_oq، as_eq', 'دکمهٔ Advanced search باید آبی با متن سفید باشد (مثل CSS گوگل)', 'لینک‌های بالا-راست باید در هر صفحه باشند، نه فقط index.html', 'صفحات باید از طریق URL قابل دسترس باشند (بدون پیمایش فقط JS)', 'قبل از ارسال یک اعتبارسنج HTML اجرا کنید'],
+      ]}
+      code={`/* style.css — match Google's simple aesthetic */\nbody {\n  font-family: arial, sans-serif;\n  margin: 0;\n}\n.search-box {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  padding-top: 10vh;\n}\n.search-box input[type="search"] {\n  width: 460px;\n  padding: 8px 16px;\n  border: 1px solid #dfe1e5;\n  border-radius: 24px;\n  font-size: 1rem;\n}\n/* Advanced Search button */\n.btn-advanced {\n  background: #4285f4;\n  color: #fff;\n  border: none;\n  padding: 8px 20px;\n  cursor: pointer;\n}`}
+      codeHint="css"
+      activityTitle={['Peer Review Checklist', 'چک‌لیست بررسی همتا']}
+      activity={[
+        ['Does typing in the box and clicking "Google Search" actually search Google?', 'Do all three pages link to each other in the upper right?', 'Does "I\'m Feeling Lucky" go to the first result directly?', 'Does the Advanced Search button look blue with white text?', 'Does the page pass the W3C HTML validator with no errors?'],
+        ['آیا تایپ کردن در باکس و کلیک روی "Google Search" واقعاً در گوگل جستجو می‌کند؟', 'آیا هر سه صفحه در بالا-راست به هم لینک دارند؟', 'آیا "I\'m Feeling Lucky" مستقیم به اولین نتیجه می‌رود؟', 'آیا دکمهٔ Advanced Search آبی با متن سفید به نظر می‌رسد؟', 'آیا صفحه از اعتبارسنج HTML W3C بدون خطا رد می‌شود؟'],
+      ]}
+      activityCode={`# Quick HTML validation\n# Visit: https://validator.w3.org/\n# Paste your HTML or upload the file\n# Goal: 0 errors, minimal warnings`}
+      activityCodeHint="bash"
+      specUrl="https://cs50.harvard.edu/web/projects/0/search/"
+    />
+  )
+}
+
+// ── Project 1: Wiki ────────────────────────────────────────────────────────────
+export function Proj1Slide1() {
+  return (
+    <ProjectSlide
+      kicker={['Project 1 · Django', 'Project 1 · Django']}
+      title={['Wiki — Build a Markdown Encyclopedia', 'Wiki — یک دانشنامهٔ Markdown بسازید']}
+      lede={['Build a Wikipedia-like site where every entry is stored as Markdown and rendered to HTML.', 'یک سایت شبیه ویکی‌پدیا بسازید که هر ورودی به‌صورت Markdown ذخیره و به HTML تبدیل می‌شود.']}
+      reqs={[
+        ['Entry page at /wiki/TITLE renders the Markdown entry as HTML', 'Index page lists all entries as clickable links', 'Search: exact match redirects; partial match shows results list', 'Create New Page with title + Markdown textarea; reject duplicate titles', 'Edit Page: pre-populate textarea with existing content', 'Random Page: go to a random entry', 'Markdown to HTML using python-markdown2 or custom converter'],
+        ['صفحهٔ ورودی در /wiki/TITLE محتوای Markdown را به HTML تبدیل می‌کند', 'صفحهٔ index همهٔ ورودی‌ها را به‌عنوان لینک قابل کلیک نشان می‌دهد', 'جستجو: تطابق کامل redirect می‌کند؛ تطابق جزئی فهرست نتایج نشان می‌دهد', 'ایجاد صفحهٔ جدید با عنوان + textarea Markdown؛ عنوان تکراری رد می‌شود', 'ویرایش صفحه: textarea با محتوای موجود پر می‌شود', 'صفحهٔ تصادفی: به یک ورودی تصادفی برو', 'تبدیل Markdown به HTML با python-markdown2 یا مبدل سفارشی'],
+      ]}
+      code={`# encyclopedia/views.py\nfrom django.shortcuts import render, redirect\nfrom . import util\nimport markdown2\n\ndef entry(request, title):\n    content = util.get_entry(title)\n    if content is None:\n        return render(request, "encyclopedia/404.html", {"title": title})\n    return render(request, "encyclopedia/entry.html", {\n        "title": title,\n        "content": markdown2.markdown(content),\n    })\n\ndef search(request):\n    query = request.GET.get("q", "").strip()\n    if util.get_entry(query):\n        return redirect("entry", title=query)\n    results = [e for e in util.list_entries() if query.lower() in e.lower()]\n    return render(request, "encyclopedia/search.html", {"results": results})`}
+      codeHint="python"
+      activityTitle={['Starter: Get Entries Working', 'شروع: ورودی‌ها را راه‌اندازی کنید']}
+      activity={[
+        ['Run: python manage.py runserver', 'Visit /wiki/Python — does it show the Python entry?', 'Visit /wiki/DoesNotExist — do you get a proper 404?', 'Try the search box with "Py" — does it find Python?', 'pip install markdown2 and wire up the converter'],
+        ['اجرا کنید: python manage.py runserver', 'به /wiki/Python بروید — آیا ورودی Python نشان می‌دهد؟', 'به /wiki/DoesNotExist بروید — آیا یک 404 مناسب می‌گیرید؟', 'جعبهٔ جستجو را با "Py" امتحان کنید — آیا Python پیدا می‌شود؟', 'pip install markdown2 و مبدل را راه‌اندازی کنید'],
+      ]}
+      activityCode={`pip install markdown2\n\n# util.py already provides:\n# util.list_entries()  → ["CSS", "Django", "Git", "HTML", "Python"]\n# util.get_entry(title) → markdown string or None\n# util.save_entry(title, content) → None`}
+      activityCodeHint="bash"
+      specUrl="https://cs50.harvard.edu/web/projects/1/wiki/"
+    />
+  )
+}
+
+export function Proj1Slide2() {
+  return (
+    <ProjectSlide
+      kicker={['Project 1 · Common Pitfalls', 'Project 1 · خطاهای رایج']}
+      title={['Wiki — Tips and Edge Cases', 'Wiki — نکات و حالات مرزی']}
+      lede={['Watch out for these before you submit.', 'قبل از ارسال این موارد را بررسی کنید.']}
+      reqs={[
+        ['Case-sensitive titles: "python" ≠ "Python" — decide on a strategy', 'Edit page must pre-populate the textarea with the raw Markdown, not the HTML', 'The |safe filter is required in the template to render the converted HTML', 'Partial search should match substrings, case-insensitively', 'Saving a new page with a duplicate title must show an error, not overwrite', 'Random Page should use Python\'s random.choice on the entry list'],
+        ['عنوان‌های حساس به حروف: "python" ≠ "Python" — یک استراتژی تعیین کنید', 'صفحهٔ ویرایش باید textarea را با Markdown خام پر کند، نه HTML', 'فیلتر |safe در template لازم است تا HTML تبدیل‌شده رندر شود', 'جستجوی جزئی باید زیررشته‌ها را بدون توجه به حروف پیدا کند', 'ذخیرهٔ صفحهٔ جدید با عنوان تکراری باید خطا نشان دهد، نه بازنویسی کند', 'صفحهٔ تصادفی باید از random.choice پایتون روی فهرست ورودی‌ها استفاده کند'],
+      ]}
+      code={`{# encyclopedia/templates/encyclopedia/entry.html #}\n{% extends "encyclopedia/layout.html" %}\n{% block title %}{{ title }}{% endblock %}\n{% block body %}\n  <h1>{{ title }}</h1>\n  {# |safe is required — markdown2 output is trusted HTML #}\n  <div class="content">{{ content|safe }}</div>\n  <a href="{% url 'edit' title %}">Edit</a>\n{% endblock %}\n\n# Random page view\nimport random\ndef random_page(request):\n    entries = util.list_entries()\n    title = random.choice(entries)\n    return redirect("entry", title=title)`}
+      codeHint="html"
+      activityTitle={['Peer Review Questions', 'سوالات بررسی همتا']}
+      activity={[
+        ['Create a new entry — does it appear on the index?', 'Edit an existing entry — does the old Markdown appear in the textarea?', 'Search for "py" (lowercase) — does Python appear in results?', 'Try creating an entry that already exists — is there an error message?', 'Click Random Page multiple times — does it vary?'],
+        ['یک ورودی جدید بسازید — آیا در index ظاهر می‌شود؟', 'یک ورودی موجود را ویرایش کنید — آیا Markdown قدیمی در textarea نشان داده می‌شود؟', 'برای "py" (حروف کوچک) جستجو کنید — آیا Python در نتایج ظاهر می‌شود؟', 'سعی کنید یک ورودی که قبلاً وجود دارد بسازید — آیا پیام خطا هست؟', 'چند بار روی صفحهٔ تصادفی کلیک کنید — آیا متفاوت است؟'],
+      ]}
+      activityCode={`# Common gotcha: using |safe\n# In Django templates, {{ variable }} auto-escapes HTML\n# markdown2 returns real HTML, so you must use |safe:\n\n{# Wrong — shows raw HTML tags as text #}\n{{ content }}\n\n{# Correct — renders the HTML properly #}\n{{ content|safe }}`}
+      activityCodeHint="html"
+      specUrl="https://cs50.harvard.edu/web/projects/1/wiki/"
+    />
+  )
+}
+
+// ── Project 2: Commerce ────────────────────────────────────────────────────────
+export function Proj2Slide1() {
+  return (
+    <ProjectSlide
+      kicker={['Project 2 · SQL, Models & Migrations', 'Project 2 · SQL، Model و Migration']}
+      title={['Commerce — Auction Site', 'Commerce — سایت حراجی']}
+      lede={["Build an eBay-like auction site with Django models for listings, bids, comments, and a watchlist.", 'یک سایت حراجی شبیه eBay با Model‌های Django برای آگهی، پیشنهاد، نظر و watchlist بسازید.']}
+      reqs={[
+        ['Models: Listing (title, description, starting_bid, image, category, active, owner), Bid (amount, bidder, listing), Comment (text, author, listing)', 'Active listings page shows current price (max bid or starting bid)', 'Listing detail: add to/remove from watchlist, place bid (must exceed current), close auction (owner only)', 'Watchlist page for signed-in users', 'Categories page: list all categories; click to see active listings in that category', 'Django admin: manage listings, bids, and comments'],
+        ['Model‌ها: Listing، Bid، Comment', 'صفحهٔ آگهی‌های فعال قیمت فعلی را نشان می‌دهد (بالاترین پیشنهاد یا قیمت شروع)', 'جزئیات آگهی: افزودن/حذف از watchlist، ثبت پیشنهاد، بستن حراج (فقط مالک)', 'صفحهٔ Watchlist برای کاربران وارد شده', 'صفحهٔ دسته‌بندی‌ها: فهرست همه؛ کلیک برای آگهی‌های فعال آن دسته', 'مدیریت از طریق Django admin'],
+      ]}
+      code={`# auctions/models.py\nfrom django.db import models\nfrom django.contrib.auth.models import User\n\nclass Listing(models.Model):\n    title = models.CharField(max_length=200)\n    description = models.TextField()\n    starting_bid = models.DecimalField(max_digits=10, decimal_places=2)\n    image = models.URLField(blank=True)\n    category = models.CharField(max_length=100, blank=True)\n    active = models.BooleanField(default=True)\n    owner = models.ForeignKey(User, on_delete=models.CASCADE)\n    created_at = models.DateTimeField(auto_now_add=True)\n\n    def current_price(self):\n        top = self.bids.order_by("-amount").first()\n        return top.amount if top else self.starting_bid`}
+      codeHint="python"
+      activityTitle={['Starter: Set Up Models', 'شروع: Model‌ها را راه‌اندازی کنید']}
+      activity={[
+        ['Define the three models in auctions/models.py', 'Run makemigrations and migrate', 'Register all models in admin.py', 'Open /admin and create one test listing manually', 'Verify the listing appears on the index page'],
+        ['سه model را در auctions/models.py تعریف کنید', 'makemigrations و migrate اجرا کنید', 'همهٔ model‌ها را در admin.py ثبت کنید', '/admin را باز کنید و یک آگهی آزمایشی بسازید', 'مطمئن شوید آگهی در صفحهٔ index ظاهر می‌شود'],
+      ]}
+      activityCode={`python manage.py makemigrations auctions\npython manage.py migrate\n\n# auctions/admin.py\nfrom django.contrib import admin\nfrom .models import Listing, Bid, Comment\n\nadmin.site.register(Listing)\nadmin.site.register(Bid)\nadmin.site.register(Comment)`}
+      activityCodeHint="python"
+      specUrl="https://cs50.harvard.edu/web/2020/projects/2/commerce/"
+    />
+  )
+}
+
+export function Proj2Slide2() {
+  return (
+    <ProjectSlide
+      kicker={['Project 2 · Bid Logic', 'Project 2 · منطق پیشنهاد']}
+      title={['Commerce — Bid Validation & Closing', 'Commerce — اعتبارسنجی پیشنهاد و بستن حراج']}
+      lede={['The trickiest parts: bid validation, winner determination, and closing the auction.', 'سخت‌ترین بخش‌ها: اعتبارسنجی پیشنهاد، تعیین برنده و بستن حراج.']}
+      reqs={[
+        ['Bid must be ≥ starting_bid AND > current highest bid', 'Show an error if bid is too low', 'Owner can close the auction — the highest bidder wins', 'Closed listing shows winner to winner and owner', 'Only signed-in users can bid', 'Watchlist state changes without reloading is a bonus'],
+        ['پیشنهاد باید ≥ starting_bid و > بالاترین پیشنهاد فعلی باشد', 'اگر پیشنهاد خیلی کم است خطا نشان دهید', 'مالک می‌تواند حراج را ببندد — بالاترین پیشنهاددهنده برنده می‌شود', 'آگهی بسته‌شده برنده را به برنده و مالک نشان می‌دهد', 'فقط کاربران وارد شده می‌توانند پیشنهاد بدهند', 'تغییر وضعیت watchlist بدون reload یک امکان اضافه است'],
+      ]}
+      code={`# auctions/views.py\nfrom django.contrib.auth.decorators import login_required\nfrom django.contrib import messages\n\n@login_required\ndef place_bid(request, listing_id):\n    listing = get_object_or_404(Listing, pk=listing_id, active=True)\n    amount = Decimal(request.POST["amount"])\n    if amount < listing.starting_bid or amount <= listing.current_price():\n        messages.error(request, "Bid must exceed the current price.")\n        return redirect("listing", listing_id)\n    Bid.objects.create(listing=listing, bidder=request.user, amount=amount)\n    return redirect("listing", listing_id)\n\n@login_required\ndef close_auction(request, listing_id):\n    listing = get_object_or_404(Listing, pk=listing_id, owner=request.user)\n    listing.active = False\n    listing.save()\n    return redirect("listing", listing_id)`}
+      codeHint="python"
+      activityTitle={['Edge Case Testing', 'آزمون حالات مرزی']}
+      activity={[
+        ['Place a bid that is equal to the current price — should fail', 'Place a bid that is lower than starting_bid — should fail', 'Place a valid bid, then try to close the auction as a different user — should fail', 'Close the auction as the owner — highest bidder should be shown as winner', 'View the closed listing while logged in as the winner'],
+        ['پیشنهادی برابر قیمت فعلی بدهید — باید رد شود', 'پیشنهادی کمتر از starting_bid بدهید — باید رد شود', 'پیشنهاد معتبر بدهید، سپس به‌عنوان کاربر دیگری سعی کنید حراج را ببندید — باید شکست بخورد', 'به‌عنوان مالک حراج را ببندید — بالاترین پیشنهاددهنده باید برنده نشان داده شود', 'آگهی بسته را در حالی که با حساب برنده وارد شده‌اید ببینید'],
+      ]}
+      activityCode={`# Quick test in Django shell\npython manage.py shell\n\nfrom auctions.models import Listing, Bid\nfrom django.contrib.auth.models import User\n\nlisting = Listing.objects.get(pk=1)\nprint(listing.current_price())  # should be starting_bid or max bid\n\n# Check bids ordered by amount\nfor bid in listing.bids.order_by("-amount"):\n    print(bid.bidder, bid.amount)`}
+      activityCodeHint="python"
+      specUrl="https://cs50.harvard.edu/web/2020/projects/2/commerce/"
+    />
+  )
+}
+
+// ── Project 3: Mail ────────────────────────────────────────────────────────────
+export function Proj3Slide1() {
+  return (
+    <ProjectSlide
+      kicker={['Project 3 · JavaScript', 'Project 3 · JavaScript']}
+      title={['Mail — Single-Page Email Client', 'Mail — کلاینت ایمیل تک‌صفحه‌ای']}
+      lede={['Build a Gmail-like SPA entirely in JavaScript using a Django REST API that is already provided.', 'یک SPA شبیه Gmail کاملاً در JavaScript بسازید که از یک REST API آمادهٔ Django استفاده می‌کند.']}
+      reqs={[
+        ['Send mail: compose form → POST /emails', 'Inbox / Sent / Archive views via GET /emails/{mailbox}', 'View email: GET /emails/{id} — mark as read on open', 'Archive/Unarchive: PUT /emails/{id} {archived: true/false}', 'Reply: pre-fill composition form with Re: subject and quoted body', 'No page reload for any navigation — hide/show divs', 'All work must be in inbox.js only'],
+        ['ارسال ایمیل: فرم نوشتن → POST /emails', 'نمای Inbox / Sent / Archive از طریق GET /emails/{mailbox}', 'مشاهدهٔ ایمیل: GET /emails/{id} — هنگام باز کردن به‌عنوان خوانده‌شده علامت‌گذاری کنید', 'آرشیو/لغو آرشیو: PUT /emails/{id} {archived: true/false}', 'پاسخ: فرم نوشتن با Re: موضوع و متن نقل‌شده پر می‌شود', 'هیچ reload صفحه برای هیچ پیمایشی — div ها را نشان/پنهان کنید', 'همهٔ کار باید فقط در inbox.js باشد'],
+      ]}
+      code={`// inbox.js — fetch helper pattern\nasync function loadMailbox(mailbox) {\n  // Show the mailbox, hide compose and email view\n  document.querySelector("#emails-view").style.display = "block";\n  document.querySelector("#compose-view").style.display = "none";\n\n  document.querySelector("#emails-view").innerHTML =\n    \`<h3>\${mailbox.charAt(0).toUpperCase() + mailbox.slice(1)}</h3>\`;\n\n  const response = await fetch(\`/emails/\${mailbox}\`);\n  const emails = await response.json();\n\n  emails.forEach(email => {\n    const div = document.createElement("div");\n    div.className = \`email-row \${email.read ? "read" : "unread"}\`;\n    div.innerHTML = \`<span>\${email.sender}</span>\n      <span>\${email.subject}</span>\n      <span>\${email.timestamp}</span>\`;\n    div.addEventListener("click", () => viewEmail(email.id));\n    document.querySelector("#emails-view").append(div);\n  });\n}`}
+      codeHint="js"
+      activityTitle={['Starter: Inbox First', 'شروع: ابتدا Inbox']}
+      activity={[
+        ['Run python manage.py runserver and log in', 'Open the browser console — no errors?', 'Click "Inbox" — do existing emails appear?', 'Send a test email to yourself', 'Check the Sent mailbox — does it appear?'],
+        ['python manage.py runserver اجرا و وارد شوید', 'Console مرورگر را باز کنید — خطایی نیست؟', 'روی "Inbox" کلیک کنید — آیا ایمیل‌های موجود ظاهر می‌شوند؟', 'یک ایمیل آزمایشی برای خودتان ارسال کنید', 'صندوق Sent را بررسی کنید — آیا ظاهر می‌شود؟'],
+      ]}
+      activityCode={`# API endpoints already implemented for you:\n# GET    /emails/<mailbox>    → list emails in inbox/sent/archive\n# GET    /emails/<id>         → get one email\n# POST   /emails              → send an email\n# PUT    /emails/<id>         → update read/archived status\n\n# Test in browser console:\nfetch("/emails/inbox").then(r=>r.json()).then(console.log)`}
+      activityCodeHint="js"
+      specUrl="https://cs50.harvard.edu/web/projects/3/mail/"
+    />
+  )
+}
+
+export function Proj3Slide2() {
+  return (
+    <ProjectSlide
+      kicker={['Project 3 · Read & Archive', 'Project 3 · خواندن و آرشیو']}
+      title={['Mail — View, Mark Read, Archive', 'Mail — مشاهده، خوانده‌شده، آرشیو']}
+      lede={['The trickiest interactions: marking emails read on view and toggling archive state.', 'سخت‌ترین تعاملات: علامت‌گذاری ایمیل‌ها به‌عنوان خوانده‌شده هنگام مشاهده و تغییر وضعیت آرشیو.']}
+      reqs={[
+        ['viewEmail(id): fetch email, display all fields in a new div', 'Immediately PUT /emails/{id} {read: true} when viewing', 'Archive button visible for Inbox emails, Unarchive for Archive emails', 'After archive/unarchive → load inbox (not the archived mailbox)', 'Reply button: prefill compose with "Re:" subject and body quoting original', 'Unread emails should look visually distinct from read ones'],
+        ['viewEmail(id): ایمیل را fetch کنید، همهٔ فیلدها را در یک div جدید نشان دهید', 'فوراً PUT /emails/{id} {read: true} هنگام مشاهده', 'دکمهٔ Archive برای ایمیل‌های Inbox، Unarchive برای آرشیو قابل مشاهده است', 'بعد از آرشیو/لغو آرشیو → inbox را بارگذاری کنید (نه mailbox آرشیو)', 'دکمهٔ Reply: فرم نوشتن را با موضوع "Re:" و متن نقل‌شده پر کنید', 'ایمیل‌های خوانده‌نشده باید بصری از ایمیل‌های خوانده‌شده متمایز باشند'],
+      ]}
+      code={`// Mark as read and show email\nasync function viewEmail(id) {\n  // Mark read immediately\n  await fetch(\`/emails/\${id}\`, {\n    method: "PUT",\n    body: JSON.stringify({ read: true }),\n  });\n\n  const response = await fetch(\`/emails/\${id}\`);\n  const email = await response.json();\n\n  // Hide other views, show email-view\n  document.querySelector("#emails-view").style.display = "none";\n  document.querySelector("#email-view").style.display = "block";\n  document.querySelector("#email-view").innerHTML = \`\n    <p><strong>From:</strong> \${email.sender}</p>\n    <p><strong>To:</strong> \${email.recipients.join(", ")}</p>\n    <p><strong>Subject:</strong> \${email.subject}</p>\n    <p><strong>Timestamp:</strong> \${email.timestamp}</p>\n    <hr/>\n    <p>\${email.body}</p>\n  \`;\n}`}
+      codeHint="js"
+      activityTitle={['Test the Full Flow', 'آزمون جریان کامل']}
+      activity={[
+        ['Send an email → go to Inbox → click it → is it marked read?', 'Archive the email → does it disappear from Inbox?', 'Check Archive mailbox → does it appear there with an Unarchive button?', 'Click Reply → is the compose form pre-filled correctly?', 'Send a reply → does it appear in Sent?'],
+        ['یک ایمیل ارسال کنید → به Inbox بروید → روی آن کلیک کنید → آیا خوانده‌شده علامت‌گذاری می‌شود؟', 'ایمیل را آرشیو کنید → آیا از Inbox ناپدید می‌شود؟', 'صندوق آرشیو را بررسی کنید → آیا با دکمهٔ Unarchive ظاهر می‌شود؟', 'روی Reply کلیک کنید → آیا فرم نوشتن درست پر شده است؟', 'یک پاسخ ارسال کنید → آیا در Sent ظاهر می‌شود؟'],
+      ]}
+      activityCode={`// Reply pre-fill example\nfunction composeReply(email) {\n  document.querySelector("#compose-view").style.display = "block";\n  document.querySelector("#emails-view").style.display = "none";\n\n  document.querySelector("#compose-recipients").value = email.sender;\n  const subject = email.subject.startsWith("Re:")\n    ? email.subject\n    : \`Re: \${email.subject}\`;\n  document.querySelector("#compose-subject").value = subject;\n  document.querySelector("#compose-body").value =\n    \`On \${email.timestamp} \${email.sender} wrote:\\n\${email.body}\\n\\n---\\n\`;\n}`}
+      activityCodeHint="js"
+      specUrl="https://cs50.harvard.edu/web/projects/3/mail/"
+    />
+  )
+}
+
+// ── Project 4: Network ─────────────────────────────────────────────────────────
+export function Proj4Slide1() {
+  return (
+    <ProjectSlide
+      kicker={['Project 4 · User Interfaces', 'Project 4 · رابط کاربری']}
+      title={['Network — Social Network', 'Network — شبکهٔ اجتماعی']}
+      lede={['Build a Threads-like social network: posts, profiles, follow/unfollow, likes, and pagination.', 'یک شبکهٔ اجتماعی شبیه Threads بسازید: پست، پروفایل، دنبال کردن، like و صفحه‌بندی.']}
+      reqs={[
+        ['New post: signed-in users submit text via textarea + button', 'All Posts: most recent first, with username/timestamp/likes', 'Profile page: follower count, following count, all posts, Follow/Unfollow button', 'Following feed: posts from followed users only', 'Pagination: 10 posts per page with Next/Previous', 'Edit post: inline textarea, no page reload, only your own posts', '"Like" toggle: async fetch, update count without reload'],
+        ['پست جدید: کاربران وارد شده متن ارسال می‌کنند با textarea + دکمه', 'همهٔ پست‌ها: جدیدترین اول، با نام کاربری، زمان و like', 'صفحهٔ پروفایل: تعداد دنبال‌کنندگان، دنبال‌شوندگان، همهٔ پست‌ها، دکمهٔ Follow/Unfollow', 'فید Following: فقط پست‌های کاربران دنبال‌شده', 'صفحه‌بندی: ۱۰ پست در هر صفحه با Next/Previous', 'ویرایش پست: textarea خطی، بدون reload، فقط پست‌های خودت', 'تغییر Like: fetch غیرهمزمان، به‌روزرسانی تعداد بدون reload'],
+      ]}
+      code={`# network/models.py\nfrom django.db import models\nfrom django.contrib.auth.models import AbstractUser\n\nclass User(AbstractUser):\n    following = models.ManyToManyField(\n        "self", symmetrical=False, related_name="followers", blank=True\n    )\n\nclass Post(models.Model):\n    author = models.ForeignKey(User, on_delete=models.CASCADE, related_name="posts")\n    content = models.TextField()\n    timestamp = models.DateTimeField(auto_now_add=True)\n    likes = models.ManyToManyField(User, related_name="liked_posts", blank=True)\n\n    def likes_count(self):\n        return self.likes.count()\n\n    class Meta:\n        ordering = ["-timestamp"]`}
+      codeHint="python"
+      activityTitle={['Starter: Posts and Feed', 'شروع: پست‌ها و فید']}
+      activity={[
+        ['Create a superuser: python manage.py createsuperuser', 'Run the server and register two users', 'Post a message as user A', 'Log in as user B — follow user A via the profile page', 'Check the Following feed — does user A\'s post appear?'],
+        ['یک superuser بسازید: python manage.py createsuperuser', 'سرور را اجرا کنید و دو کاربر ثبت‌نام کنید', 'به‌عنوان کاربر A یک پیام ارسال کنید', 'به‌عنوان کاربر B وارد شوید — کاربر A را از صفحهٔ پروفایل دنبال کنید', 'فید Following را بررسی کنید — آیا پست کاربر A ظاهر می‌شود؟'],
+      ]}
+      activityCode={`# Like toggle API view\nimport json\nfrom django.http import JsonResponse\nfrom django.contrib.auth.decorators import login_required\n\n@login_required\ndef toggle_like(request, post_id):\n    if request.method != "PUT":\n        return JsonResponse({"error": "PUT required"}, status=400)\n    post = Post.objects.get(pk=post_id)\n    if request.user in post.likes.all():\n        post.likes.remove(request.user)\n        liked = False\n    else:\n        post.likes.add(request.user)\n        liked = True\n    return JsonResponse({"liked": liked, "count": post.likes_count()})`}
+      activityCodeHint="python"
+      specUrl="https://cs50.harvard.edu/web/projects/4/network/"
+    />
+  )
+}
+
+export function Proj4Slide2() {
+  return (
+    <ProjectSlide
+      kicker={['Project 4 · Edit & Pagination', 'Project 4 · ویرایش و صفحه‌بندی']}
+      title={['Network — Inline Edit and Pagination', 'Network — ویرایش خطی و صفحه‌بندی']}
+      lede={['Two technically interesting features: editing posts in-place with JavaScript and paginating with Django.', 'دو ویژگی جالب فنی: ویرایش پست در جای خود با JavaScript و صفحه‌بندی با Django.']}
+      reqs={[
+        ['Edit link only visible on your own posts', 'Clicking Edit replaces post content with a textarea', 'Save sends PUT to an API endpoint, updates DOM without reload', 'Cannot edit someone else\'s post via any route (enforce server-side)', 'Pagination: Django Paginator with page=N query param', '"Previous" hidden on page 1; "Next" hidden on last page'],
+        ['لینک Edit فقط روی پست‌های خودتان قابل مشاهده است', 'کلیک روی Edit محتوای پست را با textarea جایگزین می‌کند', 'Save یک PUT به endpoint API می‌فرستد، DOM را بدون reload به‌روز می‌کند', 'ویرایش پست دیگری از هر مسیری ممکن نیست (سمت سرور اجرا کنید)', 'صفحه‌بندی: Django Paginator با پارامتر page=N', '"Previous" در صفحهٔ ۱ مخفی است؛ "Next" در آخرین صفحه مخفی است'],
+      ]}
+      code={`# views.py — pagination\nfrom django.core.paginator import Paginator\n\ndef index(request):\n    posts = Post.objects.all()          # already ordered by -timestamp\n    paginator = Paginator(posts, 10)\n    page_number = request.GET.get("page", 1)\n    page_obj = paginator.get_page(page_number)\n    return render(request, "network/index.html", {"page_obj": page_obj})\n\n# views.py — edit (API)\n@login_required\ndef edit_post(request, post_id):\n    post = get_object_or_404(Post, pk=post_id, author=request.user)\n    data = json.loads(request.body)\n    post.content = data["content"]\n    post.save()\n    return JsonResponse({"content": post.content})`}
+      codeHint="python"
+      activityTitle={['Security: Prevent Cross-User Edits', 'امنیت: جلوگیری از ویرایش توسط دیگران']}
+      activity={[
+        ['In the browser console, craft a PUT fetch to /edit/1 while logged in as user B', 'The server should return 403 — does it?', 'Remove the author=request.user filter from the view — what happens?', 'Add it back and re-test', 'Discuss: why can\'t we rely on hiding the Edit button on the front-end only?'],
+        ['در Console مرورگر، یک fetch PUT به /edit/1 بسازید در حالی که به‌عنوان کاربر B وارد شده‌اید', 'سرور باید 403 برگرداند — آیا برمی‌گرداند؟', 'فیلتر author=request.user را از view حذف کنید — چه اتفاقی می‌افتد؟', 'آن را برگردانید و دوباره آزمایش کنید', 'بحث: چرا نمی‌توانیم فقط به پنهان کردن دکمهٔ Edit در فرانت‌اند اعتماد کنیم؟'],
+      ]}
+      activityCode={`// Inline edit JavaScript\nfunction makeEditable(postDiv, postId) {\n  const content = postDiv.querySelector(".post-content");\n  const original = content.innerText;\n  const textarea = document.createElement("textarea");\n  textarea.value = original;\n  content.replaceWith(textarea);\n\n  const saveBtn = document.createElement("button");\n  saveBtn.textContent = "Save";\n  saveBtn.onclick = async () => {\n    const res = await fetch(\`/edit/\${postId}\`, {\n      method: "PUT",\n      body: JSON.stringify({ content: textarea.value }),\n    });\n    const data = await res.json();\n    textarea.replaceWith(content);\n    content.innerText = data.content;\n    saveBtn.remove();\n  };\n  postDiv.append(saveBtn);\n}`}
+      activityCodeHint="js"
+      specUrl="https://cs50.harvard.edu/web/projects/4/network/"
+    />
+  )
+}
+
+// ── Final Project / Capstone ───────────────────────────────────────────────────
+export function FinalSlide1() {
+  return (
+    <ProjectSlide
+      kicker={['Final Project · Capstone', 'پروژهٔ نهایی · Capstone']}
+      title={['Design Your Own Web Application', 'اپ وب خودتان را طراحی کنید']}
+      lede={['The final project is open-ended: build anything meaningful with Django on the back-end and JavaScript on the front-end.', 'پروژهٔ نهایی آزاد است: هر چیز معنادار با Django در بک‌اند و JavaScript در فرانت‌اند بسازید.']}
+      reqs={[
+        ['Must use Django (at least one model) on the back-end', 'Must use JavaScript on the front-end', 'Must be mobile-responsive', 'Must be distinct from the four assigned projects', 'Must be more complex than any single assigned project', 'README.md required: distinctiveness, complexity, file descriptions, how to run'],
+        ['باید از Django (حداقل یک model) در بک‌اند استفاده کند', 'باید از JavaScript در فرانت‌اند استفاده کند', 'باید mobile-responsive باشد', 'باید از چهار پروژهٔ تعیین‌شده متمایز باشد', 'باید پیچیده‌تر از هر پروژهٔ تعیین‌شده‌ای باشد', 'README.md لازم است: تمایز، پیچیدگی، توضیح فایل‌ها، نحوهٔ اجرا'],
+      ]}
+      code={`# Idea generation — think about a real problem you have:\n# · Study session scheduler with Pomodoro timer\n# · Recipe box with ingredient search and shopping list\n# · Book club tracker with discussion threads\n# · Habit tracker with streak visualization\n# · Collaborative to-do board with real-time updates\n\n# NOT allowed (too similar to assigned projects):\n# · Another e-commerce site → too similar to Commerce\n# · Another social feed → too similar to Network\n# · Another wiki → too similar to Wiki`}
+      codeHint="python"
+      activityTitle={['Brainstorm and Scope', 'طوفان فکری و تعیین محدوده']}
+      activity={[
+        ['Write down three ideas in 5 minutes', 'For each: list at least one model and one JavaScript interaction', 'Cross out anything that overlaps too much with Search/Wiki/Commerce/Mail/Network', 'Pick the one that excites you most', 'Write a one-paragraph README draft describing it'],
+        ['در ۵ دقیقه سه ایده بنویسید', 'برای هر ایده: حداقل یک model و یک تعامل JavaScript فهرست کنید', 'هر چیزی که خیلی شبیه به Search/Wiki/Commerce/Mail/Network است خط بزنید', 'آنی را انتخاب کنید که بیشتر هیجان‌زده‌تان می‌کند', 'یک پاراگراف پیش‌نویس README بنویسید که آن را توصیف کند'],
+      ]}
+      activityCode={`# README.md template\n# Distinctiveness and Complexity\n# My app is a [description]. It differs from the course projects because…\n# The complexity comes from [feature 1], [feature 2], and [feature 3].\n\n# Files\n# app/models.py — [describe]\n# app/views.py  — [describe]\n# static/app.js — [describe]\n\n# How to Run\n# 1. pip install -r requirements.txt\n# 2. python manage.py migrate\n# 3. python manage.py runserver`}
+      activityCodeHint="bash"
+      specUrl="https://cs50.harvard.edu/web/projects/final/capstone/"
+    />
+  )
+}
+
+export function FinalSlide2() {
+  return (
+    <ProjectSlide
+      kicker={['Final Project · Submission', 'پروژهٔ نهایی · ارسال']}
+      title={['Final Project — Checklist Before Submitting', 'پروژهٔ نهایی — چک‌لیست قبل از ارسال']}
+      lede={['Before recording your screencast and submitting, run through every item below.', 'قبل از ضبط screencast و ارسال، هر آیتم زیر را بررسی کنید.']}
+      reqs={[
+        ['README.md present with all required sections', 'Django model(s) with at least one real relationship', 'JavaScript makes at least one async fetch call', 'Pages are responsive on mobile (test at 375 px wide)', 'SECRET_KEY is in .env, not in settings.py', 'DEBUG = False is configurable via environment', 'python manage.py test runs with no errors', 'App is distinct: clearly different from all four projects'],
+        ['README.md با همهٔ بخش‌های لازم موجود است', 'Model(s) Django با حداقل یک رابطهٔ واقعی', 'JavaScript حداقل یک فراخوانی fetch غیرهمزمان انجام می‌دهد', 'صفحات روی موبایل responsive هستند (در عرض ۳۷۵ پیکسل آزمایش کنید)', 'SECRET_KEY در .env است، نه در settings.py', 'DEBUG = False از طریق محیط قابل پیکربندی است', 'python manage.py test بدون خطا اجرا می‌شود', 'اپ متمایز است: به‌وضوح از هر چهار پروژه متفاوت است'],
+      ]}
+      code={`# Pre-submit checklist commands\npython manage.py test            # all tests pass\npython manage.py check --deploy  # deployment checks\npython -c "import os; print(os.environ.get('SECRET_KEY', 'MISSING'))"\n\n# Screencast requirements:\n# · Max 5 minutes\n# · Begin with edX + GitHub username on screen\n# · Show the app live — no code walkthrough\n# · Timestamp each required feature in the description\n\n# Submit at: https://cs50.me/cs50w`}
+      codeHint="bash"
+      activityTitle={['Final Peer Demo', 'دمو نهایی همتا']}
+      activity={[
+        ['Demo your app to a classmate in 3 minutes', 'Show: one model being created, one fetch interaction, one mobile view', 'Classmate asks: "How is this different from Commerce?" — answer in one sentence', 'Exchange README drafts — is the complexity section convincing?', 'Give each other one improvement suggestion'],
+        ['اپ خود را در ۳ دقیقه به یک همکلاسی نشان دهید', 'نشان دهید: یک model در حال ساخته شدن، یک تعامل fetch، یک نمای موبایل', 'همکلاسی می‌پرسد: "این چطور با Commerce فرق دارد؟" — در یک جمله پاسخ دهید', 'پیش‌نویس‌های README را عوض کنید — آیا بخش پیچیدگی قانع‌کننده است؟', 'به یکدیگر یک پیشنهاد بهبود بدهید'],
+      ]}
+      activityCode={`# Record screencast with OBS or built-in tools:\n# Linux:  kazam, simplescreenrecorder, OBS\n# macOS:  QuickTime Player → New Screen Recording\n# Windows: Xbox Game Bar (Win + G)\n\n# Upload to YouTube as Unlisted or Public\n# Add chapter timestamps in the description:\n# 0:00 — Intro (edX + GitHub usernames)\n# 0:15 — Create a new [feature]\n# 1:30 — JavaScript async interaction\n# 2:45 — Mobile view\n# 3:30 — README walkthrough`}
+      activityCodeHint="bash"
+      specUrl="https://cs50.harvard.edu/web/projects/final/capstone/"
+    />
+  )
+}
