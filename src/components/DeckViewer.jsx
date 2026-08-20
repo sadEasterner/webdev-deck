@@ -215,32 +215,83 @@ export default function DeckViewer({ slides }) {
     const viewport = viewportRef.current
     if (!viewport) return undefined
     let frame
+    let contentObserver
+    let lastKey = ''
 
     const fitSlide = () => {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
         const content = viewport.querySelector('.slide')
         if (!content) return
+
+        // Measure at natural size (no zoom / height clamp), then fit.
         content.style.zoom = '1'
-        const availableHeight = viewport.clientHeight
-        const availableWidth = viewport.clientWidth
-        const naturalHeight = content.scrollHeight
-        const naturalWidth = content.scrollWidth
+        content.style.maxHeight = 'none'
+        content.style.overflow = 'visible'
+        viewport.classList.remove('is-scrollable')
+
+        const cs = getComputedStyle(viewport)
+        const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)
+        const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0)
+        const availableHeight = Math.max(1, viewport.clientHeight - padY)
+        const availableWidth = Math.max(1, viewport.clientWidth - padX)
+        const naturalHeight = Math.max(1, content.scrollHeight)
+        const naturalWidth = Math.max(1, content.scrollWidth)
         const scale = Math.min(1, availableHeight / naturalHeight, availableWidth / naturalWidth)
-        content.style.zoom = String(Math.max(0.5, scale))
+        // Keep text readable; if it still won't fit, scroll the viewport.
+        const MIN_ZOOM = 0.58
+        const nextZoom = Math.max(MIN_ZOOM, scale)
+        const scaledH = naturalHeight * nextZoom
+        const scaledW = naturalWidth * nextZoom
+        const needsScroll = scaledH > availableHeight + 2 || scaledW > availableWidth + 2
+
+        const key = `${nextZoom.toFixed(3)}:${needsScroll}:${index}`
+        if (key === lastKey) return
+        lastKey = key
+
+        content.style.zoom = String(nextZoom)
+        content.style.maxHeight = 'none'
+        content.style.overflow = 'visible'
+
+        if (needsScroll) {
+          viewport.classList.add('is-scrollable')
+        }
+        viewport.scrollTop = 0
+
+        if (!contentObserver) {
+          contentObserver = new ResizeObserver(() => {
+            lastKey = ''
+            fitSlide()
+          })
+          contentObserver.observe(content)
+        }
       })
     }
 
     fitSlide()
     window.addEventListener('resize', fitSlide)
-    const observer = new ResizeObserver(fitSlide)
-    observer.observe(viewport)
+    const viewportObserver = new ResizeObserver(fitSlide)
+    viewportObserver.observe(viewport)
     document.fonts?.ready.then(fitSlide)
+
+    // Tab switches / interactive demos change height without a window resize.
+    const onInteract = () => {
+      lastKey = ''
+      fitSlide()
+    }
+    viewport.addEventListener('click', onInteract)
+    viewport.addEventListener('input', onInteract)
+    viewport.addEventListener('change', onInteract)
 
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener('resize', fitSlide)
-      observer.disconnect()
+      viewport.removeEventListener('click', onInteract)
+      viewport.removeEventListener('input', onInteract)
+      viewport.removeEventListener('change', onInteract)
+      viewportObserver.disconnect()
+      contentObserver?.disconnect()
+      viewport.classList.remove('is-scrollable')
     }
   }, [index, isRtl, animKey])
 
