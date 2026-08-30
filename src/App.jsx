@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import Home from './pages/Home'
 import DeckViewer from './components/DeckViewer'
 import PasskeyGate from './components/PasskeyGate'
+import PlaygroundHub from './pages/PlaygroundHub'
+import GitPlayground from './pages/GitPlayground'
 import { getDeckByPath } from './decks'
 import { isUnlocked } from './auth'
 
@@ -32,6 +34,14 @@ export default function App() {
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
+
+  if (path === '/playground/git') {
+    return <GitPlayground />
+  }
+
+  if (path === '/playground') {
+    return <PlaygroundHub />
+  }
 
   const deck = getDeckByPath(path)
 

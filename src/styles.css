@@ -9335,8 +9335,9 @@ html[dir="rtl"] .sql-pipeline__node i {
   color: var(--accent);
 }
 
-[dir="rtl"] .home-card:hover .home-card__arrow {
-  transform: translateX(-4px);
+[dir="rtl"] .home-card:hover .home-card__arrow.dir-arrow {
+  transform: scaleX(-1) translateX(-4px);
+  color: var(--accent);
 }
 
 .home-footer {
@@ -9475,6 +9476,9 @@ html[dir="rtl"] .sql-pipeline__node i {
 }
 
 .gate-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   background: none;
   border: none;
   color: var(--muted);
@@ -9645,5 +9649,738 @@ html[dir="rtl"] .sql-pipeline__node i {
 
   .gate-card {
     padding: 1.5rem;
+  }
+}
+
+/* ===== Playground ===== */
+.playground-page {
+  height: 100dvh;
+  max-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.playground-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem 0.75rem;
+  border-bottom: 1px solid var(--text-a08);
+  flex-shrink: 0;
+}
+
+.playground-header__left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.playground-header__right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.playground-controls {
+  position: static;
+  inset: auto;
+}
+
+/* Directional UI arrows — mirror glyph in RTL */
+.dir-arrow {
+  display: inline-block;
+  line-height: 1;
+}
+
+html[dir="rtl"] .dir-arrow {
+  transform: scaleX(-1);
+}
+
+.playground-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--surface2);
+  border: 1px solid var(--text-a08);
+  border-radius: 0.4rem;
+  color: var(--dim);
+  cursor: pointer;
+  font-size: 0.78rem;
+  padding: 0.35rem 0.65rem;
+  width: fit-content;
+}
+
+.playground-back--hub {
+  margin-inline-end: auto;
+}
+
+.playground-reset {
+  background: var(--surface2);
+  border: 1px solid var(--alert);
+  border-radius: 0.4rem;
+  color: var(--alert-soft);
+  cursor: pointer;
+  font-size: 0.72rem;
+  padding: 0.35rem 0.65rem;
+}
+
+.playground-help {
+  background: var(--accent-a12);
+  border: 1px solid var(--accent-a35);
+  border-radius: 0.4rem;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+}
+
+.playground-help:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.playground-kicker {
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0;
+}
+
+.playground-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.playground-missions {
+  flex-shrink: 0;
+  padding: 0.65rem 1.25rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--text-a08);
+}
+
+.playground-missions h2 {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 0.4rem;
+}
+
+.playground-missions ol {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+  list-style: none;
+  counter-reset: mission;
+}
+
+.playground-missions li {
+  font-size: 0.72rem;
+  color: var(--muted);
+  counter-increment: mission;
+}
+
+.playground-missions li.is-active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.playground-missions li.is-done {
+  color: var(--ok);
+  text-decoration: line-through;
+  opacity: 0.75;
+}
+
+.playground-layout {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) minmax(0, 0.95fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem 1.25rem;
+  overflow: hidden;
+}
+
+.playground-layout > * {
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.playground-terminal-slot {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.playground-card__icon {
+  font-size: 1.4rem;
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.playground-home-card .home-card__accent {
+  background: #5a9a5a !important;
+}
+
+/* File pane */
+.file-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--cool-a20);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.file-pane__header {
+  padding: 0.45rem 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--muted);
+  border-bottom: 1px solid var(--text-a08);
+  flex-shrink: 0;
+}
+
+.file-pane__tree {
+  list-style: none;
+  margin: 0;
+  padding: 0.35rem;
+  flex-shrink: 0;
+}
+
+.file-pane__file {
+  width: 100%;
+  text-align: start;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--dim);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.file-pane__file.is-active {
+  background: var(--accent-a12);
+  color: var(--accent);
+}
+
+.file-pane__file.is-dirty {
+  box-shadow: inset 3px 0 0 var(--ok);
+}
+
+.file-pane__editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0.35rem;
+  gap: 0.35rem;
+}
+
+.file-pane__textarea {
+  flex: 1;
+  min-height: 120px;
+  resize: none;
+  border: 1px solid var(--text-a08);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  line-height: 1.5;
+  padding: 0.55rem;
+  direction: ltr;
+}
+
+.file-pane__save {
+  align-self: flex-end;
+  background: var(--accent);
+  color: var(--bg);
+  border: none;
+  border-radius: 6px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+/* Git visual */
+.git-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-height: 0;
+  overflow: auto;
+}
+
+.git-visual__areas {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  gap: 0.35rem;
+  align-items: stretch;
+}
+
+.git-visual__col {
+  padding: 0.55rem;
+  border: 1px solid var(--cool-a20);
+  border-radius: 10px;
+  background: var(--surface);
+  min-width: 0;
+}
+
+.git-visual__col.is-live,
+.git-visual__col.is-active,
+.git-visual__col--repo.is-active {
+  border-color: var(--accent-a35);
+  box-shadow: 0 0 0 1px var(--accent-a12);
+}
+
+.git-visual__col h3 {
+  font-size: 0.72rem;
+  margin: 0;
+  color: var(--text);
+}
+
+.git-visual__col small {
+  display: block;
+  font-size: 0.58rem;
+  color: var(--muted);
+  margin-bottom: 0.35rem;
+}
+
+.git-visual__col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.git-visual__file,
+.git-visual__commit,
+.git-visual__empty {
+  font-size: 0.62rem;
+  padding: 0.3rem 0.4rem;
+  border-radius: 5px;
+  background: var(--surface2);
+}
+
+.git-visual__file {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.git-visual__file.is-modified,
+.git-visual__file.is-untracked {
+  border-inline-start: 3px solid var(--alert);
+}
+
+.git-visual__file.is-staged,
+.git-visual__file.is-staged-and-modified {
+  border-inline-start: 3px solid var(--ok);
+}
+
+.git-visual__file em {
+  font-style: normal;
+  color: var(--muted);
+  font-size: 0.52rem;
+}
+
+.git-visual__commit.is-head {
+  border: 1px solid var(--accent);
+  background: var(--accent-a12);
+}
+
+.git-visual__commit code {
+  display: block;
+  color: var(--accent);
+  font-size: 0.58rem;
+}
+
+.git-visual__arrow {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.git-visual__graph {
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--text-a08);
+  border-radius: 10px;
+  background: var(--surface2);
+}
+
+.git-visual__graph h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.65rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.git-visual__branches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.git-visual__branch {
+  padding: 0.25rem 0.45rem;
+  border-radius: 5px;
+  background: var(--surface);
+  font-size: 0.62rem;
+}
+
+.git-visual__branch.is-head {
+  outline: 1px solid var(--accent);
+}
+
+.git-visual__branch code {
+  margin-inline-start: 0.35rem;
+  color: var(--cool);
+}
+
+.git-visual__remote {
+  margin: 0.45rem 0 0;
+  font-size: 0.58rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  direction: ltr;
+}
+
+/* Playground terminal */
+.playground-terminal {
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.playground-terminal .terminal__bar {
+  flex-shrink: 0;
+}
+
+.playground-terminal__title {
+  margin-inline-start: 0.5rem;
+  font-size: 0.62rem;
+  color: var(--muted);
+}
+
+.playground-terminal__scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.85rem 1rem 0.5rem;
+  color: var(--terminal-fg);
+  line-height: 1.65;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.playground-terminal__scroll::-webkit-scrollbar {
+  width: 7px;
+}
+
+.playground-terminal__scroll::-webkit-scrollbar-thumb {
+  background: var(--muted-a30, rgb(255 255 255 / 0.22));
+  border-radius: 4px;
+}
+
+.playground-terminal__scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+.playground-terminal__line {
+  opacity: 1 !important;
+  animation: none !important;
+  margin-bottom: 0.15rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.playground-terminal__line--err {
+  color: #f87171;
+}
+
+.playground-terminal__prompt {
+  white-space: nowrap;
+}
+
+.playground-terminal__branch {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.playground-terminal__form .playground-terminal__branch {
+  user-select: none;
+}
+
+.playground-terminal__form {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+  padding: 0.55rem 1rem 0.75rem;
+  border-top: 1px solid var(--muted-a30, rgb(255 255 255 / 0.12));
+  background: var(--terminal-bg);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--terminal-fg);
+}
+
+.playground-terminal__input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--terminal-fg);
+  font-family: var(--font-mono);
+  font-size: inherit;
+  outline: none;
+  padding: 0;
+}
+
+html[dir="rtl"] .git-visual__arrow.dir-arrow {
+  transform: scaleX(-1);
+}
+
+@media (max-width: 1100px) {
+  .playground-page {
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+
+  .playground-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .playground-layout > * {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .playground-terminal-slot {
+    height: min(420px, 55vh);
+    max-height: min(420px, 55vh);
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .playground-terminal {
+    height: 100%;
+    max-height: 100%;
+  }
+
+  .git-visual__areas {
+    grid-template-columns: 1fr;
+  }
+
+  .git-visual__arrow {
+    transform: rotate(90deg);
+  }
+
+  html[dir="rtl"] .git-visual__arrow.dir-arrow {
+    transform: rotate(90deg) scaleX(-1);
+  }
+}
+
+/* ===== Git playground — Help modal ===== */
+.help-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+.help-modal {
+  width: min(640px, 100%);
+  max-height: min(85vh, 720px);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--accent-a25);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.help-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem 0.85rem;
+  border-bottom: 1px solid var(--text-a08);
+  flex-shrink: 0;
+}
+
+.help-modal__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.help-modal__lede {
+  margin: 0.35rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--dim);
+}
+
+.help-modal__close {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--text-a08);
+  border-radius: 0.45rem;
+  background: var(--surface2);
+  color: var(--muted);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.help-modal__close:hover {
+  color: var(--text);
+  border-color: var(--accent-a35);
+}
+
+.help-modal__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.85rem 1.25rem 1rem;
+}
+
+.help-modal__section + .help-modal__section {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--text-a08);
+}
+
+.help-modal__section h3 {
+  margin: 0 0 0.55rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.help-modal__section ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.help-modal__section li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.35fr);
+  gap: 0.65rem;
+  align-items: baseline;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.help-modal__section code {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 0.2rem 0.4rem;
+  border-radius: 0.35rem;
+  background: var(--surface2);
+  border: 1px solid var(--cool-a20);
+  color: var(--cool);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.help-modal__section span {
+  color: var(--dim);
+}
+
+.help-modal__footer {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem 1rem;
+  border-top: 1px solid var(--text-a08);
+  background: var(--surface2);
+}
+
+.help-modal__footer p {
+  margin: 0;
+  flex: 1;
+  min-width: 12rem;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.help-modal__done {
+  background: var(--accent);
+  color: var(--bg);
+  border: none;
+  border-radius: 0.45rem;
+  padding: 0.45rem 1rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.help-modal__done:hover {
+  filter: brightness(1.05);
+}
+
+@media (max-width: 560px) {
+  .help-modal__section li {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
   }
 }

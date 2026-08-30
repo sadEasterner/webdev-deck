@@ -1579,6 +1579,109 @@ Object.assign(en, {
   proj42: { title: 'Network — Inline Edit and Pagination' },
   final501: { title: 'Design Your Own Web Application' },
   final502: { title: 'Final Project — Checklist Before Submitting' },
+
+  // Playground
+  pgHomeCardTitle: 'Playground',
+  pgHomeCardBlurb: 'Interactive labs where you type commands and see concepts change live — no access key required.',
+  pgHomeCardMeta: 'Git terminal · more labs soon',
+  pgHubKicker: 'Hands-on labs',
+  pgHubTitle: 'Playground',
+  pgHubSubtitle: 'Practice by doing. Type real commands and watch the visuals update.',
+  pgHubFooter: 'No slide navigation here — scroll inside each panel if needed.',
+  pgGitLabTitle: 'Git Lab',
+  pgGitLabBlurb: 'Simulated terminal + three-area diagram. Learn init, add, commit, branches, and merge conflicts.',
+  pgBackPlayground: 'Playground',
+  pgReset: 'Reset lab',
+  pgSaveFile: 'Save file',
+  pgMissionsTitle: 'Guided missions',
+  pgGitKicker: 'Playground · Git',
+  pgGitTitle: 'Learn Git by typing commands',
+  pgGitWelcomeEn: [
+    'Welcome to the Git playground.',
+    'Project folder: search-project/ (not a repo yet)',
+    'Try: git init',
+    'Type help for supported commands.',
+  ],
+  pgGitWelcomeFa: [
+    'به playground Git خوش آمدید.',
+    'پوشهٔ پروژه: search-project/ (هنوز مخزن Git نیست)',
+    'امتحان کنید: git init',
+    'برای دستورات: help',
+  ],
+  pgMission1: 'Run git init to create a repository',
+  pgMission2: 'Edit index.html and save — see Working tree update',
+  pgMission3: 'Stage the file: git add index.html',
+  pgMission4: 'Commit: git commit -m "your message"',
+  pgMission5: 'Create a branch, commit, switch back (git switch -c feature …)',
+  pgMission6: 'Merge branches — resolve a conflict if one appears',
+  pgHelpOpen: 'Help',
+  pgHelpModalTitle: 'Command reference',
+  pgHelpModalLede: 'All commands supported in this Git playground. Type them in the terminal or follow the guided missions.',
+  pgHelpClose: 'Close',
+  pgHelpModalTip: 'Tip: edit files in the left panel, then use git add and git commit. Watch the diagram update in the center.',
+  pgHelpSections: [
+    {
+      title: 'Shell basics',
+      items: [
+        { cmd: 'help', desc: 'Short reminder in the terminal (full list is in this modal).' },
+        { cmd: 'clear', desc: 'Clear terminal output.' },
+        { cmd: 'ls', desc: 'List project files.' },
+        { cmd: 'cat <file>', desc: 'Print a file (e.g. cat index.html).' },
+      ],
+    },
+    {
+      title: 'Start a repository',
+      items: [
+        { cmd: 'git init', desc: 'Create an empty Git repo in search-project/.' },
+        { cmd: 'git status', desc: 'Show untracked, modified, and staged files.' },
+      ],
+    },
+    {
+      title: 'Save snapshots',
+      items: [
+        { cmd: 'git add <file>', desc: 'Stage one file for the next commit.' },
+        { cmd: 'git add .', desc: 'Stage every changed file.' },
+        { cmd: 'git commit -m "message"', desc: 'Save staged changes as a permanent snapshot.' },
+        { cmd: 'git log', desc: 'Show commit history.' },
+        { cmd: 'git log --oneline', desc: 'Compact one-line history.' },
+      ],
+    },
+    {
+      title: 'Branches',
+      items: [
+        { cmd: 'git branch', desc: 'List local branches (* = current).' },
+        { cmd: 'git branch <name>', desc: 'Create a branch pointing at HEAD.' },
+        { cmd: 'git switch <name>', desc: 'Move to an existing branch.' },
+        { cmd: 'git switch -c <name>', desc: 'Create and switch to a new branch.' },
+        { cmd: 'git checkout -b <name>', desc: 'Same as git switch -c.' },
+        { cmd: 'git merge <branch>', desc: 'Bring another branch into the current branch (may conflict).' },
+      ],
+    },
+    {
+      title: 'Remote (simulated GitHub)',
+      items: [
+        { cmd: 'git remote add origin <url>', desc: 'Register a remote named origin (required before push/pull).' },
+        { cmd: 'git push origin main', desc: 'Upload commits on main to origin.' },
+        { cmd: 'git pull origin main', desc: 'Download commits from origin/main.' },
+      ],
+    },
+    {
+      title: 'Undo & cleanup',
+      items: [
+        { cmd: 'git restore <file>', desc: 'Discard unstaged edits (back to last commit).' },
+        { cmd: 'git restore --staged <file>', desc: 'Unstage a file (keep working copy).' },
+        { cmd: 'git reset HEAD <file>', desc: 'Unstage a file (alias for restore --staged).' },
+      ],
+    },
+    {
+      title: 'Suggested practice flow',
+      items: [
+        { cmd: 'git init → edit → add → commit', desc: 'First snapshot of your Search project files.' },
+        { cmd: 'git remote add origin … → git push', desc: 'Connect to GitHub and upload.' },
+        { cmd: 'git switch -c feature → edit → commit → switch main → merge', desc: 'Branching workflow + optional conflict resolution.' },
+      ],
+    },
+  ],
 })
 
 Object.assign(fa, {
@@ -1684,6 +1787,103 @@ Object.assign(fa, {
   proj42: { title: 'Network — ویرایش خطی و صفحه‌بندی' },
   final501: { title: 'اپ وب خودتان را طراحی کنید' },
   final502: { title: 'پروژهٔ نهایی — چک‌لیست قبل از ارسال' },
+
+  // Playground
+  pgHomeCardTitle: 'Playground',
+  pgHomeCardBlurb: 'آزمایشگاه تعاملی — دستور تایپ کنید و مفاهیم را زنده ببینید. بدون کلید دسترسی.',
+  pgHomeCardMeta: 'ترمینال Git · آزمایشگاه‌های بیشتر به‌زودی',
+  pgHubKicker: 'آزمایشگاه عملی',
+  pgHubTitle: 'Playground',
+  pgHubSubtitle: 'با انجام دادن یاد بگیرید. دستور واقعی بزنید و تغییرات را ببینید.',
+  pgHubFooter: 'اینجا پیمایش اسلاید نیست — در هر پنل در صورت نیاز اسکرول کنید.',
+  pgGitLabTitle: 'آزمایشگاه Git',
+  pgGitLabBlurb: 'ترمینال شبیه‌سازی‌شده + نمودار سه ناحیه. init، add، commit، branch و تعارض merge.',
+  pgBackPlayground: 'Playground',
+  pgReset: 'شروع دوباره',
+  pgSaveFile: 'ذخیره فایل',
+  pgMissionsTitle: 'ماموریت‌های راهنما',
+  pgGitKicker: 'Playground · Git',
+  pgGitTitle: 'Git را با تایپ دستور یاد بگیرید',
+  pgGitWelcomeFa: [
+    'به playground Git خوش آمدید.',
+    'پوشهٔ پروژه: search-project/ (هنوز مخزن Git نیست)',
+    'امتحان کنید: git init',
+    'برای دستورات: help',
+  ],
+  pgMission1: 'git init را اجرا کنید تا مخزن ساخته شود',
+  pgMission2: 'index.html را ویرایش و ذخیره کنید — Working tree را ببینید',
+  pgMission3: 'فایل را stage کنید: git add index.html',
+  pgMission4: 'commit کنید: git commit -m "پیام شما"',
+  pgMission5: 'یک branch بسازید، commit کنید، برگردید (git switch -c feature …)',
+  pgMission6: 'branchها را merge کنید — در صورت تعارض آن را حل کنید',
+  pgHelpOpen: 'راهنما',
+  pgHelpModalTitle: 'مرجع دستورات',
+  pgHelpModalLede: 'همهٔ دستورهای پشتیبانی‌شده در این playground. در ترمینال تایپ کنید یا ماموریت‌های راهنما را دنبال کنید.',
+  pgHelpClose: 'بستن',
+  pgHelpModalTip: 'نکته: فایل‌ها را در پنل چپ ویرایش کنید، سپس git add و git commit بزنید. نمودار وسط را ببینید.',
+  pgHelpSections: [
+    {
+      title: 'پایهٔ شل',
+      items: [
+        { cmd: 'help', desc: 'یادآوری کوتاه در ترمینال (فهرست کامل در این پنجره).' },
+        { cmd: 'clear', desc: 'پاک کردن خروجی ترمینال.' },
+        { cmd: 'ls', desc: 'فهرست فایل‌های پروژه.' },
+        { cmd: 'cat <file>', desc: 'نمایش یک فایل (مثلاً cat index.html).' },
+      ],
+    },
+    {
+      title: 'شروع مخزن',
+      items: [
+        { cmd: 'git init', desc: 'ساخت مخزن Git خالی در search-project/.' },
+        { cmd: 'git status', desc: 'نمایش فایل‌های untracked، modified و staged.' },
+      ],
+    },
+    {
+      title: 'ذخیره snapshot',
+      items: [
+        { cmd: 'git add <file>', desc: 'stage کردن یک فایل برای commit بعدی.' },
+        { cmd: 'git add .', desc: 'stage کردن همهٔ فایل‌های تغییر یافته.' },
+        { cmd: 'git commit -m "message"', desc: 'ذخیرهٔ تغییرات staged به‌عنوان snapshot.' },
+        { cmd: 'git log', desc: 'نمایش تاریخچهٔ commit.' },
+        { cmd: 'git log --oneline', desc: 'تاریخچهٔ فشرده در یک خط.' },
+      ],
+    },
+    {
+      title: 'Branch',
+      items: [
+        { cmd: 'git branch', desc: 'فهرست branchهای محلی (* = فعلی).' },
+        { cmd: 'git branch <name>', desc: 'ساخت branch روی HEAD فعلی.' },
+        { cmd: 'git switch <name>', desc: 'رفتن به branch موجود.' },
+        { cmd: 'git switch -c <name>', desc: 'ساخت و رفتن به branch جدید.' },
+        { cmd: 'git checkout -b <name>', desc: 'مثل git switch -c.' },
+        { cmd: 'git merge <branch>', desc: 'ادغام branch دیگر (ممکن است تعارض بدهد).' },
+      ],
+    },
+    {
+      title: 'Remote (GitHub شبیه‌سازی‌شده)',
+      items: [
+        { cmd: 'git remote add origin <url>', desc: 'ثبت remote با نام origin (پیش از push/pull لازم است).' },
+        { cmd: 'git push origin main', desc: 'آپلود commitهای main به origin.' },
+        { cmd: 'git pull origin main', desc: 'دانلود commitها از origin/main.' },
+      ],
+    },
+    {
+      title: 'برگشت و پاکسازی',
+      items: [
+        { cmd: 'git restore <file>', desc: 'لغو ویرایش unstaged (برگشت به آخرین commit).' },
+        { cmd: 'git restore --staged <file>', desc: 'unstage کردن فایل (محتوای working حفظ می‌شود).' },
+        { cmd: 'git reset HEAD <file>', desc: 'unstage کردن فایل.' },
+      ],
+    },
+    {
+      title: 'مسیر تمرین پیشنهادی',
+      items: [
+        { cmd: 'git init → edit → add → commit', desc: 'اولین snapshot از فایل‌های پروژه Search.' },
+        { cmd: 'git remote add origin … → git push', desc: 'اتصال به GitHub و آپلود.' },
+        { cmd: 'git switch -c feature → edit → commit → switch main → merge', desc: 'گردش کار branch + حل تعارض در صورت نیاز.' },
+      ],
+    },
+  ],
 })
 
 const dict = { en, fa }

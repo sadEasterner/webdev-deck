@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { checkPasskey, setUnlocked } from '../auth'
 import { useLang } from '../i18n'
+import DirArrow from './DirArrow'
 
 export default function PasskeyGate({ deckId, onUnlocked }) {
   const { t, isRtl } = useLang()
@@ -56,7 +57,8 @@ export default function PasskeyGate({ deckId, onUnlocked }) {
           className="gate-back"
           onClick={() => window.history.pushState({}, '', '/')}
         >
-          ← {t.backToHome}
+          <DirArrow kind="back" />
+          {t.backToHome}
         </button>
       </div>
     </div>

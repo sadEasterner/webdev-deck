@@ -1,6 +1,7 @@
-import { DECKS } from '../decks'
 import { useLang } from '../i18n'
+import DirArrow from '../components/DirArrow'
 import { useTheme } from '../theme'
+import { DECKS } from '../decks'
 import { FONTS, PALETTES } from '../theme'
 import { useState, useRef, useEffect } from 'react'
 
@@ -142,7 +143,30 @@ function DeckCard({ deck }) {
         <p className="home-card__blurb">{t[deck.blurbKey]}</p>
         <span className="home-card__meta">{t[deck.actCountKey](deck.slides.length)}</span>
       </div>
-      <div className="home-card__arrow" aria-hidden="true">→</div>
+      <div className="home-card__arrow dir-arrow dir-arrow--forward" aria-hidden="true">→</div>
+    </a>
+  )
+}
+
+function PlaygroundCard() {
+  const { t } = useLang()
+  return (
+    <a
+      className="home-card playground-home-card"
+      href="/playground"
+      onClick={(e) => {
+        e.preventDefault()
+        window.history.pushState({}, '', '/playground')
+        window.dispatchEvent(new PopStateEvent('popstate'))
+      }}
+    >
+      <div className="home-card__accent" style={{ background: '#5a9a5a' }} />
+      <div className="home-card__body">
+        <h2 className="home-card__title">{t.pgHomeCardTitle}</h2>
+        <p className="home-card__blurb">{t.pgHomeCardBlurb}</p>
+        <span className="home-card__meta">{t.pgHomeCardMeta}</span>
+      </div>
+      <div className="home-card__arrow dir-arrow dir-arrow--forward" aria-hidden="true">→</div>
     </a>
   )
 }
@@ -164,6 +188,7 @@ export default function Home() {
         {DECKS.map((deck) => (
           <DeckCard key={deck.id} deck={deck} />
         ))}
+        <PlaygroundCard />
       </main>
       <footer className="home-footer">{t.homeFooter}</footer>
     </div>
