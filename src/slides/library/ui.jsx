@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import CodeBlock from '../../components/CodeBlock'
 import { useLang } from '../../i18n'
+import RequestFlow from './RequestFlow'
 import {
   getCompletedModules,
   getProgressPercent,
@@ -66,8 +67,8 @@ function OriginBadge({ origin, fa }) {
   return (
     <span className={`lib-origin ${student ? 'is-student' : 'is-django'}`}>
       {student
-        ? pick(fa, 'You write this', 'این را شما می‌نویسید')
-        : pick(fa, 'Django generates this', 'Django این را می‌سازد')}
+        ? pick(fa, 'You write this', 'این بخش را خودتان می‌نویسید')
+        : pick(fa, 'Django generates this', 'این را خود جنگو می‌سازد')}
     </span>
   )
 }
@@ -76,21 +77,21 @@ function ChallengeBlock({ challenge, fa }) {
   const [open, setOpen] = useState(false)
   return (
     <div className="lib-challenge interactive">
-      <Callout kind="challenge" title={pick(fa, '🎯 Challenge', '🎯 چالش')}>
+      <Callout kind="challenge" title={pick(fa, '🎯 Challenge', '🎯 تمرین')}>
         <p>{fa ? challenge.promptFa : challenge.promptEn}</p>
         {challenge.hintEn && (
           <p className="lib-hint">{fa ? challenge.hintFa : challenge.hintEn}</p>
         )}
         <button type="button" className="lib-btn" onClick={() => setOpen((v) => !v)}>
           {open
-            ? pick(fa, 'Hide solution', 'پنهان کردن راه‌حل')
-            : pick(fa, 'I tried it — show a solution', 'امتحان کردم — راه‌حل را نشان بده')}
+            ? pick(fa, 'Hide solution', 'راه‌حل را ببند')
+            : pick(fa, 'I tried it — show a solution', 'خودم انجام دادم؛ راه‌حل را نشان بده')}
         </button>
       </Callout>
       {open && challenge.solution && (
         <CodeBlock
           lang={challenge.lang || 'python'}
-          label={pick(fa, 'One possible solution', 'یک راه‌حل ممکن')}
+          label={pick(fa, 'One possible solution', 'یک راه‌حل نمونه')}
           code={challenge.solution}
         />
       )}
@@ -115,25 +116,27 @@ function Checklist({ items, fa }) {
       ))}
       <p className={`lib-ready ${ready ? 'is-ready' : ''}`}>
         {ready
-          ? pick(fa, 'You are ready for Module 1.', 'برای پردهٔ ۱ آماده‌اید.')
-          : pick(fa, 'Check every item you already understand.', 'هر موردی را که بلدید علامت بزنید.')}
+          ? pick(fa, 'You are ready for Module 1.', 'برای فصل ۱ آماده‌اید.')
+          : pick(fa, 'Check every item you already understand.', 'فقط چیزی را بزنید که واقعاً بلدید.')}
       </p>
     </div>
   )
 }
 
-function DebugBlock({ lesson, fa }) {
+function DebugBlock({ section, fa }) {
   const [show, setShow] = useState(false)
   return (
     <div className="interactive">
-      <Callout kind="debug" title={pick(fa, '🐛 Debug this', '🐛 این را دیباگ کنید')}>
-        <p>{fa ? lesson.debugFa : lesson.debugEn}</p>
+      <Callout kind="debug" title={pick(fa, '🐛 Debug this', '🐛 اشکال را پیدا کنید')}>
+        <p>{fa ? section.debugFa : section.debugEn}</p>
       </Callout>
-          <CodeBlock lang={lesson.codeLang || 'python'} label={lesson.codeLabel} code={lesson.code} />
+      {section.code && (
+        <CodeBlock lang={section.codeLang || 'python'} label={section.codeLabel} code={section.code} />
+      )}
       <button type="button" className="lib-btn" onClick={() => setShow((v) => !v)}>
-        {show ? pick(fa, 'Hide the bug', 'پنهان کردن باگ') : pick(fa, 'Reveal the bug', 'نمایش باگ')}
+        {show ? pick(fa, 'Hide the bug', 'علت را ببند') : pick(fa, 'Reveal the bug', 'علت را نشان بده')}
       </button>
-      {show && <p className="lib-bug">{fa ? lesson.bugFa : lesson.bugEn}</p>}
+      {show && <p className="lib-bug">{fa ? section.bugFa : section.bugEn}</p>}
     </div>
   )
 }
@@ -148,7 +151,7 @@ function Checkpoint({ moduleId, recap, fa }) {
 
   return (
     <div className="lib-checkpoint interactive">
-      <Callout kind="check" title={pick(fa, '✅ You should now be able to', '✅ حالا باید بتوانید')}>
+      <Callout kind="check" title={pick(fa, '✅ You should now be able to', '✅ حالا باید این‌ها را بلد باشید')}>
         <ul className="lib-recap">
           {recap.map((item) => (
             <li key={item.en}>
@@ -166,8 +169,8 @@ function Checkpoint({ moduleId, recap, fa }) {
           }}
         >
           {done
-            ? pick(fa, 'Module marked complete', 'این پرده کامل شد')
-            : pick(fa, 'Mark this module complete', 'این پرده را کامل کن')}
+            ? pick(fa, 'Module marked complete', 'این فصل تمام شد')
+            : pick(fa, 'Mark this module complete', 'این فصل را تمام‌شده علامت بزن')}
         </button>
       </Callout>
     </div>
@@ -196,7 +199,7 @@ export function CourseProgress({ compact = false }) {
   return (
     <div className={`lib-progress ${compact ? 'is-compact' : ''}`}>
       <div className="lib-progress__head">
-        <strong>{pick(fa, 'Django Course', 'دورهٔ Django')}</strong>
+        <strong>{pick(fa, 'Django Course', 'دورهٔ جنگو')}</strong>
         <span>{pct}%</span>
       </div>
       <div className="lib-progress__bar" aria-hidden="true">
@@ -216,12 +219,89 @@ export function CourseProgress({ compact = false }) {
   )
 }
 
+function Section({ section, fa }) {
+  switch (section.type) {
+    case 'why':
+      return (
+        <Callout kind="why" title={pick(fa, '💡 Why do we need this?', '💡 چرا به این نیاز داریم؟')}>
+          <p>{fa ? section.fa : section.en}</p>
+        </Callout>
+      )
+    case 'concept':
+      return (
+        <Callout kind="concept" title={pick(fa, '📖 Concept', '📖 مفهوم')}>
+          <p>{fa ? section.fa : section.en}</p>
+        </Callout>
+      )
+    case 'progress':
+      return <CourseProgress />
+    case 'checklist':
+      return <Checklist items={section.items} fa={fa} />
+    case 'flow':
+      return <Flow steps={section.steps} fa={fa} />
+    case 'requestFlow':
+      return (
+        <RequestFlow
+          active={section.active}
+          captions={section.captions}
+          animate={section.animate}
+          method={section.method}
+          showAuth={section.showAuth}
+          showForm={section.showForm}
+          compact={section.compact}
+        />
+      )
+    case 'cards':
+      return (
+        <div className="dj-cards interactive">
+          {section.cards.map((card) => (
+            <div key={card.label}>
+              <strong>{card.label}</strong>
+              <small>{fa ? card.fa : card.en}</small>
+            </div>
+          ))}
+        </div>
+      )
+    case 'try':
+      return (
+        <Callout kind="try" title={pick(fa, '🧪 Try it', '🧪 خودتان انجام دهید')}>
+          <ol className="lib-steps">
+            {section.steps.map((s) => (
+              <li key={s.en}>{fa ? s.fa : s.en}</li>
+            ))}
+          </ol>
+        </Callout>
+      )
+    case 'debug':
+      return <DebugBlock section={section} fa={fa} />
+    case 'code':
+      return (
+        <div>
+          <OriginBadge origin={section.origin} fa={fa} />
+          <CodeBlock
+            lang={section.codeLang || 'python'}
+            label={section.codeLabel}
+            code={section.code}
+          />
+          <Notes notes={section.notes} fa={fa} />
+        </div>
+      )
+    case 'challenge':
+      return <ChallengeBlock challenge={section.challenge} fa={fa} />
+    case 'checkpoint':
+      return <Checkpoint moduleId={section.moduleId} recap={section.recap} fa={fa} />
+    default:
+      return null
+  }
+}
+
 export function LibraryLesson({ lesson }) {
   const { lang } = useLang()
   const fa = lang === 'fa'
   const title = fa ? lesson.fa.title : lesson.en.title
   const kicker = fa ? lesson.fa.kicker : lesson.en.kicker
   const lede = fa ? lesson.fa.lede : lesson.en.lede
+  const sections = lesson.sections || []
 
   return (
     <div className="slide django-act lib-act">
@@ -229,58 +309,11 @@ export function LibraryLesson({ lesson }) {
       <h1 className="slide-title">{title}</h1>
       {lede && <p className="lede">{lede}</p>}
 
-      {lesson.why && (
-        <Callout kind="why" title={pick(fa, '💡 Why do we need this?', '💡 چرا به این نیاز داریم؟')}>
-          <p>{fa ? lesson.why.fa : lesson.why.en}</p>
-        </Callout>
-      )}
-
-      {lesson.concept && (
-        <Callout kind="concept" title={pick(fa, '📖 Concept', '📖 مفهوم')}>
-          <p>{fa ? lesson.concept.fa : lesson.concept.en}</p>
-        </Callout>
-      )}
-
-      {lesson.kind === 'progress' && <CourseProgress />}
-
-      {lesson.kind === 'checklist' && <Checklist items={lesson.items} fa={fa} />}
-
-      {lesson.kind === 'flow' && <Flow steps={lesson.steps} fa={fa} />}
-
-      {lesson.kind === 'cards' && (
-        <div className="dj-cards interactive">
-          {lesson.cards.map((card) => (
-            <div key={card.label}>
-              <strong>{card.label}</strong>
-              <small>{fa ? card.fa : card.en}</small>
-            </div>
-          ))}
+      {sections.map((section, i) => (
+        <div className="lib-section" key={`${section.type}-${i}`}>
+          <Section section={section} fa={fa} />
         </div>
-      )}
-
-      {lesson.kind === 'try' && (
-        <Callout kind="try" title={pick(fa, '🧪 Try it', '🧪 امتحان کنید')}>
-          <ol className="lib-steps">
-            {lesson.steps.map((s) => (
-              <li key={s.en}>{fa ? s.fa : s.en}</li>
-            ))}
-          </ol>
-        </Callout>
-      )}
-
-      {lesson.kind === 'debug' && <DebugBlock lesson={lesson} fa={fa} />}
-
-      {lesson.code && lesson.kind !== 'debug' && (
-        <div>
-          <OriginBadge origin={lesson.origin} fa={fa} />
-          <CodeBlock lang={lesson.codeLang || 'python'} label={lesson.codeLabel} code={lesson.code} />
-          <Notes notes={lesson.notes} fa={fa} />
-        </div>
-      )}
-
-      {lesson.kind === 'challenge' && <ChallengeBlock challenge={lesson.challenge} fa={fa} />}
-
-      {lesson.kind === 'checkpoint' && <Checkpoint moduleId={lesson.moduleId} recap={lesson.recap} fa={fa} />}
+      ))}
     </div>
   )
 }

@@ -2,98 +2,147 @@ import { moduleSlides } from './ui'
 
 const LESSONS = [
   {
-    kind: 'code',
-    en: { title: 'You Already Understand Function Views', kicker: 'Module 10 · class-based views', lede: 'Do not start with class-based views. You needed to see the request object. Now Django can collapse the CRUD boilerplate you keep copying.' },
-    fa: { title: 'الان view تابعی را می‌فهمید', kicker: 'پردهٔ ۱۰ · view مبتنی بر کلاس', lede: 'با CBV شروع نکنید. باید شیء request را دیده باشید. حالا Django می‌تواند boilerplate تکراری CRUD را جمع کند.' },
-    why: {
-      en: 'ListView is not magic from another planet. It is a class that still receives a request, still queries a model, still renders a template.',
-      fa: 'ListView جادوی سیارهٔ دیگر نیست. کلاسی است که هنوز request می‌گیرد، هنوز از مدل می‌پرسد، هنوز template رندر می‌کند.',
+    en: {
+      title: 'Finish the Library',
+      kicker: 'Module 10 · 1 of 5 · final project',
+      lede: 'Auth at the door. Books and members as pillars. Borrow connects them. History is the paper trail. If any piece is missing, it is still a demo — not a system.',
     },
-    origin: 'student',
-    codeLang: 'python',
-    codeLabel: 'The function you know',
-    code: `def book_list(request):\n    books = Book.objects.all()\n    return render(\n        request,\n        "books/list.html",\n        {"books": books},\n    )`,
-  },
-  {
-    kind: 'code',
-    en: { title: 'The Same Page as ListView', kicker: 'What Django fills in', lede: 'You name the model and template. Django writes the queryset, the context variable object_list, and the GET handler.' },
-    fa: { title: 'همان صفحه با ListView', kicker: 'Django چه را پر می‌کند', lede: 'مدل و template را نام می‌برید. Django کوئری، متغیر زمینه object_list و هندلر GET را می‌نویسد.' },
-    origin: 'student',
-    codeLang: 'python',
-    code: `from django.views.generic import ListView\nfrom .models import Book\n\nclass BookListView(ListView):\n    model = Book\n    template_name = "books/list.html"\n    context_object_name = "books"  # otherwise object_list`,
-    notes: [
-      { line: 'model', en: 'Implies queryset = Book.objects.all() unless you set queryset=.', fa: 'یعنی queryset = Book.objects.all() مگر خودتان بگذارید.' },
-      { line: 'as_view()', en: 'urls.py uses BookListView.as_view() because Django needs a function.', fa: 'در urls.py از as_view() استفاده می‌شود چون Django تابع می‌خواهد.' },
+    fa: {
+      title: 'سامانهٔ کتابخانه را تمام کنید',
+      kicker: 'فصل ۱۰ · ۱ از ۵ · پروژهٔ پایانی',
+      lede: 'ورود دم در است. کتاب و عضو دو ستون‌اند. امانت آن‌ها را به هم وصل می‌کند. تاریخچه ردپا است. اگر یکی جا بماند، هنوز دمو است نه سامانه.',
+    },
+    sections: [
+      {
+        type: 'requestFlow',
+        active: ['browser', 'auth', 'urls', 'view', 'form', 'model', 'db', 'template', 'response'],
+        animate: true,
+        method: 'POST /books/1/borrow/',
+        showAuth: true,
+        showForm: true,
+      },
+      {
+        type: 'cards',
+        cards: [
+          { label: 'Books', en: 'List, search, filter available, CRUD, detail', fa: 'فهرست، جستجو، فیلتر موجود، CRUD، جزئیات' },
+          { label: 'Members', en: 'List, add, detail', fa: 'فهرست، افزودن، جزئیات' },
+          { label: 'Borrow', en: 'Borrow, return, history, block unavailable', fa: 'امانت، بازگشت، تاریخچه، رد کتاب ناموجود' },
+          { label: 'Auth', en: 'Register, login, logout, protected pages', fa: 'ثبت‌نام، ورود، خروج، صفحات محافظت‌شده' },
+        ],
+      },
+      { type: 'progress' },
     ],
   },
   {
-    kind: 'cards',
-    en: { title: 'The Generic CRUD Family', kicker: 'List Detail Create Update Delete', lede: 'Each class is one job you already wrote by hand. Memorizing every mixin is optional; knowing which class maps to which HTTP flow is not.' },
-    fa: { title: 'خانوادهٔ CRUD جنریک', kicker: 'List Detail Create Update Delete', lede: 'هر کلاس یک کاری است که قبلاً دستی نوشتید. حفظ همهٔ mixin اختیاری است؛ دانستن اینکه کدام کلاس کدام جریان HTTP است نه.' },
-    cards: [
-      { label: 'ListView', en: 'GET collection', fa: 'GET مجموعه' },
-      { label: 'DetailView', en: 'GET one row by pk', fa: 'GET یک سطر با pk' },
-      { label: 'CreateView', en: 'GET form + POST save', fa: 'GET فرم + POST ذخیره' },
-      { label: 'UpdateView', en: 'GET form with instance + POST', fa: 'GET فرم با instance + POST' },
-      { label: 'DeleteView', en: 'GET confirm + POST delete', fa: 'GET تأیید + POST حذف' },
+    en: {
+      title: 'Prevent Double-Borrow + Return',
+      kicker: 'Module 10 · 2 of 5 · core rules',
+      lede: 'available is not decoration. Check it before creating Borrow. Always update available in the same view that sets returned_at.',
+    },
+    fa: {
+      title: 'جلوگیری از امانت دوباره + بازگشت',
+      kicker: 'فصل ۱۰ · ۲ از ۵ · قوانین اصلی',
+      lede: 'available تزئین نیست. پیش از ساخت Borrow چک کنید. available را در همان ویویی که returned_at را می‌گذارد به‌روز کنید.',
+    },
+    sections: [
+      {
+        type: 'code',
+        origin: 'student',
+        codeLang: 'python',
+        codeLabel: 'borrow + return',
+        code: `@login_required\ndef borrow_book(request, pk):\n    book = get_object_or_404(Book, pk=pk)\n    if not book.available:\n        return render(request, "books/detail.html", {\n            "book": book,\n            "error": "This book is already out.",\n        })\n    Borrow.objects.create(book=book, member=request.user.member)\n    book.available = False\n    book.save()\n    return redirect("borrow-history")\n\ndef return_book(request, pk):\n    borrow = get_object_or_404(Borrow, pk=pk, returned_at__isnull=True)\n    borrow.returned_at = timezone.now()\n    borrow.save()\n    borrow.book.available = True\n    borrow.book.save()\n    return redirect("borrow-history")`,
+        notes: [
+          { line: 'available', en: 'Flip False on borrow, True on return.', fa: 'روی امانت False، روی بازگشت True.' },
+          { line: 'returned_at__isnull', en: 'Only close open borrows.', fa: 'فقط امانت‌های باز را ببندید.' },
+        ],
+      },
     ],
   },
   {
-    kind: 'code',
-    en: { title: 'CreateView and DeleteView', kicker: 'Forms and success_url', lede: 'CreateView uses a ModelForm for you. success_url or get_success_url is the redirect you used to write.' },
-    fa: { title: 'CreateView و DeleteView', kicker: 'فرم و success_url', lede: 'CreateView خودش ModelForm می‌سازد. success_url همان redirectی است که می‌نوشتید.' },
-    origin: 'student',
-    codeLang: 'python',
-    code: `from django.urls import reverse_lazy\nfrom django.views.generic import CreateView, DeleteView, UpdateView\nfrom .forms import BookForm\nfrom .models import Book\n\nclass BookCreateView(CreateView):\n    model = Book\n    form_class = BookForm\n    template_name = "books/form.html"\n    success_url = reverse_lazy("book-list")\n\nclass BookUpdateView(UpdateView):\n    model = Book\n    form_class = BookForm\n    template_name = "books/form.html"\n    success_url = reverse_lazy("book-list")\n\nclass BookDeleteView(DeleteView):\n    model = Book\n    template_name = "books/confirm_delete.html"\n    success_url = reverse_lazy("book-list")`,
-  },
-  {
-    kind: 'code',
-    en: { title: 'URLs Call as_view()', kicker: 'The bridge to functions', lede: 'Django’s URL resolver still wants a callable. as_view() builds one that dispatches GET/POST to class methods.' },
-    fa: { title: 'URLها as_view() را صدا می‌زنند', kicker: 'پل به تابع', lede: 'resolver هنوز callable می‌خواهد. as_view() تابعی می‌سازد که GET/POST را به متد کلاس می‌فرستد.' },
-    origin: 'student',
-    codeLang: 'python',
-    code: `urlpatterns = [\n    path("books/", BookListView.as_view(), name="book-list"),\n    path("books/add/", BookCreateView.as_view(), name="book-add"),\n    path("books/<int:pk>/", BookDetailView.as_view(), name="book-detail"),\n    path("books/<int:pk>/edit/", BookUpdateView.as_view(), name="book-edit"),\n    path("books/<int:pk>/delete/", BookDeleteView.as_view(), name="book-delete"),\n]`,
-  },
-  {
-    kind: 'code',
-    en: { title: 'Mix In Login', kicker: 'LoginRequiredMixin', lede: 'Decorators wrap functions. Mixins wrap classes. Put LoginRequiredMixin first in the base list.' },
-    fa: { title: 'Login را مخلوط کنید', kicker: 'LoginRequiredMixin', lede: 'دکوراتور دور تابع می‌پیچد. Mixin دور کلاس. LoginRequiredMixin را اول فهرست پایه بگذارید.' },
-    origin: 'student',
-    codeLang: 'python',
-    code: `from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin\n\nclass BookCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):\n    model = Book\n    form_class = BookForm\n    success_url = reverse_lazy("book-list")\n\n    def test_func(self):\n        return self.request.user.is_staff`,
-  },
-  {
-    kind: 'debug',
-    en: { title: 'ImproperlyConfigured: No URL to Redirect To', kicker: '🐛 Debug this', lede: 'CreateView saved the object and does not know where to go next.' },
-    fa: { title: 'ImproperlyConfigured: No URL to Redirect To', kicker: '🐛 این را دیباگ کنید', lede: 'CreateView شیء را ذخیره کرد و نمی‌داند بعد کجا برود.' },
-    debugEn: 'POST /books/add/ succeeds in the database but the response is a yellow error page.',
-    debugFa: 'POST /books/add/ در پایگاه‌داده موفق است اما پاسخ صفحهٔ زرد خطا است.',
-    codeLang: 'python',
-    code: `class BookCreateView(CreateView):\n    model = Book\n    fields = ["title", "author", "published_year"]\n    # missing success_url and no get_absolute_url on Book`,
-    bugEn: 'Set success_url = reverse_lazy("book-list") or define Book.get_absolute_url() returning the detail path.',
-    bugFa: 'success_url = reverse_lazy("book-list") بگذارید یا Book.get_absolute_url() را برای مسیر جزئیات تعریف کنید.',
-  },
-  {
-    kind: 'challenge',
-    en: { title: 'Challenge: Member ListView', kicker: '🎯 Your turn', lede: 'Convert only the member list. Leave borrow as functions if that still feels clearer — mixing is allowed.' },
-    fa: { title: 'چالش: ListView اعضا', kicker: '🎯 نوبت شما', lede: 'فقط فهرست اعضا را تبدیل کنید. اگر امانت با تابع روشن‌تر است بماند — مخلوط مجاز است.' },
-    challenge: {
-      promptEn: 'Replace member_list with MemberListView and keep the same template variable members.',
-      promptFa: 'member_list را با MemberListView عوض کنید و همان متغیر template به نام members را نگه دارید.',
-      hintEn: 'context_object_name = "members"',
-      hintFa: 'context_object_name = "members"',
-      solution: `class MemberListView(ListView):\n    model = Member\n    template_name = "members/list.html"\n    context_object_name = "members"`,
+    en: {
+      title: 'Borrow History',
+      kicker: 'Module 10 · 3 of 5 · queries you know',
+      lede: 'History is just Borrow.objects.filter(...).order_by(...). No new concept — a query you already know.',
     },
+    fa: {
+      title: 'تاریخچهٔ امانت',
+      kicker: 'فصل ۱۰ · ۳ از ۵ · پرس‌وجوی آشنا',
+      lede: 'تاریخچه همان Borrow.objects.filter(...).order_by(...) است. مفهوم تازه نیست — کوئری‌ای که بلد هستید.',
+    },
+    sections: [
+      {
+        type: 'code',
+        origin: 'student',
+        codeLang: 'python',
+        codeLabel: 'borrow_history',
+        code: `def borrow_history(request):\n    rows = (\n        Borrow.objects.select_related("book", "member")\n        .order_by("-borrowed_at")\n    )\n    return render(request, "borrows/history.html", {"borrows": rows})`,
+      },
+      {
+        type: 'debug',
+        debugEn: 'You returned the book in history but the list still says borrowed — or the opposite.',
+        debugFa: 'کتاب را در تاریخچه برگردانده‌اید اما فهرست هنوز می‌گوید امانت است — یا برعکس.',
+        codeLang: 'python',
+        code: `# Two sources of truth fought:\n# Borrow.returned_at  vs  Book.available`,
+        bugEn: 'Always update available in the same view that sets returned_at. Optionally treat open borrows as the real source of truth.',
+        bugFa: 'available را در همان ویو که returned_at را می‌گذارد به‌روز کنید. اختیاری: امانت باز را منبع حقیقت بگیرید.',
+      },
+    ],
   },
   {
-    kind: 'checkpoint',
-    moduleId: 10,
-    en: { title: 'Module 10 Checkpoint', kicker: '✅ Classes are shortcuts', lede: 'If a CBV confuses you, rewrite it as a function. Understanding beats brevity.' },
-    fa: { title: 'ایست بازرسی پردهٔ ۱۰', kicker: '✅ کلاس میان‌بر است', lede: 'اگر CBV گیج‌تان کرد، به‌صورت تابع بازنویسی کنید. فهم از کوتاهی مهم‌تر است.' },
-    recap: [
-      { en: 'Generic views still run the same request cycle.', fa: 'view جنریک همان چرخهٔ درخواست را اجرا می‌کند.' },
-      { en: 'as_view() is the function URLconf needs.', fa: 'as_view() تابعی است که URLconf می‌خواهد.' },
-      { en: 'Mixins replace decorators on classes.', fa: 'Mixin جای دکوراتور را روی کلاس می‌گیرد.' },
+    en: {
+      title: 'Acceptance Walkthrough',
+      kicker: 'Module 10 · 4 of 5 · try it',
+      lede: 'Play librarian and member. If a step fails, that is remaining homework — not a skip.',
+    },
+    fa: {
+      title: 'آزمون پذیرش',
+      kicker: 'فصل ۱۰ · ۴ از ۵ · خودتان انجام دهید',
+      lede: 'یک‌بار نقش کتابدار را بازی کنید، یک‌بار نقش عضو را. اگر قدمی شکست، همان تکلیف مانده است.',
+    },
+    sections: [
+      {
+        type: 'try',
+        steps: [
+          { en: 'Register, log out, log in.', fa: 'ثبت‌نام، خروج، ورود.' },
+          { en: 'Staff adds a book; member cannot open /books/add/.', fa: 'کارکنان کتاب می‌افزاید؛ عضو /books/add/ را باز نمی‌کند.' },
+          { en: 'Member borrows an available book; it leaves the “available” filter.', fa: 'عضو کتاب موجود را امانت می‌گیرد؛ از فیلتر موجود محو می‌شود.' },
+          { en: 'Second borrow of the same book is blocked.', fa: 'امانت دوم همان کتاب مسدود است.' },
+          { en: 'Return restores availability; history shows both events.', fa: 'بازگشت موجودی را برمی‌گرداند؛ تاریخچه هر دو رویداد را نشان می‌دهد.' },
+        ],
+      },
+    ],
+  },
+  {
+    en: {
+      title: 'Final Challenge: Dashboard',
+      kicker: 'Module 10 · 5 of 5 · capstone',
+      lede: 'Attempt this before the solution. You followed a request through URLs, views, models, templates, forms, and auth. That is Django.',
+    },
+    fa: {
+      title: 'تمرین پایانی: داشبورد',
+      kicker: 'فصل ۱۰ · ۵ از ۵ · پروژهٔ پایانی',
+      lede: 'اول خودتان امتحان کنید. یک درخواست را از آدرس، ویو، مدل، قالب، فرم و ورود دنبال کردید. جنگو همین است.',
+    },
+    sections: [
+      {
+        type: 'challenge',
+        challenge: {
+          promptEn: 'Add /dashboard/ for staff showing Total Books, Available Books, Borrowed Books, Total Members.',
+          promptFa: 'برای کارکنان مسیر /dashboard/ بسازید با مجموع کتاب‌ها، موجود، امانت‌رفته، مجموع اعضا.',
+          hintEn: 'available=True count vs Borrow.objects.filter(returned_at__isnull=True).count()',
+          hintFa: 'count با available=True در برابر Borrow با returned_at تهی',
+          solution: `@user_passes_test(lambda u: u.is_staff)\ndef dashboard(request):\n    context = {\n        "total_books": Book.objects.count(),\n        "available_books": Book.objects.filter(available=True).count(),\n        "borrowed_books": Borrow.objects.filter(returned_at__isnull=True).count(),\n        "total_members": Member.objects.count(),\n    }\n    return render(request, "dashboard.html", context)`,
+        },
+      },
+      {
+        type: 'checkpoint',
+        moduleId: 10,
+        recap: [
+          { en: 'Request → URL → view → (form) → model → DB → template → response.', fa: 'درخواست ← آدرس ← ویو ← (فرم) ← مدل ← DB ← قالب ← پاسخ.' },
+          { en: 'Introduce each feature when the library needs it.', fa: 'هر قابلیت وقتی آمد که کتابخانه به آن نیاز داشت.' },
+          { en: 'When stuck: read the error, check the last layer you changed.', fa: 'وقتی گیر کردید: خطا را بخوانید و آخرین لایه‌ای را که عوض کردید بررسی کنید.' },
+        ],
+      },
     ],
   },
 ]

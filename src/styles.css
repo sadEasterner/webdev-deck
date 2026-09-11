@@ -10405,11 +10405,19 @@ html[dir="rtl"] .git-visual__arrow.dir-arrow {
   max-width: 42rem;
 }
 
+.lib-section {
+  margin: 0.45rem 0;
+}
+
+.lib-section + .lib-section {
+  margin-top: 0.55rem;
+}
+
 .lib-callout {
   border: 1px solid var(--text-a08);
   border-radius: 10px;
-  margin: 0.55rem 0;
-  padding: 0.65rem 0.8rem;
+  margin: 0.4rem 0;
+  padding: 0.55rem 0.7rem;
   background: var(--surface);
 }
 
@@ -10625,9 +10633,104 @@ html[dir="rtl"] .git-visual__arrow.dir-arrow {
   max-width: 16rem;
 }
 
+/* Request-flow pipeline */
+.req-flow {
+  margin: 0.45rem 0 0.6rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--text-a08);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.req-flow.is-compact {
+  padding: 0.4rem 0.5rem;
+}
+
+.req-flow__method {
+  margin-bottom: 0.4rem;
+  font: 0.68rem var(--font-mono);
+  color: var(--cool);
+}
+
+.req-flow__track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.15rem;
+}
+
+.req-flow__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.req-flow__node {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--text-a08);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--muted);
+  cursor: pointer;
+  text-align: start;
+  min-width: 4.2rem;
+}
+
+.req-flow__node strong {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: inherit;
+}
+
+.req-flow__num {
+  font: 0.58rem var(--font-mono);
+  opacity: 0.75;
+}
+
+.req-flow__node.is-active {
+  border-color: var(--accent-a25);
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface2));
+}
+
+.req-flow__node.is-current {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-a25);
+  color: var(--accent);
+}
+
+.req-flow__arrow {
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  opacity: 0.7;
+  padding-inline: 0.05rem;
+}
+
+.req-flow__caption {
+  margin: 0.45rem 0 0;
+  color: var(--dim);
+  font-size: 0.76rem;
+  line-height: 1.4;
+  min-height: 1.1em;
+}
+
+.req-flow__step {
+  margin-top: 0.4rem;
+}
+
 @media (max-width: 720px) {
   .lib-progress__list {
     grid-template-columns: 1fr;
+  }
+
+  .req-flow__node {
+    min-width: 3.6rem;
   }
 }
 

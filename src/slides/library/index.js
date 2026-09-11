@@ -9,10 +9,8 @@ import { slides as m7 } from './m7'
 import { slides as m8 } from './m8'
 import { slides as m9 } from './m9'
 import { slides as m10 } from './m10'
-import { slides as m11 } from './m11'
-import { slides as m12 } from './m12'
 
-const builders = [m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12]
+const builders = [m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10]
 
 export const slides = []
 let nextId = 1
