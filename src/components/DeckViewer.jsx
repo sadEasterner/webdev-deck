@@ -323,14 +323,14 @@ export default function DeckViewer({ slides }) {
         <div
           className="nav-zone nav-zone--left"
           onClick={(e) => {
-            if (e.target.closest('.interactive, button, a, .flip-card, .demo-btn, .bm-legend-item, .bm-margin, .anno, .top-controls')) return
+            if (e.target.closest('.interactive, button, a, .flip-card, .demo-btn, .bm-legend-item, .bm-margin, .anno, .top-controls, .code-block__copy, .lib-btn, label')) return
             prev()
           }}
         />
         <div
           className="nav-zone nav-zone--right"
           onClick={(e) => {
-            if (e.target.closest('.interactive, button, a, .flip-card, .demo-btn, .bm-legend-item, .bm-margin, .anno, .top-controls')) return
+            if (e.target.closest('.interactive, button, a, .flip-card, .demo-btn, .bm-legend-item, .bm-margin, .anno, .top-controls, .code-block__copy, .lib-btn, label')) return
             next()
           }}
         />
@@ -376,7 +376,9 @@ export default function DeckViewer({ slides }) {
           <div className="overview__title">{t.overviewTitle}</div>
           <div className="overview__grid">
             {slides.map((s, i) => {
-              const [sk, tk] = s.titlePath.split('.')
+              const title = s.titlePath
+                ? t[s.titlePath.split('.')[0]][s.titlePath.split('.')[1]]
+                : (isRtl ? s.titleFa : s.titleEn)
               return (
                 <button
                   type="button"
@@ -390,7 +392,7 @@ export default function DeckViewer({ slides }) {
                   <span className="overview__num">
                     {fmtNum(i + 1, 2)} / {total}
                   </span>
-                  <span className="overview__label">{t[sk][tk]}</span>
+                  <span className="overview__label">{title}</span>
                   <span className="overview__act">
                     {t.actPrefix} {isRtl ? ({ I: '۱', II: '۲', III: '۳', IV: '۴', V: '۵', VI: '۶', VII: '۷', VIII: '۸', IX: '۹', X: '۱۰', XI: '۱۱', XII: '۱۲', XIII: '۱۳', XIV: '۱۴', XV: '۱۵', XVI: '۱۶', XVII: '۱۷', XVIII: '۱۸', XIX: '۱۹', XX: '۲۰', XXI: '۲۱', XXII: '۲۲', XXIII: '۲۳', XXIV: '۲۴', XXV: '۲۵', XXVI: '۲۶', XXVII: '۲۷', XXVIII: '۲۸' }[s.act] || s.act) : s.act}
                   </span>

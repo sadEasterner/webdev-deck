@@ -2207,7 +2207,7 @@ code {
   border: 1px solid var(--cool-a12);
   border-radius: 10px;
   margin-top: 0.5rem;
-  padding: 0.9rem 1rem;
+  padding: 0.9rem 4.25rem 0.9rem 1rem;
   font-family: var(--font-mono);
   font-size: 0.78rem;
   line-height: 1.55;
@@ -10374,8 +10374,261 @@ html[dir="rtl"] .git-visual__arrow.dir-arrow {
   cursor: pointer;
 }
 
-.help-modal__done:hover {
-  filter: brightness(1.05);
+.code-block__copy {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  z-index: 1;
+  background: var(--surface);
+  border: 1px solid var(--text-a08);
+  border-radius: 0.35rem;
+  color: var(--muted);
+  cursor: pointer;
+  font: 0.62rem var(--font-mono);
+  letter-spacing: 0.04em;
+  padding: 0.2rem 0.45rem;
+  text-transform: uppercase;
+}
+
+.code-block__copy:hover {
+  color: var(--accent);
+  border-color: var(--accent-a25);
+}
+
+/* ===== Django library course ===== */
+.lib-act {
+  box-sizing: border-box;
+  padding-inline: 3.4rem;
+}
+
+.lib-act .lede {
+  max-width: 42rem;
+}
+
+.lib-callout {
+  border: 1px solid var(--text-a08);
+  border-radius: 10px;
+  margin: 0.55rem 0;
+  padding: 0.65rem 0.8rem;
+  background: var(--surface);
+}
+
+.lib-callout strong {
+  display: block;
+  color: var(--accent);
+  font-size: 0.78rem;
+  margin-bottom: 0.25rem;
+}
+
+.lib-callout p,
+.lib-callout li {
+  margin: 0.2rem 0;
+  color: var(--dim);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.lib-checkpoint .lib-callout {
+  max-width: 44rem;
+}
+
+.lib-recap {
+  list-style: none;
+  margin: 0.45rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.lib-recap li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  background: var(--surface2);
+  text-align: start;
+}
+
+.lib-recap li > span:first-child {
+  flex-shrink: 0;
+  color: var(--ok);
+  font-weight: 700;
+}
+
+.lib-callout--why { border-color: var(--accent-a25); }
+.lib-callout--debug { border-color: color-mix(in srgb, var(--alert) 45%, transparent); }
+.lib-callout--challenge { border-color: var(--cool-a20); }
+.lib-callout--check { border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
+.lib-callout--try { border-color: var(--accent-a20); }
+
+.lib-flow__detail {
+  margin: 0.35rem 0 0.6rem;
+  color: var(--dim);
+  font-size: 0.8rem;
+}
+
+.lib-notes {
+  margin: 0.5rem 0 0;
+  padding-inline-start: 1.1rem;
+  color: var(--dim);
+  font-size: 0.72rem;
+}
+
+.lib-notes code {
+  margin-inline-end: 0.4rem;
+  color: var(--accent);
+}
+
+.lib-origin {
+  display: inline-block;
+  margin-top: 0.45rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  font: 0.62rem var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lib-origin.is-student {
+  color: var(--accent);
+  border: 1px solid var(--accent-a25);
+}
+
+.lib-origin.is-django {
+  color: var(--cool);
+  border: 1px solid var(--cool-a20);
+}
+
+.lib-btn {
+  margin-top: 0.5rem;
+  background: var(--surface2);
+  border: 1px solid var(--text-a08);
+  border-radius: 0.4rem;
+  color: var(--dim);
+  cursor: pointer;
+  font-size: 0.75rem;
+  padding: 0.35rem 0.7rem;
+}
+
+.lib-btn--accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.lib-btn--accent.is-done {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+
+.lib-hint {
+  color: var(--muted) !important;
+  font-size: 0.72rem !important;
+}
+
+.lib-bug {
+  margin: 0.45rem 0 0;
+  color: var(--alert);
+  font-size: 0.78rem;
+}
+
+.lib-steps {
+  margin: 0.25rem 0 0;
+  padding-inline-start: 1.15rem;
+}
+
+.lib-checklist {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.lib-checklist label {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--text-a08);
+  border-radius: 8px;
+  color: var(--dim);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.lib-checklist label.is-on {
+  border-color: var(--ok);
+  color: var(--text);
+}
+
+.lib-ready {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.lib-ready.is-ready {
+  color: var(--ok);
+}
+
+.lib-progress {
+  margin-top: 0.7rem;
+}
+
+.lib-progress.is-compact {
+  margin-top: 0.55rem;
+}
+
+.lib-progress__head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-bottom: 0.3rem;
+}
+
+.lib-progress__bar {
+  height: 0.35rem;
+  border-radius: 99px;
+  background: var(--surface2);
+  overflow: hidden;
+}
+
+.lib-progress__bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.lib-progress__list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.2rem 1rem;
+  list-style: none;
+  margin: 0.65rem 0 0;
+  padding: 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.lib-progress__list li.is-done {
+  color: var(--ok);
+}
+
+.lib-progress__list span {
+  display: inline-block;
+  width: 1rem;
+}
+
+.home-card .lib-progress.is-compact {
+  max-width: 16rem;
+}
+
+@media (max-width: 720px) {
+  .lib-progress__list {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 560px) {

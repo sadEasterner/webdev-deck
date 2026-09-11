@@ -2,6 +2,7 @@
 const KEYS = {
   webdev: 'webdev2025',
   cs50web: 'cs50web2025',
+  'django-library': 'django2026',
 }
 
 const STORAGE_PREFIX = 'webdev-deck-unlock:'

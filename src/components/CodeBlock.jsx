@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 /**
  * Tiny token-based syntax highlighter — no external deps.
  * Supports html, css, js, bash, sql, python (generic).
@@ -335,8 +337,10 @@ function highlight(code, lang) {
   }
 }
 
-export default function CodeBlock({ code, lang = 'js', label, highlightLines }) {
-  const lines = code.replace(/^\n|\n$/g, '').split('\n')
+export default function CodeBlock({ code, lang = 'js', label, highlightLines, copy = true }) {
+  const [copied, setCopied] = useState(false)
+  const trimmed = code.replace(/^\n|\n$/g, '')
+  const lines = trimmed.split('\n')
   const html = lines
     .map((line, idx) => {
       const n = idx + 1
@@ -348,9 +352,30 @@ export default function CodeBlock({ code, lang = 'js', label, highlightLines }) 
     })
     .join('\n')
 
+  async function copyCode(e) {
+    e.stopPropagation()
+    try {
+      await navigator.clipboard.writeText(trimmed)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1400)
+    } catch {
+      /* ignore */
+    }
+  }
+
   return (
     <div className="code-block" dir="ltr">
       {label && <div className="code-block__label">{label}</div>}
+      {copy && (
+        <button
+          type="button"
+          className="code-block__copy interactive"
+          onClick={copyCode}
+          aria-label={copied ? 'Copied' : 'Copy code'}
+        >
+          {copied ? 'Copied' : 'Copy'}
+        </button>
+      )}
       <pre dangerouslySetInnerHTML={{ __html: html }} />
     </div>
   )

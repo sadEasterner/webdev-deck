@@ -4,6 +4,7 @@ import { useTheme } from '../theme'
 import { DECKS } from '../decks'
 import { FONTS, PALETTES } from '../theme'
 import { useState, useRef, useEffect } from 'react'
+import { CourseProgress } from '../slides/library/ui'
 
 function PaletteControl() {
   const { palette, setPalette, mode, toggleMode, font, setFont } = useTheme()
@@ -142,6 +143,7 @@ function DeckCard({ deck }) {
         <h2 className="home-card__title">{t[deck.titleKey]}</h2>
         <p className="home-card__blurb">{t[deck.blurbKey]}</p>
         <span className="home-card__meta">{t[deck.actCountKey](deck.slides.length)}</span>
+        {deck.showModuleProgress && <CourseProgress compact />}
       </div>
       <div className="home-card__arrow dir-arrow dir-arrow--forward" aria-hidden="true">→</div>
     </a>

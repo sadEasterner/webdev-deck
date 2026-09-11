@@ -1500,6 +1500,24 @@ Object.assign(en, {
   cs50DeckBlurb: 'Follows the Harvard CS50W curriculum: HTML/CSS, Git, Python, Django, SQL, JavaScript, User Interfaces, Testing, and Security — with project briefings.',
   cs50DeckMeta: (n) => `${n} slides · CS50W`,
 
+  djangoDeckTitle: 'Django: Library Management System',
+  djangoDeckBlurb: 'A project-based Django course for Python beginners. Build a real library app — books, members, borrowing, auth, and a JSON API — one problem at a time.',
+  djangoDeckMeta: (n) => `${n} slides · 13 modules`,
+
+  libAct0Name: 'Module 0 — Before Django',
+  libAct1Name: 'Module 1 — What is Django?',
+  libAct2Name: 'Module 2 — URLs & Views',
+  libAct3Name: 'Module 3 — Templates',
+  libAct4Name: 'Module 4 — Models & Databases',
+  libAct5Name: 'Module 5 — Django Admin',
+  libAct6Name: 'Module 6 — CRUD',
+  libAct7Name: 'Module 7 — Relationships',
+  libAct8Name: 'Module 8 — Forms & Validation',
+  libAct9Name: 'Module 9 — Authentication',
+  libAct10Name: 'Module 10 — Class-Based Views',
+  libAct11Name: 'Module 11 — REST API',
+  libAct12Name: 'Module 12 — Final Project',
+
   // CS50 deck act names (differ from webdev deck names for the same components)
   cs50act1Name: 'Intro — From Computer to Website',
   cs50act2Name: 'Week 0 — Interactive Profile Card',
@@ -1707,6 +1725,24 @@ Object.assign(fa, {
   cs50DeckTitle: 'برنامه‌نویسی وب CS50',
   cs50DeckBlurb: 'برنامهٔ درسی CS50W هاروارد: HTML/CSS، Git، Python، Django، SQL، JavaScript، رابط کاربری، تست و امنیت.',
   cs50DeckMeta: (n) => `${n} اسلاید · CS50W`,
+
+  djangoDeckTitle: 'Django: سامانهٔ مدیریت کتابخانه',
+  djangoDeckBlurb: 'دورهٔ پروژه‌محور Django برای تازه‌کارهای Python. یک اپ واقعی کتابخانه بسازید — کتاب، عضو، امانت، احراز هویت و API جیسون — مسئله به مسئله.',
+  djangoDeckMeta: (n) => `${n} اسلاید · ۱۳ پرده`,
+
+  libAct0Name: 'پردهٔ ۰ — پیش از Django',
+  libAct1Name: 'پردهٔ ۱ — Django چیست؟',
+  libAct2Name: 'پردهٔ ۲ — URL و View',
+  libAct3Name: 'پردهٔ ۳ — Template',
+  libAct4Name: 'پردهٔ ۴ — Model و پایگاه‌داده',
+  libAct5Name: 'پردهٔ ۵ — Django Admin',
+  libAct6Name: 'پردهٔ ۶ — CRUD',
+  libAct7Name: 'پردهٔ ۷ — روابط',
+  libAct8Name: 'پردهٔ ۸ — فرم و اعتبارسنجی',
+  libAct9Name: 'پردهٔ ۹ — احراز هویت',
+  libAct10Name: 'پردهٔ ۱۰ — View مبتنی بر کلاس',
+  libAct11Name: 'پردهٔ ۱۱ — REST API',
+  libAct12Name: 'پردهٔ ۱۲ — پروژهٔ نهایی',
 
   // CS50 act names
   cs50act1Name: 'مقدمه — از رایانه تا وب‌سایت',
