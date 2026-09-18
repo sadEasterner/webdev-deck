@@ -892,6 +892,17 @@ export function SqlSlide10() {
           ? '۱) همهٔ نام‌ها را SELECT کنید  ۲) دانشجویان تهران را فیلتر کنید  ۳) یک سطر INSERT کنید  ۴) students را به enrollments با INNER JOIN وصل کنید.'
           : '1) SELECT all names  2) Filter Tehran students  3) INSERT one row  4) INNER JOIN students to enrollments.'}
       </div>
+      <a
+        className="sql-btn sql-btn--ok interactive"
+        href="/playground/sql"
+        onClick={(e) => {
+          e.preventDefault()
+          window.history.pushState({}, '', '/playground/sql')
+          window.dispatchEvent(new PopStateEvent('popstate'))
+        }}
+      >
+        {fa ? 'باز کردن زمین بازی SQL' : 'Open SQL Playground'}
+      </a>
     </Shell>
   )
 }

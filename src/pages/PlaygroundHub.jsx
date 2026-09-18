@@ -61,6 +61,14 @@ const LABS = [
     accent: '#5a9a5a',
     icon: '⌘',
   },
+  {
+    id: 'sql',
+    path: '/playground/sql',
+    titleKey: 'pgSqlLabTitle',
+    blurbKey: 'pgSqlLabBlurb',
+    accent: '#8fa4b0',
+    icon: '▦',
+  },
 ]
 
 function LabCard({ lab }) {

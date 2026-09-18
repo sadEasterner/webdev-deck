@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, lazy, Suspense } from 'react'
 import Home from './pages/Home'
 import DeckViewer from './components/DeckViewer'
 import PasskeyGate from './components/PasskeyGate'
@@ -6,6 +6,8 @@ import PlaygroundHub from './pages/PlaygroundHub'
 import GitPlayground from './pages/GitPlayground'
 import { getDeckByPath } from './decks'
 import { isUnlocked } from './auth'
+
+const SqlPlayground = lazy(() => import('./pages/SqlPlayground'))
 
 function getPath() {
   return window.location.pathname
@@ -26,6 +28,14 @@ function GatedDeck({ deck }) {
   return <DeckViewer slides={deck.slides} />
 }
 
+function SqlRoute() {
+  return (
+    <Suspense fallback={<div className="pg pg--boot">Starting SQLite…</div>}>
+      <SqlPlayground />
+    </Suspense>
+  )
+}
+
 export default function App() {
   const [path, setPath] = useState(getPath)
 
@@ -37,6 +47,10 @@ export default function App() {
 
   if (path === '/playground/git') {
     return <GitPlayground />
+  }
+
+  if (path === '/playground/sql' || path === '/sql' || path.startsWith('/sql/')) {
+    return <SqlRoute />
   }
 
   if (path === '/playground') {

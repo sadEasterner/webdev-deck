@@ -1480,8 +1480,13 @@ Object.assign(en, {
   // Home page
   homeKicker: 'Presentation Decks',
   homeTitle: 'Choose a Course',
-  homeSubtitle: 'Select a deck to begin. Each deck has its own access key.',
+  homeSubtitle: 'Select a deck to begin, or open a playground to practice. Each deck has its own access key.',
   homeFooter: 'Use ← → or Space to navigate. Press O for overview.',
+  homePlaygrounds: 'Playgrounds',
+  sqlPlaygroundTitle: 'SQL Playground',
+  sqlPlaygroundBlurb: 'Write real queries against live tables. Create your own schema, run JOINs and window functions, and keep a help panel beside you.',
+  sqlPlaygroundMeta: 'SQLite in the browser · no server',
+  sqlPlaygroundOpen: 'Open SQL Playground',
   backToHome: 'All Presentations',
 
   // Passkey gate
@@ -1599,13 +1604,15 @@ Object.assign(en, {
   // Playground
   pgHomeCardTitle: 'Playground',
   pgHomeCardBlurb: 'Interactive labs where you type commands and see concepts change live — no access key required.',
-  pgHomeCardMeta: 'Git terminal · more labs soon',
+  pgHomeCardMeta: 'Git terminal · SQL lab',
   pgHubKicker: 'Hands-on labs',
   pgHubTitle: 'Playground',
   pgHubSubtitle: 'Practice by doing. Type real commands and watch the visuals update.',
   pgHubFooter: 'No slide navigation here — scroll inside each panel if needed.',
   pgGitLabTitle: 'Git Lab',
   pgGitLabBlurb: 'Simulated terminal + three-area diagram. Learn init, add, commit, branches, and merge conflicts.',
+  pgSqlLabTitle: 'SQL Lab',
+  pgSqlLabBlurb: 'Write real queries against live tables. Create your own schema, run JOINs and window functions.',
   pgBackPlayground: 'Playground',
   pgReset: 'Reset lab',
   pgSaveFile: 'Save file',
@@ -1704,8 +1711,13 @@ Object.assign(fa, {
   // Home page
   homeKicker: 'دک‌های ارائه',
   homeTitle: 'یک دوره انتخاب کنید',
-  homeSubtitle: 'برای شروع یک دک انتخاب کنید. هر دک کلید دسترسی مخصوص خود را دارد.',
+  homeSubtitle: 'برای شروع یک دک انتخاب کنید، یا در زمین بازی تمرین کنید. هر دک کلید دسترسی مخصوص خود را دارد.',
   homeFooter: 'از ← → یا Space برای پیمایش استفاده کنید. O برای نمای کلی.',
+  homePlaygrounds: 'زمین‌های بازی',
+  sqlPlaygroundTitle: 'زمین بازی SQL',
+  sqlPlaygroundBlurb: 'روی جدول‌های زنده کوئری واقعی بنویسید. طرح خودتان را بسازید، JOIN و توابع پنجره‌ای اجرا کنید، و راهنما را کنار دست نگه دارید.',
+  sqlPlaygroundMeta: 'SQLite در مرورگر · بدون سرور',
+  sqlPlaygroundOpen: 'باز کردن زمین بازی SQL',
   backToHome: 'همهٔ ارائه‌ها',
 
   // Passkey gate
@@ -1823,13 +1835,15 @@ Object.assign(fa, {
   // Playground
   pgHomeCardTitle: 'Playground',
   pgHomeCardBlurb: 'آزمایشگاه تعاملی — دستور تایپ کنید و مفاهیم را زنده ببینید. بدون کلید دسترسی.',
-  pgHomeCardMeta: 'ترمینال Git · آزمایشگاه‌های بیشتر به‌زودی',
+  pgHomeCardMeta: 'ترمینال Git · آزمایشگاه SQL',
   pgHubKicker: 'آزمایشگاه عملی',
   pgHubTitle: 'Playground',
   pgHubSubtitle: 'با انجام دادن یاد بگیرید. دستور واقعی بزنید و تغییرات را ببینید.',
   pgHubFooter: 'اینجا پیمایش اسلاید نیست — در هر پنل در صورت نیاز اسکرول کنید.',
   pgGitLabTitle: 'آزمایشگاه Git',
   pgGitLabBlurb: 'ترمینال شبیه‌سازی‌شده + نمودار سه ناحیه. init، add، commit، branch و تعارض merge.',
+  pgSqlLabTitle: 'آزمایشگاه SQL',
+  pgSqlLabBlurb: 'روی جدول‌های زنده کوئری واقعی بنویسید. طرح خودتان را بسازید، JOIN و توابع پنجره‌ای اجرا کنید.',
   pgBackPlayground: 'Playground',
   pgReset: 'شروع دوباره',
   pgSaveFile: 'ذخیره فایل',

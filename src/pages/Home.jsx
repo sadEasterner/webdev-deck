@@ -173,6 +173,29 @@ function PlaygroundCard() {
   )
 }
 
+function SqlPlaygroundCard() {
+  const { t } = useLang()
+  return (
+    <a
+      className="home-card"
+      href="/playground/sql"
+      onClick={(e) => {
+        e.preventDefault()
+        window.history.pushState({}, '', '/playground/sql')
+        window.dispatchEvent(new PopStateEvent('popstate'))
+      }}
+    >
+      <div className="home-card__accent" style={{ background: 'var(--cool)' }} />
+      <div className="home-card__body">
+        <h2 className="home-card__title">{t.pgSqlLabTitle}</h2>
+        <p className="home-card__blurb">{t.pgSqlLabBlurb}</p>
+        <span className="home-card__meta">{t.sqlPlaygroundMeta}</span>
+      </div>
+      <div className="home-card__arrow dir-arrow dir-arrow--forward" aria-hidden="true">→</div>
+    </a>
+  )
+}
+
 export default function Home() {
   const { t, isRtl } = useLang()
   return (
@@ -191,6 +214,7 @@ export default function Home() {
           <DeckCard key={deck.id} deck={deck} />
         ))}
         <PlaygroundCard />
+        <SqlPlaygroundCard />
       </main>
       <footer className="home-footer">{t.homeFooter}</footer>
     </div>

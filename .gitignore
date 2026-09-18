@@ -1,5 +1,6 @@
 node_modules/
 dist/
+public/sqljs/
 *.log
 .DS_Store
 *.local
