@@ -2,7 +2,7 @@ import { SEED_SQL } from './content'
 
 const IDB_NAME = 'webdev-sql-playground'
 const IDB_STORE = 'sqlite'
-const IDB_KEY = 'db-v3'
+const IDB_KEY = 'db-v4'
 
 function openIdb() {
   return new Promise((resolve, reject) => {
@@ -200,6 +200,11 @@ export function buildCreateTableSql(name, columns) {
     if (col.notnull && !col.pk) parts.push('NOT NULL')
     if (col.unique && !col.pk) parts.push('UNIQUE')
     if (col.dflt.trim() !== '') parts.push(`DEFAULT ${col.dflt.trim()}`)
+    const fk = String(col.fk || '').trim()
+    const fkMatch = fk.match(/^([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)$/)
+    if (fkMatch) {
+      parts.push(`REFERENCES ${quoteIdent(fkMatch[1])}(${quoteIdent(fkMatch[2])})`)
+    }
     return parts.join(' ')
   })
   if (pkCount > 1) {

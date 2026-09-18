@@ -26,9 +26,11 @@ CREATE TABLE courses (
 CREATE TABLE enrollments (
   id INTEGER PRIMARY KEY,
   student_id INTEGER NOT NULL,
+  course_id INTEGER NOT NULL,
   course TEXT NOT NULL,
   term TEXT NOT NULL DEFAULT '2025-fall',
-  FOREIGN KEY (student_id) REFERENCES students(id)
+  FOREIGN KEY (student_id) REFERENCES students(id),
+  FOREIGN KEY (course_id) REFERENCES courses(id)
 );
 
 CREATE TABLE grades (
@@ -77,41 +79,39 @@ INSERT INTO courses (id, title, credits, teacher_id) VALUES
   (7, 'Git', 2, 1),
   (8, 'Python', 3, 5);
 
-INSERT INTO enrollments (student_id, course, term) VALUES
-  (1, 'HTML', '2025-fall'),
-  (1, 'SQL', '2025-fall'),
-  (1, 'Git', '2025-fall'),
-  (2, 'Python', '2025-fall'),
-  (2, 'JavaScript', '2025-fall'),
-  (3, 'CSS', '2025-fall'),
-  (3, 'SQL', '2025-spring'),
-  (3, 'React', '2025-spring'),
-  (4, 'JavaScript', '2025-fall'),
-  (4, 'Django', '2025-spring'),
-  (5, 'HTML', '2025-fall'),
-  (5, 'CSS', '2025-fall'),
-  (5, 'SQL', '2025-spring'),
-  (6, 'Python', '2025-fall'),
-  (7, 'SQL', '2025-fall'),
-  (7, 'Django', '2025-spring'),
-  (7, 'React', '2025-spring'),
-  (8, 'HTML', '2025-fall'),
-  (8, 'Git', '2025-fall'),
-  (9, 'CSS', '2025-fall'),
-  (9, 'JavaScript', '2025-spring'),
-  (10, 'Python', '2025-fall'),
-  (11, 'SQL', '2025-fall'),
-  (11, 'Django', '2025-spring'),
-  (12, 'HTML', '2025-fall'),
-  (12, 'JavaScript', '2025-spring'),
-  (12, 'React', '2025-spring'),
-  (13, 'CSS', '2025-fall'),
-  (13, 'Git', '2025-fall'),
-  (14, 'Python', '2025-fall'),
-  (14, 'Django', '2025-spring'),
-  (15, 'SQL', '2025-fall'),
-  (15, 'React', '2025-spring'),
-  (16, 'HTML', '2025-fall');
+INSERT INTO enrollments (student_id, course_id, course, term) VALUES
+  (1, 1, 'HTML', '2025-fall'),
+  (1, 3, 'SQL', '2025-fall'),
+  (1, 7, 'Git', '2025-fall'),
+  (3, 2, 'CSS', '2025-fall'),
+  (3, 3, 'SQL', '2025-spring'),
+  (3, 6, 'React', '2025-spring'),
+  (4, 4, 'JavaScript', '2025-fall'),
+  (4, 5, 'Django', '2025-spring'),
+  (5, 1, 'HTML', '2025-fall'),
+  (5, 2, 'CSS', '2025-fall'),
+  (5, 3, 'SQL', '2025-spring'),
+  (6, 8, 'Python', '2025-fall'),
+  (7, 3, 'SQL', '2025-fall'),
+  (7, 5, 'Django', '2025-spring'),
+  (7, 6, 'React', '2025-spring'),
+  (8, 1, 'HTML', '2025-fall'),
+  (8, 7, 'Git', '2025-fall'),
+  (9, 2, 'CSS', '2025-fall'),
+  (9, 4, 'JavaScript', '2025-spring'),
+  (10, 8, 'Python', '2025-fall'),
+  (11, 3, 'SQL', '2025-fall'),
+  (11, 5, 'Django', '2025-spring'),
+  (12, 1, 'HTML', '2025-fall'),
+  (12, 4, 'JavaScript', '2025-spring'),
+  (12, 6, 'React', '2025-spring'),
+  (13, 2, 'CSS', '2025-fall'),
+  (13, 7, 'Git', '2025-fall'),
+  (14, 8, 'Python', '2025-fall'),
+  (14, 5, 'Django', '2025-spring'),
+  (15, 3, 'SQL', '2025-fall'),
+  (15, 6, 'React', '2025-spring'),
+  (16, 1, 'HTML', '2025-fall');
 
 INSERT INTO grades (student_id, course_id, term, score) VALUES
   (1, 1, '2025-fall', 95),
@@ -152,6 +152,7 @@ INSERT INTO grades (student_id, course_id, term, score) VALUES
 CREATE INDEX idx_students_city ON students(city);
 CREATE INDEX idx_grades_student ON grades(student_id);
 CREATE INDEX idx_enrollments_student ON enrollments(student_id);
+CREATE INDEX idx_enrollments_course ON enrollments(course_id);
 CREATE INDEX idx_courses_teacher ON courses(teacher_id);
 `
 
@@ -208,6 +209,23 @@ INNER JOIN enrollments
 ORDER BY students.name, enrollments.term;`,
   },
   {
+    id: 'join-three',
+    title: { en: 'Join three tables', fa: 'JOIN سه جدول' },
+    sql: `SELECT
+  students.name,
+  courses.title AS course,
+  teachers.name AS teacher,
+  enrollments.term
+FROM students
+INNER JOIN enrollments
+  ON enrollments.student_id = students.id
+INNER JOIN courses
+  ON courses.id = enrollments.course_id
+INNER JOIN teachers
+  ON teachers.id = courses.teacher_id
+ORDER BY students.name, courses.title;`,
+  },
+  {
     id: 'join-teachers',
     title: { en: 'Courses and teachers', fa: 'دوره‌ها و مدرس‌ها' },
     sql: `SELECT
@@ -227,7 +245,8 @@ ORDER BY courses.title;`,
     sql: `SELECT students.name, enrollments.course
 FROM students
 LEFT JOIN enrollments
-  ON students.id = enrollments.student_id;`,
+  ON students.id = enrollments.student_id
+ORDER BY enrollments.course IS NULL DESC, students.name;`,
   },
   {
     id: 'group',
@@ -346,6 +365,8 @@ export const COPY = {
     colPk: 'PK',
     colNull: 'NOT NULL',
     colUnique: 'UNIQUE',
+    colRef: 'References',
+    colRefNone: '—',
     colDefault: 'Default',
     addColumn: 'Add column',
     createTable: 'Create table',
@@ -399,6 +420,8 @@ export const COPY = {
     colPk: 'کلید',
     colNull: 'NOT NULL',
     colUnique: 'UNIQUE',
+    colRef: 'ارجاع',
+    colRefNone: '—',
     colDefault: 'پیش‌فرض',
     addColumn: 'ستون تازه',
     createTable: 'ایجاد جدول',
@@ -642,25 +665,29 @@ WHERE name = 'Linus';`,
         'FOREIGN KEY می‌گوید این ستون به کلید جدول دیگری اشاره می‌کند. enrollments.student_id ← students.id. دادهٔ مرتبط این‌طور سازگار می‌ماند.',
       ],
     },
-    code: `-- students.id is the primary key\n-- enrollments.student_id is a foreign key to students.id`,
+    code: `-- students.id is the primary key
+-- enrollments.student_id → students.id
+-- enrollments.course_id → courses.id
+-- courses.teacher_id → teachers.id`,
   },
   {
     id: 'join',
     title: { en: 'JOIN', fa: 'JOIN' },
     body: {
       en: [
-        'JOIN combines tables using a match condition, usually key = key. INNER JOIN keeps only rows that match on both sides. LEFT JOIN keeps every left row; missing right sides become NULL.',
-        'CROSS JOIN is every combination (a cartesian product). SQLite also supports RIGHT JOIN and FULL OUTER JOIN on this engine. Prefer INNER or LEFT until you need the others.',
+        'JOIN combines tables using a match condition, usually key = key. INNER JOIN keeps only rows that match on both sides. LEFT JOIN keeps every left row; missing right sides become NULL. Linus has no enrollments, so a LEFT JOIN shows him with a NULL course.',
+        'Chain joins to walk foreign keys: students → enrollments.student_id, enrollments.course_id → courses.id, courses.teacher_id → teachers.id. CROSS JOIN is every combination. SQLite also supports RIGHT JOIN and FULL OUTER JOIN here. Prefer INNER or LEFT until you need the others.',
       ],
       fa: [
-        'JOIN جدول‌ها را با شرط تطبیق ترکیب می‌کند، معمولاً کلید = کلید. INNER فقط سطرهای جور را نگه می‌دارد. LEFT همهٔ سطرهای چپ را نگه می‌دارد؛ سمت راست ناموجود NULL می‌شود.',
-        'CROSS JOIN همهٔ ترکیب‌هاست. این موتور RIGHT و FULL OUTER را هم دارد. تا وقتی لازم نشده همان INNER یا LEFT را ترجیح دهید.',
+        'JOIN جدول‌ها را با شرط تطبیق ترکیب می‌کند، معمولاً کلید = کلید. INNER فقط سطرهای جور را نگه می‌دارد. LEFT همهٔ سطرهای چپ را نگه می‌دارد؛ سمت راست ناموجود NULL می‌شود. لینوس ثبت‌نام ندارد، پس LEFT JOIN برای او course را NULL می‌گذارد.',
+        'JOIN را زنجیره کنید تا کلید خارجی را دنبال کنید: students ← enrollments.student_id، enrollments.course_id ← courses.id، courses.teacher_id ← teachers.id. CROSS JOIN همهٔ ترکیب‌هاست. این موتور RIGHT و FULL OUTER را هم دارد.',
       ],
     },
-    code: `SELECT students.name, enrollments.course
+    code: `SELECT students.name, courses.title AS course, teachers.name AS teacher
 FROM students
-LEFT JOIN enrollments
-  ON students.id = enrollments.student_id;`,
+INNER JOIN enrollments ON enrollments.student_id = students.id
+INNER JOIN courses ON courses.id = enrollments.course_id
+INNER JOIN teachers ON teachers.id = courses.teacher_id;`,
   },
   {
     id: 'group',
@@ -868,11 +895,11 @@ FROM students;`,
     body: {
       en: [
         'Run: Ctrl/⌘ Enter. Help: the Help button. Reset data restores teachers, students, courses, enrollments, and grades — including Ada, Linus, Grace, and Brendan from the SQL slides.',
-        'teachers(id, name, city, specialty). students(id, name, city, score). courses(id, title, credits, teacher_id). enrollments(student_id, course, term). grades(student_id, course_id, term, score).',
+        'teachers(id, name, city, specialty). students(id, name, city, score). courses(id, title, credits, teacher_id). enrollments(student_id, course_id, course, term). grades(student_id, course_id, term, score).',
       ],
       fa: [
         'اجرا: Ctrl/⌘ Enter. راهنما: دکمهٔ Help. بازنشانی، teachers، students، courses، enrollments و grades را برمی‌گرداند — از جمله Ada، Linus، Grace و Brendan اسلایدهای SQL.',
-        'teachers(id, name, city, specialty). students(id, name, city, score). courses(id, title, credits, teacher_id). enrollments(student_id, course, term). grades(student_id, course_id, term, score).',
+        'teachers(id, name, city, specialty). students(id, name, city, score). courses(id, title, credits, teacher_id). enrollments(student_id, course_id, course, term). grades(student_id, course_id, term, score).',
       ],
     },
   },

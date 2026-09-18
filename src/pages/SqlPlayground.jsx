@@ -203,16 +203,23 @@ function SqlEditor({ value, onChange, onRun, label }) {
 }
 
 function emptyColumn() {
-  return { name: '', type: 'TEXT', pk: false, notnull: false, unique: false, autoincrement: false, dflt: '' }
+  return { name: '', type: 'TEXT', pk: false, notnull: false, unique: false, autoincrement: false, dflt: '', fk: '' }
 }
 
-function AddTableDialog({ copy, onClose, onCreate }) {
+function AddTableDialog({ copy, schema, onClose, onCreate }) {
   const [name, setName] = useState('')
   const [columns, setColumns] = useState([
-    { name: 'id', type: 'INTEGER', pk: true, notnull: true, unique: false, autoincrement: true, dflt: '' },
-    { name: 'name', type: 'TEXT', pk: false, notnull: true, unique: false, autoincrement: false, dflt: '' },
+    { name: 'id', type: 'INTEGER', pk: true, notnull: true, unique: false, autoincrement: true, dflt: '', fk: '' },
+    { name: 'name', type: 'TEXT', pk: false, notnull: true, unique: false, autoincrement: false, dflt: '', fk: '' },
   ])
   const [error, setError] = useState('')
+  const fkTargets = (schema || [])
+    .filter((table) => table.type === 'table')
+    .flatMap((table) => {
+      const pks = table.columns.filter((col) => col.pk)
+      const targets = pks.length ? pks : table.columns.slice(0, 1)
+      return targets.map((col) => `${table.name}.${col.name}`)
+    })
 
   const updateCol = (i, patch) => {
     setColumns((prev) => prev.map((col, idx) => (idx === i ? { ...col, ...patch } : col)))
@@ -302,6 +309,17 @@ function AddTableDialog({ copy, onClose, onCreate }) {
                   value={col.dflt}
                   onChange={(e) => updateCol(i, { dflt: e.target.value })}
                 />
+                <select
+                  value={col.fk || ''}
+                  onChange={(e) => updateCol(i, { fk: e.target.value })}
+                  aria-label={copy.colRef}
+                  disabled={col.pk}
+                >
+                  <option value="">{copy.colRefNone}</option>
+                  {fkTargets.map((target) => (
+                    <option key={target} value={target}>{target}</option>
+                  ))}
+                </select>
                 <button
                   type="button"
                   className="pg-icon-btn"
@@ -324,14 +342,27 @@ function AddTableDialog({ copy, onClose, onCreate }) {
   )
 }
 
+function headerLabels(columns) {
+  const counts = new Map()
+  columns.forEach((col) => counts.set(col, (counts.get(col) || 0) + 1))
+  const seen = new Map()
+  return columns.map((col) => {
+    if ((counts.get(col) || 0) < 2) return col
+    const n = (seen.get(col) || 0) + 1
+    seen.set(col, n)
+    return n === 1 ? col : `${col} (${n})`
+  })
+}
+
 function ResultTable({ set }) {
+  const labels = headerLabels(set.columns)
   return (
     <div className="pg-result-table">
       <table className="sql-table">
         <thead>
           <tr>
-            {set.columns.map((col) => (
-              <th key={col}>{col}</th>
+            {labels.map((col, i) => (
+              <th key={`${i}-${col}`}>{col}</th>
             ))}
           </tr>
         </thead>
@@ -700,6 +731,7 @@ export default function SqlPlayground() {
       {addOpen && (
         <AddTableDialog
           copy={copy}
+          schema={schema}
           onClose={() => setAddOpen(false)}
           onCreate={createFromForm}
         />
