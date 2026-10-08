@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import CodeBlock from '../components/CodeBlock'
+import ReactCategory from './reactCategory'
 import { useLang } from '../i18n'
 
-function Shell({ title, kicker, lede, children, className = '' }) {
+function Shell({ topic, title, kicker, lede, children, className = '' }) {
   return (
     <div className={`slide react-act ${className}`}>
+      <ReactCategory topic={topic} />
       <p className="kicker">{kicker}</p>
       <h1 className="slide-title">{title}</h1>
       {lede && <p className="lede">{lede}</p>}
@@ -19,53 +21,9 @@ const STUDENTS = [
   { id: 3, name: 'Grace', city: 'Tehran' },
 ]
 
-export function ReactSlide11() {
-  const { lang } = useLang()
-  const fa = lang === 'fa'
-  return (
-    <Shell
-      title={fa ? 'map به JSX' : 'map to JSX'}
-      kicker={fa ? 'پردهٔ XI · فهرست، شرط، فرم' : 'Act XI · lists, conditions, forms'}
-      lede={fa ? 'آرایه را به عناصر تبدیل کنید. هر آیتم یک عنصر برمی‌گرداند.' : 'Turn an array into elements. Each item returns one element.'}
-    >
-      <div className="rx-two">
-        <ul className="rx-list">
-          {STUDENTS.map((s) => (
-            <li key={s.id}><strong>{s.name}</strong><span>{s.city}</span></li>
-          ))}
-        </ul>
-        <CodeBlock lang="jsx" code={`{students.map((student) => (\n  <li key={student.id}>\n    {student.name}\n  </li>\n))}`} />
-      </div>
-    </Shell>
-  )
-}
-
-export function ReactSlide12() {
-  const { lang } = useLang()
-  const fa = lang === 'fa'
-  const [mode, setMode] = useState(0)
-  return (
-    <Shell
-      title={fa ? 'key هویت آیتم را نگه می‌دارد' : 'key Keeps Item Identity'}
-      kicker={fa ? 'چرا index خطرناک است' : 'Why index is risky'}
-      lede={fa ? 'key پایدار به React می‌گوید کدام آیتم جابه‌جا یا حذف شد.' : 'A stable key tells React which item moved or was removed.'}
-    >
-      <div className="rx-chips interactive">
-        <button type="button" className={mode === 0 ? 'is-active' : ''} onClick={() => setMode(0)}>id ✓</button>
-        <button type="button" className={mode === 1 ? 'is-active' : ''} onClick={() => setMode(1)}>index ✗</button>
-      </div>
-      <CodeBlock
-        lang="jsx"
-        code={
-          mode === 0
-            ? `{students.map((s) => (\n  <StudentRow key={s.id} student={s} />\n))}`
-            : `// Risky when the list reorders or filters\n{students.map((s, i) => (\n  <StudentRow key={i} student={s} />\n))}`
-        }
-      />
-      <p className="rx-note">{mode === 0 ? (fa ? 'id یکتای پایگاه‌داده بهترین key است.' : 'A unique database id is the best key.') : (fa ? 'با فیلتر، index هویت را اشتباه می‌گیرد.' : 'With filtering, index confuses identity.')}</p>
-    </Shell>
-  )
-}
+// The map and key experiments share one lesson; the next slide is a rulebook.
+export { default as ReactSlide11 } from './reactMap'
+export { ListAndFormRules as ReactSlide12 } from './reactRules'
 
 export function ReactSlide13() {
   const { lang } = useLang()
@@ -73,9 +31,10 @@ export function ReactSlide13() {
   const [online, setOnline] = useState(true)
   return (
     <Shell
+      topic={13}
       title={fa ? 'رندر شرطی' : 'Conditional Render'}
       kicker={fa ? '&& و ternary' : '&& and ternary'}
-      lede={fa ? 'فقط وقتی شرط درست است، UI را نشان دهید.' : 'Show UI only when a condition is true.'}
+      lede={fa ? 'رندر شرطی بر اساس دادهٔ فعلی رابط را انتخاب می‌کند. برای دو حالت ternary، محتوای اختیاری && و کل صفحه return زودهنگام استفاده کنید؛ JSX برخلاف if قالب Django از JavaScript استفاده می‌کند.' : 'Conditional rendering chooses which UI to show from current data. Use a ternary for two alternatives, && for optional content, or an early return for a whole screen; JSX uses JavaScript, unlike Django template if tags.'}
     >
       <label className="rx-toggle interactive">
         <input type="checkbox" checked={online} onChange={(e) => setOnline(e.target.checked)} />
@@ -98,9 +57,10 @@ export function ReactSlide14() {
   const [items, setItems] = useState([])
   return (
     <Shell
+      topic={14}
       title={fa ? 'حالت خالی هم UI است' : 'Empty State Is Also UI'}
       kicker={fa ? 'فهرست بدون آیتم' : 'Lists with zero items'}
-      lede={fa ? 'وقتی داده نیست، پیام مفید نشان دهید — نه صفحهٔ سفید.' : 'When there is no data, show a helpful message — not a blank screen.'}
+      lede={fa ? 'حالت خالی علت نبود محتوا و قدم بعدی کاربر را توضیح می‌دهد. نبود داده، نبود نتیجهٔ جست‌وجو، loading و خطا را جدا کنید؛ آرایهٔ خالی خطا نیست.' : 'An empty state explains why a list has no content and what the user can do next. Distinguish no data, no search matches, loading, and failure; an empty array is not an error.'}
     >
       <div className="rx-two">
         <div className="rx-preview-card">
@@ -124,9 +84,10 @@ export function ReactSlide15() {
   const [name, setName] = useState('Hosein')
   return (
     <Shell
+      topic={15}
       title={fa ? 'ورودی کنترل‌شده' : 'Controlled Inputs'}
       kicker={fa ? 'value + onChange' : 'value + onChange'}
-      lede={fa ? 'React مالک مقدار input است. هر تایپ state را به‌روز می‌کند.' : 'React owns the input value. Every keystroke updates state.'}
+      lede={fa ? 'ورودی کنترل‌شده مقدار را از state می‌گیرد. onChange رویداد مرورگر را می‌خواند و با هر ویرایش state را تغییر می‌دهد. متن را با رشتهٔ خالی آغاز و value را همراه updater استفاده کنید.' : 'A controlled input takes its value from React state. onChange reads the browser event and updates that state on each edit. Initialize text with an empty string and pair value with an updater.'}
     >
       <div className="rx-two">
         <label className="rx-field">
@@ -145,9 +106,10 @@ export function ReactSlide16() {
   const [agree, setAgree] = useState(false)
   return (
     <Shell
+      topic={16}
       title={fa ? 'چک‌باکس هم کنترل می‌شود' : 'Checkboxes Are Controlled Too'}
       kicker={fa ? 'checked + onChange' : 'checked + onChange'}
-      lede={fa ? 'برای boolean از checked استفاده کنید، نه value.' : 'For booleans use checked, not value.'}
+      lede={fa ? 'در checkbox کنترل‌شده، checked مقدار boolean است و onChange مقدار event.target.checked را می‌خواند. ویژگی value مقدار ارسالی فیلد است، نه وضعیت تیک.' : 'For a controlled checkbox, checked represents a boolean and onChange reads event.target.checked. The value attribute is the submitted field value, not the checked state.'}
     >
       <label className="rx-toggle interactive">
         <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
@@ -171,9 +133,10 @@ export function ReactSlide17() {
   }
   return (
     <Shell
+      topic={17}
       title={fa ? 'ارسال بدون رفرش صفحه' : 'Submit Without Page Reload'}
       kicker={fa ? 'preventDefault' : 'preventDefault'}
-      lede={fa ? 'در SPA، form نباید کل صفحه را دوباره بارگذاری کند.' : 'In an SPA, a form must not reload the whole page.'}
+      lede={fa ? 'ارسال را روی فرم مدیریت کنید تا کلیک Submit و Enter یک مسیر داشته باشند. preventDefault ناوبری پیش‌فرض را متوقف می‌کند؛ اعتبارسنجی و عمل موردنظر را انجام دهید و در زمان مناسب ورودی را پاک کنید.' : 'Handle submission on the form so clicking Submit and pressing Enter follow the same path. preventDefault stops native page navigation; validate, perform the intended action, and clear input only when appropriate.'}
     >
       <form className="rx-form interactive" onSubmit={submit}>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder={fa ? 'نام' : 'name'} />
@@ -192,9 +155,10 @@ export function ReactSlide18() {
   const error = email.length > 0 && !email.includes('@')
   return (
     <Shell
+      topic={18}
       title={fa ? 'اعتبارسنجی در UI' : 'Validation in the UI'}
       kicker={fa ? 'بازخورد فوری' : 'Immediate feedback'}
-      lede={fa ? 'قبل از ارسال به سرور، خطا را در فرم نشان دهید.' : 'Show errors in the form before you talk to the server.'}
+      lede={fa ? 'اعتبارسنجی کلاینت بازخورد سریع می‌دهد؛ سرور هم باید دوباره بررسی کند. بررسی @ فقط مثال آموزشی است، نه اعتبارسنجی کامل ایمیل. خطا را کنار ورودی برچسب‌دار توضیح دهید و مقدار را نگه دارید.' : 'Client validation gives immediate feedback, but the server must validate again. This @ check is only a teaching example, not complete email validation. Explain errors next to a labeled input and keep the entered value.'}
     >
       <label className="rx-field">
         email
@@ -211,9 +175,10 @@ export function ReactSlide19() {
   const fa = lang === 'fa'
   return (
     <Shell
+      topic={19}
       title={fa ? 'الگوی فرم کامل' : 'Full Form Pattern'}
       kicker={fa ? 'جمع‌بندی' : 'Putting it together'}
-      lede={fa ? 'state برای فیلدها، preventDefault، اعتبارسنجی، سپس به‌روزرسانی فهرست.' : 'State for fields, preventDefault, validate, then update the list.'}
+      lede={fa ? 'کامپوننت فرم مالک state ورودی است و نتیجهٔ معتبر را با onAdd گزارش می‌دهد. والد مالک فهرست است. تغییر ورودی، اعتبارسنجی، ارسال و تغییر فهرست مسئولیت‌های روشن و جدا دارند.' : 'A form component owns its input state and reports a valid result through onAdd. The parent owns the list. Keep input updates, validation, submission, and list changes as clear separate responsibilities.'}
     >
       <CodeBlock
         lang="jsx"
@@ -237,9 +202,10 @@ export function ReactSlide20() {
   }
   return (
     <Shell
+      topic={20}
       title={fa ? 'تکلیف: فرم افزودن دانشجو' : 'Capstone: Add-Student Form'}
       kicker={fa ? 'پایان پردهٔ XI' : 'Act XI finale'}
-      lede={fa ? 'فرم کنترل‌شده بسازید که به فهرست محلی اضافه کند.' : 'Build a controlled form that appends to a local list.'}
+      lede={fa ? 'ورودی کنترل‌شده، اعتبارسنجی، تغییرناپذیری آرایه، map و key پایدار را ترکیب کنید. دانشجو را بدون رفرش اضافه و فوراً نمایش دهید؛ بعداً همین رابط می‌تواند به Django ارسال کند.' : 'Combine controlled inputs, validation, an immutable array update, map, and stable keys. Add a student without reloading and show the new record immediately; later the same UI can submit to Django.'}
       className="react-act--capstone"
     >
       <form className="rx-form interactive" onSubmit={add}>

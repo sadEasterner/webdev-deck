@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import CodeBlock from '../components/CodeBlock'
+import ReactCategory from './reactCategory'
 import { useLang } from '../i18n'
 
-function Shell({ title, kicker, lede, children, className = '' }) {
+function Shell({ topic, title, kicker, lede, children, className = '' }) {
   return (
     <div className={`slide react-act ${className}`}>
+      <ReactCategory topic={topic} />
       <p className="kicker">{kicker}</p>
       <h1 className="slide-title">{title}</h1>
       {lede && <p className="lede">{lede}</p>}
@@ -29,9 +31,10 @@ export function ReactSlide31() {
   }, [])
   return (
     <Shell
+      topic={31}
       title={fa ? 'رندر در برابر بعد از رندر' : 'Render vs After Render'}
       kicker={fa ? 'پردهٔ XIII · Effect و Fetch' : 'Act XIII · effects and fetch'}
-      lede={fa ? 'کامپوننت JSX برمی‌گرداند. Effect بعد از اینکه مرورگر نقاشی کرد اجرا می‌شود.' : 'The component returns JSX. Effects run after the browser paints.'}
+      lede={fa ? 'رندر از props و state خروجی JSX را محاسبه می‌کند و باید خالص بماند. Effect پس از commit برای هماهنگی با سیستم بیرونی مانند تایمر یا شبکه اجرا می‌شود و معمولاً پس از paint است؛ محاسبهٔ سادهٔ داده به Effect نیاز ندارد.' : 'Rendering calculates JSX from props and state and must stay pure. Effects synchronize with external systems after commit, usually after paint. Interaction-triggered effects may run before paint; ordinary derived values do not need an Effect.'}
     >
       <div className="rx-loop">
         <span className={tick % 3 === 0 ? 'is-on' : ''}>1 · render</span><i>→</i>
@@ -48,14 +51,15 @@ export function ReactSlide32() {
   const fa = lang === 'fa'
   return (
     <Shell
+      topic={32}
       title={fa ? 'وابستگی‌های useEffect' : 'useEffect Dependencies'}
       kicker={fa ? 'آرایهٔ deps' : 'The deps array'}
-      lede={fa ? 'Effect وقتی مقادیر داخل [] عوض شوند دوباره اجرا می‌شود.' : 'The effect re-runs when values inside [] change.'}
+      lede={fa ? 'آرایهٔ وابستگی مقادیر واکنشی استفاده‌شده در Effect را مشخص می‌کند؛ مقایسه با Object.is است. نبود آرایه یعنی هر commit و [] یعنی setup هنگام mount. Strict Mode توسعه setup و cleanup را هم بررسی می‌کند. وابستگی را برای پنهان کردن اجرای مجدد حذف نکنید.' : 'The dependency array lists reactive values used by the Effect; React compares them with Object.is. No array means every commit; [] means mount setup. Development Strict Mode also checks setup and cleanup. Do not omit dependencies to silence reruns.'}
     >
       <div className="rx-rules">
-        <div><span>[]</span><strong>{fa ? 'یک‌بار بعد از mount' : 'once after mount'}</strong></div>
-        <div><span>[id]</span><strong>{fa ? 'هر بار که id عوض شود' : 'whenever id changes'}</strong></div>
-        <div><span>{'{ }'}</span><strong>{fa ? 'هر رندر — معمولاً اشتباه' : 'every render — usually wrong'}</strong></div>
+        <div><span>[]</span><strong>{fa ? 'پس از mount؛ setup و cleanup اضافه در Strict Mode توسعه' : 'after mount; extra setup/cleanup in development Strict Mode'}</strong></div>
+        <div><span>[id]</span><strong>{fa ? 'پس از mount و وقتی id تغییر کند' : 'after mount and when id changes'}</strong></div>
+        <div><span>{fa ? 'بدون deps' : 'no deps'}</span><strong>{fa ? 'پس از هر commit؛ معمولاً نیازمند بازنگری' : 'after every commit; often a design to reconsider'}</strong></div>
       </div>
       <CodeBlock lang="jsx" code={`useEffect(() => {\n  loadStudent(id);\n}, [id]);`} />
     </Shell>
@@ -67,9 +71,10 @@ export function ReactSlide33() {
   const fa = lang === 'fa'
   return (
     <Shell
+      topic={33}
       title={fa ? 'Cleanup اثر را تمیز می‌کند' : 'Cleanup Tears Down Effects'}
       kicker={fa ? 'return داخل Effect' : 'return inside Effect'}
-      lede={fa ? 'تایمر، listener و اشتراک را در cleanup لغو کنید.' : 'Cancel timers, listeners, and subscriptions in cleanup.'}
+      lede={fa ? 'Effect می‌تواند cleanup برگرداند که setup را خنثی کند. تایمر را پاک، همان listener را حذف یا اشتراک را پیش از setup بعدی و هنگام unmount قطع کنید. cleanup اجرای مجدد و Strict Mode را امن می‌کند.' : 'An Effect can return a cleanup function that undoes its setup. Clear timers, remove the same listener, or disconnect a subscription before the next setup and on unmount. Cleanup keeps remounts and Strict Mode checks safe.'}
     >
       <CodeBlock
         lang="jsx"
@@ -85,9 +90,10 @@ export function ReactSlide34() {
   const fa = lang === 'fa'
   return (
     <Shell
+      topic={34}
       title={fa ? 'در رندر fetch نکنید' : 'Don’t Fetch During Render'}
       kicker={fa ? 'عوارض جانبی بیرون از JSX' : 'Side effects outside JSX'}
-      lede={fa ? 'بدنهٔ کامپوننت باید خالص باشد. شبکه را در Effect یا event بگذارید.' : 'The component body should be pure. Put network work in an Effect or event.'}
+      lede={fa ? 'رندر رابط را محاسبه می‌کند و ممکن است چند بار رخ دهد. برای هماهنگی داده کار بیرونی را در Effect و برای درخواست کاربر در هندلر شروع کنید. درخواست را مستقیم در بدنهٔ کامپوننت آغاز نکنید.' : 'Rendering calculates UI and can happen more than once. Start external work from an Effect when data must stay synchronized, or from an event handler when the user requests it. Never start a request directly in the component body.'}
     >
       <div className="rx-chips interactive">
         <span className="rx-badge is-bad">{fa ? 'در render' : 'in render'}</span>
@@ -95,7 +101,7 @@ export function ReactSlide34() {
       </div>
       <CodeBlock
         lang="jsx"
-        code={`// ❌ fetch('/api') during render\n\n// ✅\nuseEffect(() => {\n  fetch('/api/students').then(...);\n}, []);`}
+        code={`// Avoid starting a request in the render body.\n// imports: useEffect and useState from 'react'\nuseEffect(() => {\n  let ignore = false;\n  fetch('/api/students/')\n    .then(r => {\n      if (!r.ok) throw new Error('HTTP ' + r.status);\n      return r.json();\n    })\n    .then(data => { if (!ignore) setStudents(data); })\n    .catch(() => { if (!ignore) setStatus('error'); });\n  return () => { ignore = true; };\n}, []);`}
       />
     </Shell>
   )
@@ -105,16 +111,12 @@ export function ReactSlide35() {
   const { lang } = useLang()
   const fa = lang === 'fa'
   const [status, setStatus] = useState('loading')
-  useEffect(() => {
-    setStatus('loading')
-    const t = setTimeout(() => setStatus('success'), 1000)
-    return () => clearTimeout(t)
-  }, [])
   return (
     <Shell
+      topic={35}
       title={fa ? 'loading · error · success' : 'loading · error · success'}
       kicker={fa ? 'سه حالت شبکه' : 'Three network states'}
-      lede={fa ? 'هر درخواست حداقل سه UI دارد: منتظر، خطا، داده.' : 'Every request needs at least three UIs: waiting, failed, ready.'}
+      lede={fa ? 'وضعیت درخواست را صریح مدل کنید: loading، error، success و اغلب idle پیش از شروع. success ممکن است فهرست خالی داشته باشد. با دکمه‌ها هر رابط را ببینید؛ خطا باید قدم بعدی مثل تلاش مجدد داشته باشد.' : 'Model request status explicitly: loading, error, success, and often idle before starting. Success may contain an empty list. Use the buttons to inspect each UI; errors should offer a meaningful next action such as Retry.'}
     >
       <div className="rx-chips interactive">
         {['loading', 'error', 'success'].map((s) => (
@@ -135,9 +137,10 @@ export function ReactSlide36() {
   const fa = lang === 'fa'
   return (
     <Shell
+      topic={36}
       title={fa ? 'پاسخ کهنه را نادیده بگیرید' : 'Ignore Stale Responses'}
       kicker={fa ? 'مسابقهٔ درخواست' : 'Request races'}
-      lede={fa ? 'اگر id سریع عوض شود، پاسخ قدیمی نباید UI جدید را خراب کند.' : 'If id changes quickly, an old response must not overwrite the new UI.'}
+      lede={fa ? 'دو درخواست ممکن است خلاف ترتیب شروع تمام شوند. cleanup پاسخ قدیمی را نادیده می‌گیرد تا انتخاب جدید را بازنویسی نکند. این guard فقط تغییر state را نادیده می‌گیرد؛ AbortController می‌تواند درخواست را هم لغو کند.' : 'Two requests can finish in a different order than they started. Cleanup marks an old response as ignored so it cannot overwrite the latest selection. This guard ignores updates; AbortController can additionally cancel a request.'}
     >
       <CodeBlock
         lang="jsx"
@@ -152,9 +155,10 @@ export function ReactSlide37() {
   const fa = lang === 'fa'
   return (
     <Shell
+      topic={37}
       title={fa ? 'Effect در برابر event' : 'Effect vs Event Handler'}
       kicker={fa ? 'کجا کد بگذارید؟' : 'Where does the code go?'}
-      lede={fa ? 'کلیک کاربر → handler. همگام‌سازی با سیستم بیرونی → Effect.' : 'User click → handler. Sync with an external system → Effect.'}
+      lede={fa ? 'پیش از ابزار، محرک را انتخاب کنید. عمل مشخص کاربر در هندلر و هماهنگی هنگام نمایش کامپوننت در Effect است. هر عمل دکمه را با state اضافه به Effect تبدیل نکنید.' : 'Choose the trigger before choosing the tool. A specific user action belongs in an event handler; synchronization while a component is displayed belongs in an Effect. Do not turn every button action into an Effect driven by extra state.'}
     >
       <div className="rx-two">
         <div className="rx-preview-card"><small>onClick</small><strong>{fa ? 'ارسال فرم' : 'Submit form'}</strong></div>
@@ -169,9 +173,10 @@ export function ReactSlide38() {
   const fa = lang === 'fa'
   return (
     <Shell
+      topic={38}
       title={fa ? 'کی از Effect استفاده نکنید' : 'When Not to Use Effect'}
       kicker={fa ? 'اثر کمتر = باگ کمتر' : 'Fewer effects = fewer bugs'}
-      lede={fa ? 'برای تبدیل داده هنگام رندر، Effect لازم نیست.' : 'You do not need an Effect to transform data during render.'}
+      lede={fa ? 'مقدار مشتق را مستقیم هنگام رندر و عمل کاربر را در محل رخداد مدیریت کنید. Effect برای هماهنگی بیرونی است، نه همگام کردن state تکراری. حذف Effect اضافی از رندر و رابط میانی کهنه جلوگیری می‌کند.' : 'Calculate derived values directly during render and handle user actions where they occur. Effects are for external synchronization, not keeping duplicate state in sync. Removing an unnecessary Effect avoids extra renders and stale intermediate UI.'}
     >
       <CodeBlock
         lang="jsx"
@@ -186,9 +191,10 @@ export function ReactSlide39() {
   const fa = lang === 'fa'
   return (
     <Shell
+      topic={39}
       title={fa ? 'الگوی fetch استاندارد' : 'Standard Fetch Pattern'}
       kicker={fa ? 'جمع‌بندی' : 'Putting it together'}
-      lede={fa ? 'loading را روشن کنید، داده را بگیرید، error را بگیرید، در نهایت خاموش کنید.' : 'Turn loading on, fetch, catch errors, then settle.'}
+      lede={fa ? 'درخواست کامل response.ok را بررسی، داده را parse، خطای شبکه یا HTTP را مدیریت و پس از cleanup از تغییر کهنه جلوگیری می‌کند. fetch برای 404 یا 500 خودکار reject نمی‌شود؛ رابط loading، error، empty و success بسازید.' : 'A complete request checks response.ok, parses the expected data, handles network or HTTP failures, and prevents stale updates after cleanup. fetch does not reject automatically for HTTP 404 or 500; build loading, error, empty, and success UI.'}
     >
       <CodeBlock
         lang="jsx"
@@ -212,9 +218,10 @@ export function ReactSlide40() {
   }
   return (
     <Shell
+      topic={40}
       title={fa ? 'تکلیف: GET جعلی دانشجویان' : 'Capstone: Fake GET /students'}
       kicker={fa ? 'پایان پردهٔ XIII' : 'Act XIII finale'}
-      lede={fa ? 'با یک تأخیر مصنوعی، فهرست را از «API» بارگذاری کنید.' : 'Load the list from a fake API with an artificial delay.'}
+      lede={fa ? 'درخواست آغازشده توسط کاربر را شبیه‌سازی و نتیجه را با map و key پایدار رندر کنید. loading و success را ببینید؛ پیش از API واقعی تمرین را با خطا، نتیجهٔ خالی، تلاش مجدد و cleanup تکمیل کنید.' : 'Simulate a request triggered by the user, then render its result using map and stable keys. Observe loading and success here; extend the exercise with error, empty results, retry, and cleanup before connecting to a real API.'}
       className="react-act--capstone"
     >
       <button type="button" className="rx-like interactive" onClick={load} disabled={status === 'loading'}>

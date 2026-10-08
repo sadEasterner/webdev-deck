@@ -7879,6 +7879,36 @@ html[dir="rtl"] .js-inspector-card {
   margin-bottom: 0.7rem;
 }
 
+.rx-intro > .rx-panel {
+  margin-bottom: 0.7rem;
+}
+
+.rx-intro .rx-panel ul {
+  padding-inline-start: 1.2rem;
+  margin: 0.5rem 0 0;
+  color: var(--dim);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.rx-intro .rx-panel li + li {
+  margin-top: 0.35rem;
+}
+
+.rx-intro .rx-two > * {
+  min-width: 0;
+}
+
+.rx-sources a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.rx-intro .rx-chips button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .rx-chips,
 .dj-chips {
   display: flex;
@@ -8212,6 +8242,123 @@ html[dir="rtl"] .js-inspector-card {
   grid-column: 2;
   color: var(--dim);
   font-size: 0.62rem;
+}
+
+.rx-rule-lesson .rx-rules {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.rx-rule-lesson .rx-rules small {
+  line-height: 1.5;
+}
+
+.rx-map-controls button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.rx-map-lesson .rx-two > * {
+  min-width: 0;
+}
+
+.rx-map-source {
+  padding-inline-start: 1.2rem;
+  color: var(--muted);
+  font-size: 0.65rem;
+  line-height: 1.7;
+}
+
+.rx-map-source .is-visited {
+  color: var(--accent);
+}
+
+.rx-list .rx-map-row {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.rx-map-row small,
+.rx-map-row label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.6rem;
+  line-height: 1.5;
+}
+
+.rx-map-row input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--accent-a25);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.rx-map-explanation {
+  margin-top: 0.7rem;
+}
+
+.rx-category {
+  margin-bottom: 0.65rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--accent-a25);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 0.62rem;
+}
+
+/* Keep React controls above edge navigation, with gutters still clickable. */
+.slide-viewport:has(.react-act) {
+  z-index: 11;
+  pointer-events: none;
+}
+
+.slide-viewport .react-act {
+  pointer-events: auto;
+}
+
+.rx-category summary {
+  cursor: pointer;
+}
+
+.rx-category summary small {
+  margin-inline-start: 0.7rem;
+  color: var(--muted);
+}
+
+.rx-category nav {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.rx-category nav a {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.45rem;
+  border-radius: 5px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.rx-category nav a[aria-current],
+.rx-category nav a:hover {
+  background: var(--accent-a10);
+}
+
+.rx-category nav small {
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+@media (max-width: 700px) {
+  .rx-rule-lesson .rx-rules {
+    grid-template-columns: 1fr;
+  }
 }
 
 .rx-cap-card {

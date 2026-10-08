@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import CodeBlock from '../components/CodeBlock'
+import ReactCategory from './reactCategory'
 import { useLang } from '../i18n'
 
-function Shell({ title, kicker, lede, children, className = '' }) {
+function Shell({ topic, title, kicker, lede, children, className = '' }) {
   return (
     <div className={`slide react-act ${className}`}>
+      <ReactCategory topic={topic} />
       <p className="kicker">{kicker}</p>
       <h1 className="slide-title">{title}</h1>
       {lede && <p className="lede">{lede}</p>}
@@ -17,7 +19,7 @@ function ChipRow({ items, active, onPick }) {
   return (
     <div className="rx-chips interactive">
       {items.map((item, i) => (
-        <button type="button" key={item} className={active === i ? 'is-active' : ''} onClick={() => onPick(i)}>
+        <button type="button" key={item} aria-pressed={active === i} className={active === i ? 'is-active' : ''} onClick={() => onPick(i)}>
           {item}
         </button>
       ))}
@@ -25,124 +27,18 @@ function ChipRow({ items, active, onPick }) {
   )
 }
 
-function Concept({ label, title, body, code, lang = 'jsx' }) {
+function Concept({ label, title, body }) {
   return (
     <div className="rx-panel">
       <small>{label}</small>
       <h3>{title}</h3>
       <p>{body}</p>
-      {code && <CodeBlock lang={lang} code={code} />}
     </div>
   )
 }
 
-/* Act X — React on the Screen */
-export function ReactSlide1() {
-  const { lang } = useLang()
-  const fa = lang === 'fa'
-  const [active, setActive] = useState(1)
-  const steps = fa
-    ? [['state', 'دادهٔ فعلی'], ['render', 'UI = f(state)'], ['event', 'کاربر تغییر می‌دهد']]
-    : [['state', 'current data'], ['render', 'UI = f(state)'], ['event', 'user changes it']]
-  return (
-    <Shell
-      title={fa ? 'چرا React؟' : 'Why React?'}
-      kicker={fa ? 'پردهٔ X · React روی صفحه' : 'Act X · React on the screen'}
-      lede={fa ? 'رابط یک تابع از state است. وقتی state عوض شود، صفحه دوباره رسم می‌شود.' : 'The UI is a function of state. When state changes, React paints again.'}
-    >
-      <div className="rx-pipeline interactive">
-        {steps.map(([label, body], i) => (
-          <button type="button" key={label} className={active === i ? 'is-active' : ''} onClick={() => setActive(i)}>
-            <span>{String(i + 1).padStart(2, '0')}</span>
-            <strong>{label}</strong>
-            <small>{body}</small>
-            {i < 2 && <i>{fa ? '←' : '→'}</i>}
-          </button>
-        ))}
-      </div>
-      <Concept
-        label={fa ? 'مدل ذهنی' : 'MENTAL MODEL'}
-        title={steps[active][0]}
-        body={steps[active][1]}
-        code={`// UI = f(state)\nfunction App() {\n  const [likes, setLikes] = useState(0);\n  return <button>{likes}</button>;\n}`}
-      />
-    </Shell>
-  )
-}
-
-export function ReactSlide2() {
-  const { lang } = useLang()
-  const fa = lang === 'fa'
-  const [mode, setMode] = useState(0)
-  return (
-    <Shell
-      title={fa ? 'JSX شبیه HTML است، اما JS است' : 'JSX Looks Like HTML, But It Is JS'}
-      kicker={fa ? 'نحو' : 'Syntax'}
-      lede={fa ? 'JSX باید یک ریشه داشته باشد. attributeها camelCase هستند.' : 'JSX needs one root. Attributes use camelCase.'}
-    >
-      <ChipRow items={['JSX', 'HTML']} active={mode} onPick={setMode} />
-      <div className="rx-two">
-        <CodeBlock
-          lang={mode === 0 ? 'jsx' : 'html'}
-          code={
-            mode === 0
-              ? `return (\n  <div className="card">\n    <h2>{name}</h2>\n    <button onClick={like}>Like</button>\n  </div>\n);`
-              : `<div class="card">\n  <h2>Hosein</h2>\n  <button onclick="like()">Like</button>\n</div>`
-          }
-        />
-        <Concept
-          label={fa ? 'تفاوت' : 'DIFFERENCE'}
-          title={mode === 0 ? 'className · onClick' : 'class · onclick'}
-          body={fa ? 'در JSX از className و onClick استفاده کنید — نه class و onclick.' : 'In JSX use className and onClick — not class and onclick.'}
-        />
-      </div>
-    </Shell>
-  )
-}
-
-export function ReactSlide3() {
-  const { lang } = useLang()
-  const fa = lang === 'fa'
-  return (
-    <Shell
-      title={fa ? 'کامپوننت‌های تابعی' : 'Function Components'}
-      kicker={fa ? 'قطعهٔ قابل استفادهٔ مجدد' : 'Reusable pieces'}
-      lede={fa ? 'یک کامپوننت تابعی JSX برمی‌گرداند. نام با حرف بزرگ شروع می‌شود.' : 'A function component returns JSX. Its name starts with a capital letter.'}
-    >
-      <div className="rx-two">
-        <CodeBlock lang="jsx" code={`function Avatar({ name }) {\n  return <span className="avatar">{name[0]}</span>;\n}\n\nfunction App() {\n  return <Avatar name="Hosein" />;\n}`} />
-        <div className="rx-preview-card">
-          <span className="rx-avatar">H</span>
-          <strong>Avatar</strong>
-          <small>{fa ? 'یک کامپوننت = یک مسئولیت' : 'one component = one job'}</small>
-        </div>
-      </div>
-    </Shell>
-  )
-}
-
-export function ReactSlide4() {
-  const { lang } = useLang()
-  const fa = lang === 'fa'
-  return (
-    <Shell
-      title={fa ? 'یک فایل، یک کامپوننت' : 'One File, One Component'}
-      kicker={fa ? 'ساختار پروژه' : 'Project shape'}
-      lede={fa ? 'فایل‌ها را کوچک و خوانا نگه دارید. هر فایل یک قطعهٔ واضح صادر می‌کند.' : 'Keep files small and readable. Each file exports one clear piece.'}
-    >
-      <div className="rx-files">
-        {['App.jsx', 'Avatar.jsx', 'LikeButton.jsx'].map((f, i) => (
-          <div key={f} className={i === 0 ? 'is-active' : ''}>
-            <span>JS</span>
-            <strong>{f}</strong>
-            <small>{i === 0 ? 'compose' : 'export default'}</small>
-          </div>
-        ))}
-      </div>
-      <CodeBlock lang="jsx" code={`// Avatar.jsx\nexport default function Avatar({ name }) {\n  return <span>{name[0]}</span>;\n}`} />
-    </Shell>
-  )
-}
+// Foundation lessons precede props, state, and the existing interactive examples.
+export { ReactSlide1, ReactSlide2, ReactSlide3, ReactSlide4 } from './reactIntro'
 
 export function ReactSlide5() {
   const { lang } = useLang()
@@ -150,9 +46,10 @@ export function ReactSlide5() {
   const [name, setName] = useState('Ada')
   return (
     <Shell
+      topic={5}
       title={fa ? 'Props به پایین می‌روند' : 'Props Flow Down'}
       kicker={fa ? 'داده از والد به فرزند' : 'Parent → child data'}
-      lede={fa ? 'والد داده می‌فرستد. فرزند فقط می‌خواند — props را عوض نکنید.' : 'Parents pass data. Children read it — never mutate props.'}
+      lede={fa ? 'props ورودی کامپوننت از والد است: متن، عدد، شیء یا تابع. فرزند آن را از پارامتر تابع می‌خواند و با تغییر ورودی دوباره رندر می‌شود؛ props را تغییر ندهید.' : 'Props are inputs passed from a parent: text, numbers, objects, or functions. A child reads them from its function parameter and re-renders when inputs change. Treat props as read-only.'}
     >
       <ChipRow items={['Ada', 'Linus', 'Grace']} active={['Ada', 'Linus', 'Grace'].indexOf(name)} onPick={(i) => setName(['Ada', 'Linus', 'Grace'][i])} />
       <div className="rx-two">
@@ -173,9 +70,10 @@ export function ReactSlide6() {
   const [count, setCount] = useState(0)
   return (
     <Shell
+      topic={6}
       title={fa ? 'useState حافظهٔ کامپوننت است' : 'useState Is Component Memory'}
       kicker={fa ? 'هوک state' : 'State hook'}
-      lede={fa ? 'useState یک مقدار و یک تابع به‌روزرسانی برمی‌گرداند.' : 'useState returns a value and an updater function.'}
+      lede={fa ? 'state حافظهٔ داده‌های متغیر بین رندرهاست. useState مقدار فعلی و تابع تغییر آن را برمی‌گرداند؛ مقدار اولیه در شروع استفاده می‌شود. Hook را بالای تابع صدا بزنید و برای تغییر مقدار از setter استفاده کنید.' : 'State remembers changing data between renders. useState returns the current value and a setter; the initial value is used when the component mounts. Call this Hook at the top level and use the setter to request a new render.'}
     >
       <div className="rx-counter interactive">
         <strong>{count}</strong>
@@ -185,7 +83,7 @@ export function ReactSlide6() {
           <button type="button" onClick={() => setCount((c) => c + 1)}>+</button>
         </div>
       </div>
-      <CodeBlock lang="jsx" code={`const [count, setCount] = useState(0);\n\n<button onClick={() => setCount(count + 1)}>\n  {count}\n</button>`} />
+      <CodeBlock lang="jsx" code={`const [count, setCount] = useState(0);\n\n<button onClick={() => setCount(c => c + 1)}>\n  {count}\n</button>`} />
     </Shell>
   )
 }
@@ -202,9 +100,10 @@ export function ReactSlide7() {
   }
   return (
     <Shell
+      topic={7}
       title={fa ? 'کلیک ← setState ← رندر دوباره' : 'Click → setState → Re-render'}
       kicker={fa ? 'چرخهٔ تعامل' : 'Interaction loop'}
-      lede={fa ? 'رویداد هندلر را صدا می‌زند، state عوض می‌شود، React دوباره JSX را اجرا می‌کند.' : 'An event runs a handler, state changes, React runs the function again.'}
+      lede={fa ? 'هندلر رویداد تابعی است که هنگام تعامل کاربر اجرا می‌شود. کلیک setter را صدا می‌زند و رندر بعدی مقدار جدید را می‌خواند؛ اگر مقدار بعدی به قبلی وابسته است، از updater تابعی استفاده کنید.' : 'An event handler is a function that runs when the user interacts. A click calls the setter, then the next render reads the updated state. Use a functional updater when the next value depends on the previous one.'}
     >
       <div className={`rx-loop ${flash ? 'is-flash' : ''}`}>
         <span>1 · onClick</span><i>→</i>
@@ -213,7 +112,7 @@ export function ReactSlide7() {
         <span>4 · UI ({likes})</span>
       </div>
       <button type="button" className="rx-like interactive" onClick={like}>♥ {likes}</button>
-      <CodeBlock lang="jsx" code={`function LikeButton() {\n  const [likes, setLikes] = useState(0);\n  return (\n    <button onClick={() => setLikes(likes + 1)}>\n      ♥ {likes}\n    </button>\n  );\n}`} />
+      <CodeBlock lang="jsx" code={`function LikeButton() {\n  const [likes, setLikes] = useState(0);\n  return (\n    <button onClick={() => setLikes(n => n + 1)}>\n      ♥ {likes}\n    </button>\n  );\n}`} />
     </Shell>
   )
 }
@@ -223,9 +122,10 @@ export function ReactSlide8() {
   const fa = lang === 'fa'
   return (
     <Shell
+      topic={8}
       title={fa ? 'Fragmentها ریشهٔ اضافه نمی‌سازند' : 'Fragments Avoid Extra Roots'}
       kicker={fa ? '<> … </>' : '<> … </>'}
-      lede={fa ? 'وقتی چند عنصر هم‌سطح لازم است بدون div اضافی، از Fragment استفاده کنید.' : 'When you need sibling elements without an extra div, use a Fragment.'}
+      lede={fa ? 'Fragment چند عنصر هم‌سطح را در یک خروجی JSX گروه‌بندی می‌کند، بدون ساخت عنصر اضافی در DOM. شکل کوتاه <>...</> است؛ اگر در فهرست key لازم دارید از Fragment با نام استفاده کنید.' : 'A Fragment groups sibling elements into one JSX output without adding a DOM wrapper. Use the shorthand <>...</>; if a list item needs a key, use the named Fragment form with key.'}
     >
       <div className="rx-two">
         <CodeBlock lang="jsx" code={`return (\n  <>\n    <h1>Students</h1>\n    <StudentList />\n  </>\n);`} />
@@ -239,27 +139,7 @@ export function ReactSlide8() {
   )
 }
 
-export function ReactSlide9() {
-  const { lang } = useLang()
-  const fa = lang === 'fa'
-  const tips = fa
-    ? ['کامپوننت با حرف بزرگ', 'props فقط خواندنی', 'state برای چیزهایی که عوض می‌شوند']
-    : ['Capitalize component names', 'Props are read-only', 'State for things that change']
-  return (
-    <Shell
-      title={fa ? 'قواعد روز اول' : 'Day-One Rules'}
-      kicker={fa ? 'عادت‌های سالم' : 'Healthy habits'}
-      lede={fa ? 'این سه قاعده از بیشتر باگ‌های مبتدی جلوگیری می‌کنند.' : 'These three rules prevent most beginner bugs.'}
-    >
-      <div className="rx-rules">
-        {tips.map((tip, i) => (
-          <div key={tip}><span>{String(i + 1).padStart(2, '0')}</span><strong>{tip}</strong></div>
-        ))}
-      </div>
-      <CodeBlock lang="jsx" code={`// ✅ function Card() { ... }\n// ❌ function card() { ... }\n\n// ✅ setCount(count + 1)\n// ❌ props.count = 5`} />
-    </Shell>
-  )
-}
+export { DayOneRules as ReactSlide9 } from './reactRules'
 
 export function ReactSlide10() {
   const { lang } = useLang()
@@ -268,9 +148,10 @@ export function ReactSlide10() {
   const [following, setFollowing] = useState(false)
   return (
     <Shell
+      topic={10}
       title={fa ? 'تکلیف: کارت Like' : 'Capstone: Like Card'}
       kicker={fa ? 'پایان پردهٔ X' : 'Act X finale'}
-      lede={fa ? 'یک کارت با state برای like و follow بسازید — فقط props و useState.' : 'Build a card with like and follow state — only props and useState.'}
+      lede={fa ? 'آموخته‌ها را در یک کارت ترکیب کنید: نام از props، شمارندهٔ like و وضعیت follow از useState. ابتدا ظاهر ثابت را بسازید، سپس هندلرها را وصل کنید؛ تغییر یک دکمه نباید state دیگری را تغییر دهد.' : 'Combine the foundations in one card: a name from props, a like count and a follow flag from useState. Start with static markup, then attach event handlers. Each button should update only its own state.'}
       className="react-act--capstone"
     >
       <div className="rx-cap-card interactive">
