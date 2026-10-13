@@ -23,6 +23,7 @@ import * as Git from './actGit'
 import * as Testing from './actTesting'
 import * as ScaleSec from './actScaleSec'
 import * as Projects from './actCs50Projects'
+import { topic } from './actCs50Topics'
 
 const group = (start, count, act, actNameKey, titlePrefix, titleStart, componentPrefix, componentStart, source) =>
   Array.from({ length: count }, (_, offset) => ({
@@ -95,17 +96,64 @@ push(10, 'XXII', 'cs50act22Name', 'rx', 41, 'ReactSlide', 41, React5)
 // Project 4 homework — Network
 push(2, 'XXIII', 'cs50proj4Name', 'proj4', 1, 'Proj4Slide', 1, Projects)
 
-// Remaining Django acts (DRF + Auth)
-push(10, 'XXIV', 'cs50act24Name', 'dj', 31, 'DjangoSlide', 31, Django4)
-push(10, 'XXV', 'cs50act25Name', 'dj', 41, 'DjangoSlide', 41, Django5)
+// From here on the deck is organised by topic category → sub-category.
+// Each sub-category has its own actNameKey so the footer shows "Category — Sub-category".
+function add(act, actNameKey, items) {
+  for (const item of items) {
+    cs50Slides.push({ id, act, actNameKey, ...item })
+    id += 1
+  }
+}
 
-// W8 Testing, CI/CD — New act
-push(10, 'XXVI', 'cs50act26Name', 'test', 1, 'TestSlide', 1, Testing)
+const ref = (titlePath, Component) => ({ titlePath, Component })
+const dj = (n) => ref(`dj${n}.title`, n <= 40 ? Django4[`DjangoSlide${n}`] : Django5[`DjangoSlide${n}`])
+const test = (n) => ref(`test${n}.title`, Testing[`TestSlide${n}`])
+const sec = (n) => ref(`sec${n}.title`, ScaleSec[`SecSlide${n}`])
 
-// W9 Scalability and Security — New act
-push(10, 'XXVII', 'cs50act27Name', 'sec', 1, 'SecSlide', 1, ScaleSec)
+// Category: API with DRF
+add('XXIV', 'cs50ApiSerializers', [dj(31), dj(32), dj(33)])
+add('XXIV', 'cs50ApiEndpoints', [dj(34), dj(35), dj(36), dj(37), dj(46)])
+add('XXIV', 'cs50ApiFrontend', [dj(38), dj(48)])
+add('XXIV', 'cs50ApiPractice', [dj(40)])
+
+// Category: Authentication & Authorization
+add('XXV', 'cs50AuthConcepts', [topic('authnz'), topic('hashing')])
+add('XXV', 'cs50AuthMethods', [dj(41), dj(43), topic('jwt'), topic('oauth'), dj(42), dj(47)])
+add('XXV', 'cs50AuthAuthorization', [dj(39), dj(44), topic('groups'), topic('objperm')])
+add('XXV', 'cs50AuthSecurity', [dj(45), sec(4), sec(5), sec(6), sec(10)])
+add('XXV', 'cs50AuthPractice', [dj(49), dj(50)])
+
+// Category: Testing
+add('XXVI', 'cs50TestConcepts', [test(1), test(9)])
+add('XXVI', 'cs50TestWriting', [test(2), test(3), test(4), topic('apitest')])
+add('XXVI', 'cs50TestBrowser', [test(5)])
+add('XXVI', 'cs50TestCoverage', [test(8)])
+add('XXVI', 'cs50TestPractice', [test(10)])
+
+// Category: CI/CD
+add('XXVII', 'cs50CiConcepts', [test(6), topic('pipeline')])
+add('XXVII', 'cs50CiActions', [test(7), topic('ghsecrets'), topic('branchprot')])
+add('XXVII', 'cs50CiDeploy', [topic('cd')])
+add('XXVII', 'cs50CiPractice', [topic('ciactivity')])
+
+// Category: Deployment
+add('XXVIII', 'cs50DeployConfig', [sec(8), topic('prodsettings')])
+add('XXVIII', 'cs50DeployContainers', [sec(9), topic('compose')])
+add('XXVIII', 'cs50DeployServing', [topic('gunicorn'), sec(7)])
+add('XXVIII', 'cs50DeployHosting', [topic('host')])
+add('XXVIII', 'cs50DeployScaling', [sec(1), sec(2), sec(3)])
+
+// Category: Tools
+add('XXIX', 'cs50ToolsEditor', [topic('vscode'), topic('devtools')])
+add('XXIX', 'cs50ToolsQuality', [topic('linters'), topic('precommit')])
+add('XXIX', 'cs50ToolsApi', [topic('apiclients')])
+add('XXIX', 'cs50ToolsDebug', [topic('debugtoolbar')])
+add('XXIX', 'cs50ToolsDeps', [topic('deps')])
 
 // Final Project homework — Capstone
-push(2, 'XXVIII', 'cs50finalName', 'final50', 1, 'FinalSlide', 1, Projects)
+add('XXX', 'cs50finalName', [
+  ref('final501.title', Projects.FinalSlide1),
+  ref('final502.title', Projects.FinalSlide2),
+])
 
 export const slides = cs50Slides

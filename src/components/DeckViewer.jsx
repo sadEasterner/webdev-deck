@@ -394,7 +394,7 @@ export default function DeckViewer({ slides }) {
                   </span>
                   <span className="overview__label">{title}</span>
                   <span className="overview__act">
-                    {t.actPrefix} {isRtl ? ({ I: '۱', II: '۲', III: '۳', IV: '۴', V: '۵', VI: '۶', VII: '۷', VIII: '۸', IX: '۹', X: '۱۰', XI: '۱۱', XII: '۱۲', XIII: '۱۳', XIV: '۱۴', XV: '۱۵', XVI: '۱۶', XVII: '۱۷', XVIII: '۱۸', XIX: '۱۹', XX: '۲۰', XXI: '۲۱', XXII: '۲۲', XXIII: '۲۳', XXIV: '۲۴', XXV: '۲۵', XXVI: '۲۶', XXVII: '۲۷', XXVIII: '۲۸' }[s.act] || s.act) : s.act}
+                    {t.actPrefix} {isRtl ? ({ I: '۱', II: '۲', III: '۳', IV: '۴', V: '۵', VI: '۶', VII: '۷', VIII: '۸', IX: '۹', X: '۱۰', XI: '۱۱', XII: '۱۲', XIII: '۱۳', XIV: '۱۴', XV: '۱۵', XVI: '۱۶', XVII: '۱۷', XVIII: '۱۸', XIX: '۱۹', XX: '۲۰', XXI: '۲۱', XXII: '۲۲', XXIII: '۲۳', XXIV: '۲۴', XXV: '۲۵', XXVI: '۲۶', XXVII: '۲۷', XXVIII: '۲۸', XXIX: '۲۹', XXX: '۳۰' }[s.act] || s.act) : s.act}
                   </span>
                 </button>
               )
