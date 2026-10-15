@@ -122,16 +122,44 @@ export function DjangoSlide45() {
 export function DjangoSlide46() {
   const { lang } = useLang()
   const fa = lang === 'fa'
+  const [tab, setTab] = useState(0)
+  const examples = [
+    {
+      label: fa ? '۴۰۱ · بدون auth' : '401 · no auth',
+      code: `// GET /api/students/  (not logged in)\n{\n  "detail": "Authentication credentials were not provided."\n}\n\n// React tip:\nif (res.status === 401) navigate("/login");`,
+    },
+    {
+      label: fa ? '۴۰۰ · خطای فیلد' : '400 · field error',
+      code: `// POST /api/students/\n// body: { "name": "", "score": 150 }\n{\n  "name": ["This field may not be blank."],\n  "score": ["Ensure this value is less than or equal to 100."]\n}\n\n// React tip: show errors[field][0] under each input`,
+    },
+    {
+      label: fa ? '۴۰۴ · پیدا نشد' : '404 · not found',
+      code: `// GET /api/students/999/\n{\n  "detail": "Not found."\n}`,
+    },
+  ]
   return (
     <Shell
       title={fa ? 'شکل ثابت خطای JSON' : 'Consistent Error JSON'}
-      kicker={fa ? 'قرارداد برای UI' : 'Contract for the UI'}
-      lede={fa ? 'React باید بداند کجا پیام را بخواند.' : 'React must know where to read the message.'}
+      kicker={fa ? 'API با DRF · Endpoints' : 'API with DRF · endpoints'}
+      lede={fa
+        ? 'DRF خطاها را همیشه به‌صورت JSON برمی‌گرداند. React باید بداند کجا پیام را بخواند. چند نمونهٔ رایج:'
+        : 'DRF always returns errors as JSON. React must know where to read the message. Common cases:'}
     >
-      <CodeBlock
-        lang="python"
-        code={`# example error body\n{\n  "detail": "Authentication credentials were not provided."\n}\n\n# field errors\n{\n  "score": ["Ensure this value is less than or equal to 100."]\n}`}
-      />
+      <div className="dj-example interactive">
+        <div className="dj-example__tabs">
+          {examples.map((ex, i) => (
+            <button
+              type="button"
+              key={ex.label}
+              className={tab === i ? 'is-active' : ''}
+              onClick={() => setTab(i)}
+            >
+              {ex.label}
+            </button>
+          ))}
+        </div>
+        <CodeBlock lang="jsx" code={examples[tab].code} />
+      </div>
     </Shell>
   )
 }
@@ -158,12 +186,20 @@ export function DjangoSlide48() {
   const fa = lang === 'fa'
   return (
     <Shell
-      title={fa ? 'VITE_API_URL دوباره' : 'VITE_API_URL Again'}
-      kicker={fa ? 'یک پایه برای همهٔ درخواست‌ها' : 'One base for every request'}
-      lede={fa ? 'در توسعه به :8000 اشاره کنید؛ بعداً همان متغیر را عوض می‌کنید.' : 'Point at :8000 in development; change the same variable later.'}
+      title={fa ? 'VITE_API_URL — یک پایه برای همه' : 'VITE_API_URL — One Base for All'}
+      kicker={fa ? 'API با DRF · Frontend' : 'API with DRF · frontend'}
+      lede={fa
+        ? 'آدرس API را hardcode نکنید. یک متغیر محیطی بگذارید تا در توسعه و تولید فقط همان را عوض کنید.'
+        : 'Do not hardcode the API address. Use one env variable so you only change it between development and production.'}
     >
-      <CodeBlock lang="bash" code={`VITE_API_URL=http://localhost:8000`} />
-      <CodeBlock lang="jsx" code={`const base = import.meta.env.VITE_API_URL;`} />
+      <CodeBlock
+        lang="bash"
+        code={`# .env  (Vite project root)\nVITE_API_URL=http://localhost:8000\n\n# production later:\n# VITE_API_URL=https://api.example.com`}
+      />
+      <CodeBlock
+        lang="jsx"
+        code={`// src/api.js\nconst base = import.meta.env.VITE_API_URL;\n\nexport async function getStudents() {\n  const res = await fetch(\`\${base}/api/students/\`);\n  if (!res.ok) throw new Error(await res.text());\n  return res.json();\n}\n\n// usage in a component\nconst students = await getStudents();`}
+      />
     </Shell>
   )
 }

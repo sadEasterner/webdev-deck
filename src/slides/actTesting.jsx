@@ -4,63 +4,123 @@ import { useLang } from '../i18n'
 
 const L = [
   {
-    en: { title: 'Why Test?', kicker: 'Week 7 · Testing, CI/CD', lede: 'Tests let you change code confidently. A failing test tells you exactly where the bug is.' },
-    fa: { title: 'چرا تست بنویسیم؟', kicker: 'هفتهٔ ۷ · تست و CI/CD', lede: 'تست‌ها به شما اجازه می‌دهند کد را با اطمینان تغییر دهید. یک تست ناموفق دقیقاً جای باگ را نشان می‌دهد.' },
-    concepts: [['regression', 'A bug that was fixed but came back', 'باگی که قبلاً رفع شده بود اما برگشت'], ['confidence', 'Merge without fear of breaking things', 'merge بدون ترس از خراب شدن'], ['documentation', 'Tests show how code is supposed to work', 'تست‌ها نشان می‌دهند کد چگونه باید کار کند'], ['CI gate', 'Tests block merges that break the build', 'تست‌ها merge‌های شکست‌آور را مسدود می‌کنند']],
-    code: `# A simple assertion\ndef add(a, b):\n    return a + b\n\nassert add(2, 3) == 5           # passes\nassert add(-1, 1) == 0          # passes\nassert add("a", "b") == "ab"   # passes`,
+    // TestSlide1 — Types of tests
+    en: { title: 'Types of Tests', kicker: 'Testing · Concepts', lede: 'Three common layers. Start with many small unit tests; add fewer integration and end-to-end checks.' },
+    fa: { title: 'انواع تست', kicker: 'تست · مفاهیم', lede: 'سه لایهٔ رایج. تست‌های واحد زیاد و کوچک؛ تست یکپارچه و end-to-end کمتر.' },
+    concepts: [
+      ['Unit', 'One function or model method in isolation', 'یک تابع یا متد مدل به‌تنهایی'],
+      ['Integration', 'Several parts together — view + DB + URL', 'چند بخش با هم — view + DB + URL'],
+      ['End-to-end (E2E)', 'Real browser clicks through the whole app', 'کلیک واقعی مرورگر در کل اپ'],
+      ['Smoke', 'Does the app start and / return 200?', 'آیا اپ بالا می‌آید و / کد ۲۰۰ می‌دهد؟'],
+    ],
+    code: `# Unit — pure logic\ndef test_bid_too_low():\n    assert is_valid_bid(current=10, offer=5) is False\n\n# Integration — Django view + database\ndef test_wiki_index(client):\n    response = client.get("/wiki/")\n    assert response.status_code == 200\n\n# E2E — Selenium drives Chrome\ndef test_user_can_post(driver):\n    driver.get("http://localhost:8000")\n    driver.find_element(By.ID, "new-post").send_keys("Hi")\n    driver.find_element(By.ID, "submit").click()`,
   },
   {
-    en: { title: 'assert and unittest', kicker: 'Python built-in testing', lede: "Python's unittest module gives you test classes, setUp, and clean error output." },
-    fa: { title: 'assert و unittest', kicker: 'تست داخلی Python', lede: 'ماژول unittest پایتون کلاس‌های تست، setUp و خروجی خطای خوانا فراهم می‌کند.' },
-    concepts: [['TestCase', 'A class that groups related tests', 'کلاسی که تست‌های مرتبط را گروه می‌کند'], ['setUp', 'Runs before each test method', 'قبل از هر متد تست اجرا می‌شود'], ['assertEqual', 'Check two values are equal', 'بررسی می‌کند دو مقدار برابرند'], ['assertRaises', 'Expect an exception to be raised', 'انتظار دارد یک exception بالا بیاید']],
-    code: `import unittest\n\nclass PlaneTicket:\n    def __init__(self, price):\n        if price < 0:\n            raise ValueError("Price cannot be negative")\n        self.price = price\n\nclass TicketTests(unittest.TestCase):\n    def test_valid_price(self):\n        t = PlaneTicket(100)\n        self.assertEqual(t.price, 100)\n\n    def test_negative_price(self):\n        with self.assertRaises(ValueError):\n            PlaneTicket(-10)\n\nif __name__ == "__main__":\n    unittest.main()`,
+    // TestSlide2 — Tools: unittest
+    en: { title: 'Tool: unittest (built into Python)', kicker: 'Testing · Tools', lede: 'No extra install. Group tests in a class, use assertEqual / assertRaises, run with python -m unittest.' },
+    fa: { title: 'ابزار: unittest (داخلی پایتون)', kicker: 'تست · ابزارها', lede: 'نصب اضافه لازم نیست. تست‌ها را در کلاس گروه کنید، assertEqual / assertRaises، اجرا با python -m unittest.' },
+    concepts: [
+      ['TestCase', 'A class that groups related tests', 'کلاسی که تست‌های مرتبط را گروه می‌کند'],
+      ['setUp', 'Runs before each test method', 'قبل از هر متد تست اجرا می‌شود'],
+      ['assertEqual', 'Check two values are equal', 'بررسی می‌کند دو مقدار برابرند'],
+      ['assertRaises', 'Expect an exception', 'انتظار یک exception'],
+    ],
+    code: `import unittest\n\nclass TicketTests(unittest.TestCase):\n    def test_valid_price(self):\n        t = PlaneTicket(100)\n        self.assertEqual(t.price, 100)\n\n    def test_negative_price(self):\n        with self.assertRaises(ValueError):\n            PlaneTicket(-10)\n\nif __name__ == "__main__":\n    unittest.main()\n\n# Also popular: pytest  (pip install pytest)\n# Same idea, less boilerplate:  assert price == 100`,
   },
   {
-    en: { title: 'Django Test Client', kicker: 'Testing views and responses', lede: 'Django ships a test client that simulates HTTP requests without a real server.' },
-    fa: { title: 'Django Test Client', kicker: 'تست view و پاسخ', lede: 'Django یک کلاینت تست دارد که بدون سرور واقعی درخواست HTTP شبیه‌سازی می‌کند.' },
-    concepts: [['self.client.get', 'Make a GET request in a test', 'درخواست GET در تست'], ['response.status_code', 'Check the HTTP status', 'وضعیت HTTP را بررسی کنید'], ['response.context', 'Inspect template variables', 'متغیرهای template را بررسی کنید'], ['assertRedirects', 'Verify login-required redirects', 'redirect‌های نیازمند login را بررسی کنید']],
-    code: `from django.test import TestCase, Client\nfrom django.contrib.auth.models import User\n\nclass WikiTests(TestCase):\n    def setUp(self):\n        self.client = Client()\n        self.user = User.objects.create_user(\n            username="alice", password="pass"\n        )\n\n    def test_index_loads(self):\n        response = self.client.get("/")\n        self.assertEqual(response.status_code, 200)\n\n    def test_private_page_redirects(self):\n        response = self.client.get("/edit/Python")\n        self.assertRedirects(response, "/login?next=/edit/Python")`,
+    // TestSlide3 — Django Test Client
+    en: { title: 'Tool: Django Test Client', kicker: 'Testing · Tools', lede: 'Simulates HTTP without starting a real server. Great for views, redirects, and template context.' },
+    fa: { title: 'ابزار: Django Test Client', kicker: 'تست · ابزارها', lede: 'بدون سرور واقعی HTTP شبیه‌سازی می‌کند. مناسب view، redirect و context قالب.' },
+    concepts: [
+      ['self.client.get', 'Fake a GET request', 'یک GET جعلی'],
+      ['status_code', '200 / 302 / 404 / …', '۲۰۰ / ۳۰۲ / ۴۰۴ / …'],
+      ['assertContains', 'HTML body includes text', 'بدنهٔ HTML شامل متن است'],
+      ['assertRedirects', 'Follow login redirects', 'دنبال کردن redirect ورود'],
+    ],
+    code: `from django.test import TestCase\n\nclass WikiTests(TestCase):\n    def test_index_loads(self):\n        response = self.client.get("/wiki/")\n        self.assertEqual(response.status_code, 200)\n        self.assertContains(response, "Encyclopedia")\n\n    def test_missing_entry(self):\n        response = self.client.get("/wiki/DoesNotExist")\n        self.assertEqual(response.status_code, 404)\n\n# Run:  python manage.py test`,
   },
   {
-    en: { title: 'Testing Models', kicker: 'Database logic in isolation', lede: 'Model tests run against a temporary in-memory database; no production data touched.' },
-    fa: { title: 'تست Model', kicker: 'منطق پایگاه داده به‌تنهایی', lede: 'تست‌های Model روی یک پایگاه داده موقت در حافظه اجرا می‌شوند؛ هیچ داده تولیدی لمس نمی‌شود.' },
-    concepts: [['create()', 'Insert a row for testing', 'یک ردیف برای تست وارد کنید'], ['filter()', 'Query the test database', 'پایگاه داده تست را جستجو کنید'], ['TestCase transaction', 'Each test rolls back automatically', 'هر تست خودکار rollback می‌شود'], ['fixtures', 'Load sample data from JSON or YAML', 'داده نمونه از JSON یا YAML بارگذاری کنید']],
-    code: `from django.test import TestCase\nfrom auctions.models import Listing, Bid\nfrom django.contrib.auth.models import User\n\nclass BidTests(TestCase):\n    def setUp(self):\n        user = User.objects.create_user("bob", password="x")\n        self.listing = Listing.objects.create(\n            title="Vintage lamp", starting_bid=10, owner=user\n        )\n\n    def test_bid_must_exceed_start(self):\n        low_bid = Bid(amount=5, listing=self.listing)\n        with self.assertRaises(Exception):\n            low_bid.full_clean()`,
+    // TestSlide4 — Model tests
+    en: { title: 'Tool: Django TestCase + Models', kicker: 'Testing · Tools', lede: 'Each test gets a temporary database. Create rows, call model methods, assert — then Django rolls back.' },
+    fa: { title: 'ابزار: Django TestCase + Model', kicker: 'تست · ابزارها', lede: 'هر تست پایگاه موقت می‌گیرد. ردیف بسازید، متد مدل را صدا بزنید، assert — بعد Django rollback می‌کند.' },
+    concepts: [
+      ['create()', 'Insert a row for the test', 'یک ردیف برای تست'],
+      ['full_clean()', 'Run model validation', 'اعتبارسنجی مدل'],
+      ['auto rollback', 'No leftover data between tests', 'بین تست‌ها داده نمی‌ماند'],
+      ['factories', 'Optional helpers to build sample objects', 'اختیاری: ساخت سریع اشیای نمونه'],
+    ],
+    code: `from django.test import TestCase\nfrom auctions.models import Listing, Bid\nfrom django.contrib.auth.models import User\n\nclass BidTests(TestCase):\n    def setUp(self):\n        owner = User.objects.create_user("bob", password="x")\n        self.listing = Listing.objects.create(\n            title="Lamp", starting_bid=10, owner=owner\n        )\n\n    def test_bid_must_exceed_start(self):\n        bid = Bid(amount=5, listing=self.listing)\n        with self.assertRaises(Exception):\n            bid.full_clean()`,
   },
   {
-    en: { title: 'Selenium: Browser Tests', kicker: 'End-to-end with a real browser', lede: 'Selenium drives an actual browser — useful for testing JavaScript interactions.' },
-    fa: { title: 'Selenium: تست مرورگر', kicker: 'End-to-end با مرورگر واقعی', lede: 'Selenium یک مرورگر واقعی را هدایت می‌کند — مفید برای تست تعاملات JavaScript.' },
-    concepts: [['webdriver', 'Programmatic browser control', 'کنترل برنامه‌نویسی مرورگر'], ['find_element', 'Select DOM elements', 'عناصر DOM را انتخاب کنید'], ['click / send_keys', 'Simulate user actions', 'اعمال کاربر را شبیه‌سازی کنید'], ['headless', 'Run without opening a window', 'بدون باز کردن پنجره اجرا کنید']],
-    code: `import unittest\nfrom selenium import webdriver\nfrom selenium.webdriver.common.by import By\n\nclass NetworkTests(unittest.TestCase):\n    def setUp(self):\n        opts = webdriver.ChromeOptions()\n        opts.add_argument("--headless")\n        self.driver = webdriver.Chrome(options=opts)\n\n    def test_post_appears(self):\n        self.driver.get("http://localhost:8000")\n        box = self.driver.find_element(By.ID, "new-post")\n        box.send_keys("Hello CS50")\n        self.driver.find_element(By.ID, "submit-post").click()\n        posts = self.driver.find_elements(By.CLASS_NAME, "post")\n        self.assertTrue(len(posts) > 0)\n\n    def tearDown(self):\n        self.driver.quit()`,
+    // TestSlide5 — Selenium
+    en: { title: 'Tool: Selenium (browser E2E)', kicker: 'Testing · Browser', lede: 'Drives a real browser. Use it for JavaScript-heavy flows — slower, so keep a few critical paths only.' },
+    fa: { title: 'ابزار: Selenium (E2E مرورگر)', kicker: 'تست · مرورگر', lede: 'یک مرورگر واقعی را هدایت می‌کند. برای جریان‌های پر از JavaScript — کندتر است؛ فقط مسیرهای حیاتی را نگه دارید.' },
+    concepts: [
+      ['webdriver', 'Controls Chrome / Firefox', 'کنترل Chrome / Firefox'],
+      ['find_element', 'Select a DOM node', 'انتخاب یک گره DOM'],
+      ['click / send_keys', 'Act like a user', 'مثل کاربر عمل کنید'],
+      ['headless', 'Run without a visible window (CI)', 'بدون پنجرهٔ دیدنی (مناسب CI)'],
+    ],
+    code: `from selenium import webdriver\nfrom selenium.webdriver.common.by import By\n\nopts = webdriver.ChromeOptions()\nopts.add_argument("--headless")\ndriver = webdriver.Chrome(options=opts)\n\ndriver.get("http://localhost:8000")\ndriver.find_element(By.ID, "new-post").send_keys("Hello")\ndriver.find_element(By.ID, "submit-post").click()\nposts = driver.find_elements(By.CLASS_NAME, "post")\nassert len(posts) > 0\ndriver.quit()`,
   },
   {
-    en: { title: 'CI/CD Concepts', kicker: 'Automate the safety net', lede: 'Continuous Integration runs your tests automatically on every push so problems surface immediately.' },
-    fa: { title: 'مفاهیم CI/CD', kicker: 'شبکهٔ ایمنی خودکار', lede: 'یکپارچه‌سازی مداوم تست‌ها را با هر push به‌طور خودکار اجرا می‌کند تا مشکلات فوراً مشخص شوند.' },
-    concepts: [['CI (Continuous Integration)', 'Auto-run tests on every push or PR', 'اجرای خودکار تست با هر push یا PR'], ['CD (Continuous Deployment)', 'Auto-deploy when tests pass', 'استقرار خودکار وقتی تست‌ها موفق هستند'], ['pipeline', 'A list of jobs: lint → test → build → deploy', 'فهرست کارها: lint ← تست ← build ← deploy'], ['artifact', 'Outputs of a build (binary, Docker image)', 'خروجی‌های build (باینری، تصویر Docker)']],
-    code: `# CI stops a bad merge before it reaches main\n\n# Without CI: \n# push → "looks good to me" → merge → 💥 prod broken\n\n# With CI:\n# push → tests run automatically →\n# ✅ all pass → merge allowed\n# ❌ test fails → merge blocked, author notified`,
+    // TestSlide6 — CI/CD intro (lighter, tools-focused)
+    en: { title: 'CI/CD in One Picture', kicker: 'CI/CD · Concepts', lede: 'CI runs checks on every push. CD ships the app when those checks are green. Humans review the PR; the pipeline does the rest.' },
+    fa: { title: 'CI/CD در یک تصویر', kicker: 'CI/CD · مفاهیم', lede: 'CI روی هر push بررسی‌ها را اجرا می‌کند. CD وقتی سبز شد اپ را می‌فرستد. انسان PR را بررسی می‌کند؛ pipeline بقیه را انجام می‌دهد.' },
+    concepts: [
+      ['CI', 'Continuous Integration — auto test on push/PR', 'یکپارچه‌سازی مداوم — تست خودکار روی push/PR'],
+      ['CD', 'Continuous Delivery/Deploy — ship when green', 'تحویل/استقرار مداوم — وقتی سبز شد منتشر کن'],
+      ['Pipeline', 'Ordered stages: lint → test → build → deploy', 'مراحل مرتب: lint ← تست ← build ← deploy'],
+      ['Tools', 'GitHub Actions, GitLab CI, Jenkins, CircleCI…', 'GitHub Actions، GitLab CI، Jenkins، CircleCI…'],
+    ],
+    code: `# Without CI:\n# push → "looks fine" → merge → 💥 production breaks\n\n# With CI + CD:\n# push → pipeline runs →\n#   ✅ green → merge allowed → (optional) auto-deploy\n#   ❌ red  → merge blocked, author notified\n\n# Popular tools (pick one):\n# · GitHub Actions   ← built into GitHub (this course)\n# · GitLab CI        ← .gitlab-ci.yml\n# · Jenkins          ← self-hosted, very flexible\n# · CircleCI / Travis`,
   },
   {
-    en: { title: 'GitHub Actions', kicker: 'CI/CD built into GitHub', lede: 'A workflow YAML file in .github/workflows/ runs jobs on GitHub-hosted runners.' },
-    fa: { title: 'GitHub Actions', kicker: 'CI/CD داخلی GitHub', lede: 'یک فایل YAML در .github/workflows/ کارها را روی سرورهای GitHub اجرا می‌کند.' },
-    concepts: [['workflow', 'A YAML file that defines when and what to run', 'فایل YAML که تعریف می‌کند چه وقت و چه چیزی اجرا شود'], ['trigger (on:)', 'push, pull_request, schedule, etc.', 'push، pull_request، schedule و غیره'], ['job', 'A group of steps on one runner', 'گروهی از مراحل روی یک runner'], ['step', 'A shell command or reusable action', 'یک دستور shell یا action قابل استفادهٔ مجدد']],
-    code: `# .github/workflows/django.yml\nname: Django Tests\n\non: [push, pull_request]\n\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: "3.12"\n      - run: pip install -r requirements.txt\n      - run: python manage.py test`,
+    // TestSlide7 — GitHub Actions as the tool + pipeline anatomy
+    en: { title: 'Tool: GitHub Actions Pipeline', kicker: 'CI/CD · Tools', lede: 'A workflow YAML has triggers, jobs, and steps. Read it top to bottom: when → where → what commands.' },
+    fa: { title: 'ابزار: Pipeline در GitHub Actions', kicker: 'CI/CD · ابزارها', lede: 'فایل YAML ورک‌فلو شامل trigger، job و step است. از بالا به پایین بخوانید: کی ← کجا ← چه دستورهایی.' },
+    concepts: [
+      ['on:', 'When — push, pull_request, schedule', 'کی — push، pull_request، schedule'],
+      ['jobs:', 'Where — a VM (ubuntu-latest)', 'کجا — یک ماشین مجازی'],
+      ['steps:', 'What — checkout, setup, run commands', 'چه — checkout، setup، دستورها'],
+      ['uses: / run:', 'Reuse an Action, or run a shell command', 'استفاده از Action آماده، یا دستور shell'],
+    ],
+    code: `# .github/workflows/ci.yml\nname: CI\n\non: [push, pull_request]          # WHEN\n\njobs:\n  test:                            # JOB name\n    runs-on: ubuntu-latest         # WHERE\n    steps:                         # WHAT\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: "3.12"\n      - run: pip install -r requirements.txt\n      - run: python manage.py test\n\n# Pipeline sections in plain words:\n# 1 checkout code → 2 install tools → 3 install deps → 4 run tests`,
   },
   {
-    en: { title: 'Test Coverage', kicker: 'How much is tested?', lede: "Coverage measures which lines were executed during tests. 100% isn't always realistic — aim for critical paths." },
-    fa: { title: 'پوشش تست', kicker: 'چقدر تست شده؟', lede: 'پوشش اندازه می‌گیرد کدام خطوط در طول تست اجرا شدند. ۱۰۰٪ همیشه ممکن نیست — مسیرهای حیاتی را پوشش دهید.' },
-    concepts: [['line coverage', 'Was this line reached?', 'آیا این خط رسیده شد؟'], ['branch coverage', 'Were both if/else paths taken?', 'آیا هر دو مسیر if/else طی شدند؟'], ['critical paths', 'Auth, payments, data mutations', 'احراز هویت، پرداخت، تغییر داده'], ['coverage.py', 'pip install coverage; coverage run manage.py test', 'pip install coverage; coverage run manage.py test']],
-    code: `pip install coverage\n\ncoverage run manage.py test\ncoverage report\n\n# Name                      Stmts   Miss  Cover\n# auctions/models.py           48      4    92%\n# auctions/views.py            91     12    87%\n# auctions/tests.py            65      0   100%\n\ncoverage html   # open htmlcov/index.html for detail`,
+    // TestSlide8 — Coverage (tool)
+    en: { title: 'Tool: coverage.py', kicker: 'Testing · Coverage', lede: 'Shows which lines ran during tests. Aim for critical paths (auth, money, writes) — not necessarily 100%.' },
+    fa: { title: 'ابزار: coverage.py', kicker: 'تست · پوشش', lede: 'نشان می‌دهد کدام خطوط هنگام تست اجرا شدند. مسیرهای حیاتی (auth، پول، نوشتن) را هدف بگیرید — لزوماً ۱۰۰٪ نه.' },
+    concepts: [
+      ['line coverage', 'Was this line reached?', 'آیا این خط رسیده شد؟'],
+      ['report', 'Table of % per file', 'جدول درصد برای هر فایل'],
+      ['html', 'Clickable report in the browser', 'گزارش قابل کلیک در مرورگر'],
+      ['critical paths', 'Auth, payments, data changes first', 'اول auth، پرداخت، تغییر داده'],
+    ],
+    code: `pip install coverage\n\ncoverage run manage.py test\ncoverage report\n\n# Name                   Stmts  Miss Cover\n# auctions/models.py        48     4   92%\n# auctions/views.py         91    12   87%\n\ncoverage html   # open htmlcov/index.html`,
   },
   {
-    en: { title: 'TDD: Red → Green → Refactor', kicker: 'Test-driven development loop', lede: 'Write a failing test first, then write the minimum code to pass it, then clean up.' },
-    fa: { title: 'TDD: قرمز ← سبز ← بازنویسی', kicker: 'حلقهٔ توسعهٔ آزمون‌محور', lede: 'ابتدا یک تست ناموفق بنویسید، سپس حداقل کد لازم برای قبولی را بنویسید، سپس تمیز کنید.' },
-    concepts: [['Red', 'Write a test for the feature you need', 'یک تست برای ویژگی موردنیاز بنویسید'], ['Green', 'Write the simplest code to pass it', 'ساده‌ترین کد برای قبولی را بنویسید'], ['Refactor', 'Clean up without breaking the test', 'بدون شکستن تست تمیز کنید'], ['repeat', 'One small cycle at a time', 'یک چرخهٔ کوچک در هر بار']],
-    code: `# Red: write test first\ndef test_bid_stored(self):\n    bid = place_bid(self.listing, amount=15)\n    self.assertEqual(self.listing.current_bid(), 15)\n\n# Running it: FAIL (function doesn't exist yet)\n\n# Green: implement minimum\ndef place_bid(listing, amount):\n    Bid.objects.create(listing=listing, amount=amount)\n    return Bid.objects.get(listing=listing)\n\n# Refactor: add validation, docstrings, type hints…`,
+    // TestSlide9 — Testing tools map (was deep TDD; now tools overview)
+    en: { title: 'Testing Tools Map', kicker: 'Testing · Concepts', lede: 'Pick tools by layer. You do not need all of them on day one — start with Django TestCase, add the rest when it hurts.' },
+    fa: { title: 'نقشهٔ ابزارهای تست', kicker: 'تست · مفاهیم', lede: 'ابزار را بر اساس لایه انتخاب کنید. روز اول به همه نیاز ندارید — با Django TestCase شروع کنید، بقیه را وقتی لازم شد اضافه کنید.' },
+    concepts: [
+      ['unittest / pytest', 'Unit tests in Python', 'تست واحد در پایتون'],
+      ['Django TestCase', 'Views + models + DB', 'View + مدل + پایگاه'],
+      ['APIClient (DRF)', 'JSON API requests in tests', 'درخواست JSON API در تست'],
+      ['Selenium / Playwright', 'Real browser E2E', 'E2E با مرورگر واقعی'],
+    ],
+    code: `# Suggested starter kit for a CS50W / Django project:\n\n# 1) Unit + integration\npython manage.py test\n\n# 2) API (if you use DRF)\n# rest_framework.test.APITestCase + APIClient\n\n# 3) Coverage (optional but useful)\ncoverage run manage.py test && coverage report\n\n# 4) E2E later (only a few flows)\n# Selenium or Playwright\n\n# Optional: pytest + pytest-django  if you prefer that style`,
   },
   {
-    en: { title: 'Activity: Write Tests for Your Wiki', kicker: 'Project 1 — Testing', lede: 'Add three tests to your Wiki project using Django TestCase.' },
-    fa: { title: 'فعالیت: تست برای Wiki بنویسید', kicker: 'Project 1 — تست', lede: 'سه تست به پروژهٔ Wiki خود اضافه کنید با استفاده از Django TestCase.' },
-    concepts: [['Test 1', 'GET /wiki/ returns 200 and lists entries', 'GET /wiki/ کد ۲۰۰ برمی‌گرداند و ورودی‌ها را نشان می‌دهد'], ['Test 2', 'GET /wiki/Python returns the Python entry', 'GET /wiki/Python ورودی Python را برمی‌گرداند'], ['Test 3', 'GET /wiki/Nonexistent returns 404', 'GET /wiki/Nonexistent کد ۴۰۴ برمی‌گرداند'], ['Bonus', 'Add a GitHub Actions workflow to run them', 'یک workflow برای GitHub Actions اضافه کنید']],
+    // TestSlide10 — Activity
+    en: { title: 'Activity: Add Three Tests', kicker: 'Testing · Practice', lede: 'Write three Django tests for a wiki-style app. Run them. Then optionally wire GitHub Actions.' },
+    fa: { title: 'فعالیت: سه تست بنویسید', kicker: 'تست · تمرین', lede: 'سه تست Django برای اپ شبیه Wiki بنویسید. اجرا کنید. اختیاری: به GitHub Actions وصل کنید.' },
+    concepts: [
+      ['Test 1', 'GET /wiki/ → 200', 'GET /wiki/ ← ۲۰۰'],
+      ['Test 2', 'GET /wiki/Python → contains Python', 'GET /wiki/Python شامل Python'],
+      ['Test 3', 'GET /wiki/Missing → 404', 'GET /wiki/Missing ← ۴۰۴'],
+      ['Bonus', 'Add .github/workflows/ci.yml', 'فایل .github/workflows/ci.yml'],
+    ],
     code: `# encyclopedia/tests.py\nfrom django.test import TestCase\n\nclass WikiViewTests(TestCase):\n    def test_index(self):\n        resp = self.client.get("/wiki/")\n        self.assertEqual(resp.status_code, 200)\n\n    def test_existing_entry(self):\n        resp = self.client.get("/wiki/Python")\n        self.assertEqual(resp.status_code, 200)\n        self.assertContains(resp, "Python")\n\n    def test_missing_entry(self):\n        resp = self.client.get("/wiki/DoesNotExist")\n        self.assertEqual(resp.status_code, 404)\n\n# Run: python manage.py test`,
   },
 ]

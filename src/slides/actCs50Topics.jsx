@@ -94,15 +94,15 @@ const LESSONS = {
   // ── CI/CD ──
   pipeline: {
     lang: 'bash',
-    en: { title: 'Pipeline Stages', kicker: 'CI/CD · Concepts', lede: 'A pipeline is a row of gates. Each stage must pass before the next runs. Fast checks first, slow ones last.' },
-    fa: { title: 'مراحل pipeline', kicker: 'CI/CD · مفاهیم', lede: 'pipeline یک ردیف دروازه است. هر مرحله باید قبول شود تا بعدی اجرا شود. بررسی‌های سریع اول، کندها آخر.' },
+    en: { title: 'Pipeline Stages and Tools', kicker: 'CI/CD · Concepts', lede: 'A pipeline is a row of gates. Fast checks first, slow ones last. Each stage uses a familiar tool.' },
+    fa: { title: 'مراحل Pipeline و ابزارها', kicker: 'CI/CD · مفاهیم', lede: 'pipeline یک ردیف دروازه است. بررسی سریع اول، کند آخر. هر مرحله ابزار آشنایی دارد.' },
     concepts: [
-      ['lint', 'Style and obvious mistakes — seconds', 'سبک کد و اشتباه‌های واضح — چند ثانیه'],
-      ['test', 'Unit and integration tests — minutes', 'تست واحد و یکپارچه — چند دقیقه'],
-      ['build', 'Docker image or frontend bundle', 'تصویر Docker یا bundle فرانت‌اند'],
-      ['deploy', 'Ship the built artifact to staging/production', 'ارسال خروجی build به staging/production'],
+      ['1 · Lint', 'ruff / flake8 / eslint — seconds', 'ruff / flake8 / eslint — چند ثانیه'],
+      ['2 · Test', 'pytest / manage.py test — minutes', 'pytest / manage.py test — چند دقیقه'],
+      ['3 · Build', 'docker build / npm run build', 'docker build / npm run build'],
+      ['4 · Deploy', 'ssh / Render / Fly / gh release', 'ssh / Render / Fly / gh release'],
     ],
-    code: `# What CI runs on every push, in order:\n\nruff check .                      # 1. lint     (fail fast)\npython manage.py test             # 2. test\ndocker build -t library:$SHA .    # 3. build\n# 4. deploy — only on main, only if 1–3 passed\n\n# Any red stage stops the line.`,
+    code: `# Pipeline on every push (left → right):\n#\n#  lint  →  test  →  build  →  deploy\n#   │         │         │         │\n#  ruff    manage.py   docker    only on main\n#  eslint    test      npm       if all green\n#\n# Example commands:\nruff check .                      # 1 lint\npython manage.py test             # 2 test\ndocker build -t app:$SHA .        # 3 build\n# 4 deploy — SSH / hosting hook — only if 1–3 passed\n\n# Orchestrators (run the pipeline):\n# GitHub Actions · GitLab CI · Jenkins · CircleCI`,
   },
   ghsecrets: {
     lang: 'yaml',

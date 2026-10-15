@@ -65,6 +65,145 @@ const L = [
   },
 ]
 
+function LoadBalancerVisual({ mode, fa }) {
+  // 0 round-robin · 1 least-connections · 2 health-checks · 3 sticky
+  const modeClass =
+    mode === 0 ? 'is-rr' : mode === 1 ? 'is-least' : mode === 2 ? 'is-health' : 'is-sticky'
+  const strategy = [
+    fa ? 'نوبتی بین سرورها' : 'Rotate A → B → C',
+    fa ? 'کم‌بارترین سرور' : 'Pick the quietest server',
+    fa ? 'رد کردن سرور خراب' : 'Skip the unhealthy server',
+    fa ? 'همان کلاینت → همان سرور' : 'Same client → same server',
+  ][mode]
+  const conns = [1, 5, 3]
+
+  return (
+    <div className={`lb-viz ${modeClass}`} aria-hidden="true">
+      <div className="lb-viz__caption">
+        <span className="lb-viz__badge">LB</span>
+        <strong>{strategy}</strong>
+      </div>
+
+      <svg className="lb-viz__svg" viewBox="0 0 520 220" role="img">
+        <defs>
+          <linearGradient id="lbGlow" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="var(--cool)" stopOpacity="0.15" />
+          </linearGradient>
+          <filter id="lbSoft" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="2.2" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        {/* guide paths */}
+        <path className="lb-wire lb-wire--in" d="M 95 110 C 140 110, 160 110, 210 110" />
+        <path className="lb-wire lb-wire--a" d="M 300 110 C 340 110, 360 48, 410 48" />
+        <path className="lb-wire lb-wire--b" d="M 300 110 C 345 110, 360 110, 410 110" />
+        <path className="lb-wire lb-wire--c" d="M 300 110 C 340 110, 360 172, 410 172" />
+
+        {/* animated packets */}
+        <g className="lb-traffic">
+          <circle className="lb-dot lb-dot--in1" r="4.5" filter="url(#lbSoft)">
+            <animateMotion dur="2.2s" repeatCount="indefinite" path="M 95 110 C 140 110, 160 110, 210 110" />
+          </circle>
+          <circle className="lb-dot lb-dot--in2" r="4.5" filter="url(#lbSoft)">
+            <animateMotion dur="2.2s" begin="0.7s" repeatCount="indefinite" path="M 95 110 C 140 110, 160 110, 210 110" />
+          </circle>
+
+          <circle className="lb-dot lb-dot--a" r="5" filter="url(#lbSoft)">
+            <animateMotion dur="2.4s" repeatCount="indefinite" path="M 300 110 C 340 110, 360 48, 410 48" />
+          </circle>
+          <circle className="lb-dot lb-dot--b" r="5" filter="url(#lbSoft)">
+            <animateMotion dur="2.4s" begin="0.8s" repeatCount="indefinite" path="M 300 110 C 345 110, 360 110, 410 110" />
+          </circle>
+          <circle className="lb-dot lb-dot--c" r="5" filter="url(#lbSoft)">
+            <animateMotion dur="2.4s" begin="1.6s" repeatCount="indefinite" path="M 300 110 C 340 110, 360 172, 410 172" />
+          </circle>
+        </g>
+
+        {/* clients */}
+        <g className="lb-box lb-box--client" transform="translate(18, 78)">
+          <rect width="78" height="64" rx="10" />
+          <text x="39" y="28" textAnchor="middle">{fa ? 'کاربران' : 'Clients'}</text>
+          <text x="39" y="46" textAnchor="middle" className="lb-sub">
+            {fa ? 'درخواست‌ها' : 'requests'}
+          </text>
+        </g>
+
+        {/* load balancer */}
+        <g className="lb-box lb-box--balancer" transform="translate(210, 72)">
+          <rect width="90" height="76" rx="12" fill="url(#lbGlow)" />
+          <rect width="90" height="76" rx="12" className="lb-box__stroke" />
+          <text x="45" y="32" textAnchor="middle">Balancer</text>
+          <text x="45" y="50" textAnchor="middle" className="lb-sub">
+            {mode === 0 ? 'A · B · C' : mode === 1 ? 'min(conn)' : mode === 2 ? 'health' : 'sticky'}
+          </text>
+          <circle className="lb-heartbeat" cx="45" cy="62" r="3" />
+        </g>
+
+        {/* servers */}
+        {[
+          { y: 20, label: 'A', i: 0 },
+          { y: 82, label: 'B', i: 1 },
+          { y: 144, label: 'C', i: 2 },
+        ].map((s) => {
+          const down = mode === 2 && s.i === 1
+          const hot =
+            mode === 3
+              ? s.i === 0
+              : mode === 1
+                ? s.i === 0
+                : mode === 2
+                  ? s.i !== 1
+                  : true
+          return (
+            <g
+              key={s.label}
+              className={`lb-box lb-box--server ${down ? 'is-down' : ''} ${hot ? 'is-hot' : ''}`}
+              transform={`translate(410, ${s.y})`}
+            >
+              <rect width="92" height="52" rx="10" />
+              <text x="46" y="22" textAnchor="middle">
+                {fa ? 'سرور' : 'Server'} {s.label}
+              </text>
+              {mode === 1 && !down && (
+                <g className="lb-meter">
+                  <rect className="lb-meter__track" x="14" y="32" width="64" height="6" rx="3" />
+                  <rect
+                    className="lb-meter__fill"
+                    x="14"
+                    y="32"
+                    width={Math.min(64, conns[s.i] * 12)}
+                    height="6"
+                    rx="3"
+                  />
+                </g>
+              )}
+              {mode !== 1 && (
+                <text x="46" y="40" textAnchor="middle" className="lb-sub">
+                  {down ? (fa ? 'خراب' : 'down') : fa ? 'آماده' : 'ready'}
+                </text>
+              )}
+              {down && <line className="lb-x" x1="18" y1="12" x2="30" y2="24" />}
+              {down && <line className="lb-x" x1="30" y1="12" x2="18" y2="24" />}
+            </g>
+          )
+        })}
+      </svg>
+
+      <div className="lb-viz__legend">
+        <span><i className="lb-leg lb-leg--req" />{fa ? 'درخواست' : 'request'}</span>
+        <span><i className="lb-leg lb-leg--ok" />{fa ? 'هدف' : 'chosen'}</span>
+        {mode === 2 && <span><i className="lb-leg lb-leg--bad" />{fa ? 'خراب' : 'unhealthy'}</span>}
+      </div>
+    </div>
+  )
+}
+
 function SecLesson({ index }) {
   const { lang } = useLang()
   const fa = lang === 'fa'
@@ -72,22 +211,27 @@ function SecLesson({ index }) {
   const content = fa ? lesson.fa : lesson.en
   const [active, setActive] = useState(0)
   const concept = lesson.concepts[active]
+  const isLoadBalancer = index === 1
 
   return (
-    <div className="slide git-act">
+    <div className={`slide git-act${isLoadBalancer ? ' lb-slide' : ''}`}>
       <p className="kicker">{content.kicker}</p>
       <h1 className="slide-title">{content.title}</h1>
       <p className="lede">{content.lede}</p>
       <div className="fund-grid interactive">
         <div>
-          <div className="fund-visual">
-            {lesson.concepts.map(([label], i) => (
-              <div key={label} className={active === i ? 'is-active' : ''}>
-                <span>{String(i + 1).padStart(2, '0')}</span>
-                <strong>{label}</strong>
-              </div>
-            ))}
-          </div>
+          {isLoadBalancer ? (
+            <LoadBalancerVisual mode={active} fa={fa} />
+          ) : (
+            <div className="fund-visual">
+              {lesson.concepts.map(([label], i) => (
+                <div key={label} className={active === i ? 'is-active' : ''}>
+                  <span>{String(i + 1).padStart(2, '0')}</span>
+                  <strong>{label}</strong>
+                </div>
+              ))}
+            </div>
+          )}
           <div className="fund-tabs">
             {lesson.concepts.map(([label], i) => (
               <button

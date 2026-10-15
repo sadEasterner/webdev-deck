@@ -110,44 +110,36 @@ const dj = (n) => ref(`dj${n}.title`, n <= 40 ? Django4[`DjangoSlide${n}`] : Dja
 const test = (n) => ref(`test${n}.title`, Testing[`TestSlide${n}`])
 const sec = (n) => ref(`sec${n}.title`, ScaleSec[`SecSlide${n}`])
 
-// Category: API with DRF
-add('XXIV', 'cs50ApiSerializers', [dj(31), dj(32), dj(33)])
-add('XXIV', 'cs50ApiEndpoints', [dj(34), dj(35), dj(36), dj(37), dj(46)])
-add('XXIV', 'cs50ApiFrontend', [dj(38), dj(48)])
+// Category: API with DRF  (compact — example tabs cover the details)
+add('XXIV', 'cs50ApiSerializers', [dj(32), dj(33)])
+add('XXIV', 'cs50ApiEndpoints', [dj(34), dj(36)])
 add('XXIV', 'cs50ApiPractice', [dj(40)])
 
-// Category: Authentication & Authorization
-add('XXV', 'cs50AuthConcepts', [topic('authnz'), topic('hashing')])
-add('XXV', 'cs50AuthMethods', [dj(41), dj(43), topic('jwt'), topic('oauth'), dj(42), dj(47)])
-add('XXV', 'cs50AuthAuthorization', [dj(39), dj(44), topic('groups'), topic('objperm')])
-add('XXV', 'cs50AuthSecurity', [dj(45), sec(4), sec(5), sec(6), sec(10)])
-add('XXV', 'cs50AuthPractice', [dj(49), dj(50)])
+// Category: Authentication & Authorization  (core path only)
+add('XXV', 'cs50AuthConcepts', [topic('authnz')])
+add('XXV', 'cs50AuthMethods', [dj(41), dj(43), topic('jwt')])
+add('XXV', 'cs50AuthAuthorization', [dj(39), dj(44)])
+add('XXV', 'cs50AuthSecurity', [dj(45)])
+add('XXV', 'cs50AuthPractice', [dj(50)])
 
-// Category: Testing
+// Category: Testing  (types → tools map → one Django example → practice)
 add('XXVI', 'cs50TestConcepts', [test(1), test(9)])
-add('XXVI', 'cs50TestWriting', [test(2), test(3), test(4), topic('apitest')])
-add('XXVI', 'cs50TestBrowser', [test(5)])
-add('XXVI', 'cs50TestCoverage', [test(8)])
+add('XXVI', 'cs50TestWriting', [test(3)])
 add('XXVI', 'cs50TestPractice', [test(10)])
 
-// Category: CI/CD
+// Category: CI/CD  (picture → stages → GitHub Actions)
 add('XXVII', 'cs50CiConcepts', [test(6), topic('pipeline')])
-add('XXVII', 'cs50CiActions', [test(7), topic('ghsecrets'), topic('branchprot')])
-add('XXVII', 'cs50CiDeploy', [topic('cd')])
-add('XXVII', 'cs50CiPractice', [topic('ciactivity')])
+add('XXVII', 'cs50CiActions', [test(7)])
 
-// Category: Deployment
-add('XXVIII', 'cs50DeployConfig', [sec(8), topic('prodsettings')])
-add('XXVIII', 'cs50DeployContainers', [sec(9), topic('compose')])
-add('XXVIII', 'cs50DeployServing', [topic('gunicorn'), sec(7)])
+// Category: Deployment  (secrets → docker → host → scale idea)
+add('XXVIII', 'cs50DeployConfig', [sec(8)])
+add('XXVIII', 'cs50DeployContainers', [sec(9)])
 add('XXVIII', 'cs50DeployHosting', [topic('host')])
-add('XXVIII', 'cs50DeployScaling', [sec(1), sec(2), sec(3)])
+add('XXVIII', 'cs50DeployScaling', [sec(1), sec(2)])
 
 // Category: Tools
-add('XXIX', 'cs50ToolsEditor', [topic('vscode'), topic('devtools')])
-add('XXIX', 'cs50ToolsQuality', [topic('linters'), topic('precommit')])
+add('XXIX', 'cs50ToolsEditor', [topic('vscode')])
 add('XXIX', 'cs50ToolsApi', [topic('apiclients')])
-add('XXIX', 'cs50ToolsDebug', [topic('debugtoolbar')])
 add('XXIX', 'cs50ToolsDeps', [topic('deps')])
 
 // Final Project homework — Capstone
