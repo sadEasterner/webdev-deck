@@ -84,7 +84,7 @@ function LoadBalancerVisual({ mode, fa }) {
         <strong>{strategy}</strong>
       </div>
 
-      <svg className="lb-viz__svg" viewBox="0 0 520 220" role="img">
+      <svg className="lb-viz__svg" viewBox="0 0 520 220" preserveAspectRatio="xMidYMid meet" role="img">
         <defs>
           <linearGradient id="lbGlow" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.35" />

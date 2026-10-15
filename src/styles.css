@@ -976,6 +976,13 @@ html[dir="rtl"] .tag-node--active {
   grid-template-columns: 1.15fr 0.85fr;
   gap: 0.55rem;
   align-items: stretch;
+  min-height: min(42vh, 280px);
+}
+.fund-grid > div:first-child {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
 }
 .fund-visual,
 .fund-pipeline,
@@ -1259,37 +1266,52 @@ html[dir="rtl"] .tag-node--active {
 }
 .fund-inspector {
   min-width: 0;
+  min-height: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
+  gap: 0.15rem;
   padding: 0.7rem;
   border: 1px solid var(--accent-a20);
   border-radius: 14px;
   background: var(--surface);
 }
 .fund-inspector > small {
+  flex: 0 0 auto;
   color: var(--muted);
   font: 0.5rem var(--font-mono);
   letter-spacing: 0.08em;
 }
 .fund-inspector h3 {
+  flex: 0 0 auto;
   margin: 0.25rem 0;
   color: var(--accent);
   font-family: var(--font-display);
   font-size: 0.92rem;
 }
 .fund-inspector p {
+  flex: 0 0 auto;
   min-height: 0;
   color: var(--dim);
   font-size: 0.6rem;
   line-height: 1.35;
 }
 .fund-inspector .code-block {
+  flex: 1 1 auto;
   margin-top: 0.4rem;
-  max-height: min(22vh, 140px);
+  min-height: 8rem;
+  max-height: none;
+  height: auto;
   overflow: auto;
   padding: 0.55rem;
   font-size: 0.58rem;
+  display: flex;
+  flex-direction: column;
+}
+.fund-inspector .code-block pre {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 .fund-runtime-details {
   display: grid;
@@ -9725,14 +9747,21 @@ html[dir="rtl"] .sql-pipeline__node i {
 }
 
 /* ===== Load balancer visual ===== */
+.lb-slide .fund-grid {
+  min-height: min(48vh, 320px);
+}
+
 .lb-slide .fund-grid > div:first-child {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
   min-width: 0;
+  min-height: 0;
 }
 
 .lb-viz {
+  flex: 1 1 auto;
+  min-height: 11rem;
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
@@ -9742,6 +9771,7 @@ html[dir="rtl"] .sql-pipeline__node i {
     linear-gradient(160deg, color-mix(in srgb, var(--surface) 88%, var(--accent)) 0%, var(--surface) 42%, var(--surface2) 100%);
   border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 6%, transparent);
+  overflow: hidden;
 }
 
 .lb-viz__caption {
@@ -9772,7 +9802,9 @@ html[dir="rtl"] .sql-pipeline__node i {
 }
 
 .lb-viz__svg {
+  flex: 1 1 auto;
   width: 100%;
+  min-height: 9rem;
   height: auto;
   display: block;
   overflow: visible;
