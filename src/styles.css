@@ -10794,7 +10794,7 @@ html[dir="rtl"] .git-visual__arrow.dir-arrow {
   position: absolute;
   top: 0.45rem;
   right: 0.45rem;
-  z-index: 1;
+  z-index: 25;
   background: var(--surface);
   border: 1px solid var(--text-a08);
   border-radius: 0.35rem;
@@ -10804,11 +10804,22 @@ html[dir="rtl"] .git-visual__arrow.dir-arrow {
   letter-spacing: 0.04em;
   padding: 0.2rem 0.45rem;
   text-transform: uppercase;
+  pointer-events: auto;
 }
 
 .code-block__copy:hover {
   color: var(--accent);
   border-color: var(--accent-a25);
+}
+
+.code-block__copy.is-copied {
+  color: var(--ok, #8fbc8f);
+  border-color: color-mix(in srgb, var(--ok, #8fbc8f) 45%, transparent);
+}
+
+.code-block__copy.is-failed {
+  color: var(--alert);
+  border-color: color-mix(in srgb, var(--alert) 45%, transparent);
 }
 
 /* ===== Django library course ===== */

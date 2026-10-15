@@ -337,8 +337,41 @@ function highlight(code, lang) {
   }
 }
 
+function copyTextFallback(text) {
+  const ta = document.createElement('textarea')
+  ta.value = text
+  ta.setAttribute('readonly', '')
+  ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;'
+  document.body.appendChild(ta)
+  ta.focus()
+  ta.select()
+  ta.setSelectionRange(0, text.length)
+  let ok = false
+  try {
+    ok = document.execCommand('copy')
+  } catch {
+    ok = false
+  }
+  document.body.removeChild(ta)
+  return ok
+}
+
+async function copyText(text) {
+  // navigator.clipboard only works in secure contexts (HTTPS / localhost).
+  // Production on http://host:port needs the execCommand fallback.
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text)
+      return true
+    } catch {
+      /* fall through */
+    }
+  }
+  return copyTextFallback(text)
+}
+
 export default function CodeBlock({ code, lang = 'js', label, highlightLines, copy = true }) {
-  const [copied, setCopied] = useState(false)
+  const [status, setStatus] = useState('idle') // idle | copied | failed
   const trimmed = code.replace(/^\n|\n$/g, '')
   const lines = trimmed.split('\n')
   const html = lines
@@ -353,15 +386,15 @@ export default function CodeBlock({ code, lang = 'js', label, highlightLines, co
     .join('\n')
 
   async function copyCode(e) {
+    e.preventDefault()
     e.stopPropagation()
-    try {
-      await navigator.clipboard.writeText(trimmed)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1400)
-    } catch {
-      /* ignore */
-    }
+    const ok = await copyText(trimmed)
+    setStatus(ok ? 'copied' : 'failed')
+    window.setTimeout(() => setStatus('idle'), 1400)
   }
+
+  const labelText =
+    status === 'copied' ? 'Copied' : status === 'failed' ? 'Failed' : 'Copy'
 
   return (
     <div className="code-block" dir="ltr">
@@ -369,11 +402,12 @@ export default function CodeBlock({ code, lang = 'js', label, highlightLines, co
       {copy && (
         <button
           type="button"
-          className="code-block__copy interactive"
+          className={`code-block__copy interactive${status === 'copied' ? ' is-copied' : ''}${status === 'failed' ? ' is-failed' : ''}`}
           onClick={copyCode}
-          aria-label={copied ? 'Copied' : 'Copy code'}
+          onMouseDown={(e) => e.stopPropagation()}
+          aria-label={status === 'copied' ? 'Copied' : 'Copy code'}
         >
-          {copied ? 'Copied' : 'Copy'}
+          {labelText}
         </button>
       )}
       <pre dangerouslySetInnerHTML={{ __html: html }} />
