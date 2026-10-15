@@ -204,6 +204,169 @@ function LoadBalancerVisual({ mode, fa }) {
   )
 }
 
+function CacheVisual({ mode, fa }) {
+  // 0 browser · 1 CDN · 2 Redis · 3 invalidation
+  const modeClass =
+    mode === 0 ? 'is-browser' : mode === 1 ? 'is-cdn' : mode === 2 ? 'is-redis' : 'is-invalidate'
+  const caption = [
+    fa ? 'پاسخ از کش مرورگر' : 'Serve from the browser store',
+    fa ? 'لبه نزدیک کاربر پاسخ می‌دهد' : 'Edge near the user answers',
+    fa ? 'Redis قبل از پایگاه داده' : 'Redis before the database',
+    fa ? 'با تغییر داده، کش را پاک کن' : 'Delete the key when data changes',
+  ][mode]
+  const status = [
+    fa ? 'HIT · محلی' : 'HIT · local',
+    fa ? 'HIT · لبه' : 'HIT · edge',
+    fa ? 'HIT · حافظه' : 'HIT · memory',
+    fa ? 'DELETE · تازه' : 'DELETE · fresh',
+  ][mode]
+
+  return (
+    <div className={`lb-viz cache-viz ${modeClass}`} aria-hidden="true">
+      <div className="lb-viz__caption">
+        <span className="lb-viz__badge">CACHE</span>
+        <strong>{caption}</strong>
+      </div>
+
+      <svg className="lb-viz__svg" viewBox="0 0 520 220" preserveAspectRatio="xMidYMid meet" role="img">
+        <defs>
+          <linearGradient id="cacheGlow" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.4" />
+            <stop offset="100%" stopColor="var(--cool)" stopOpacity="0.12" />
+          </linearGradient>
+          <filter id="cacheSoft" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="2.2" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        {/* wires */}
+        <path className="lb-wire cache-wire cache-wire--browser" d="M 100 110 C 150 110, 180 110, 210 110" />
+        <path className="lb-wire cache-wire cache-wire--cdn" d="M 100 110 C 150 110, 190 70, 230 71" />
+        <path className="lb-wire cache-wire cache-wire--cdn-back" d="M 328 71 C 370 71, 400 110, 410 110" />
+        <path className="lb-wire cache-wire cache-wire--to-app" d="M 100 110 C 130 110, 145 110, 168 110" />
+        <path className="lb-wire cache-wire cache-wire--redis" d="M 256 100 C 275 85, 285 67, 300 67" />
+        <path className="lb-wire cache-wire cache-wire--db" d="M 256 120 C 280 135, 300 152, 318 152" />
+        <path className="lb-wire cache-wire cache-wire--write" d="M 100 130 C 160 140, 230 100, 300 67" />
+
+        {/* packets */}
+        <g className="lb-traffic">
+          <circle className="lb-dot cache-dot cache-dot--hit" r="5" filter="url(#cacheSoft)">
+            <animateMotion dur="1.6s" repeatCount="indefinite" path="M 100 110 C 150 110, 180 110, 210 110" />
+          </circle>
+          <circle className="lb-dot cache-dot cache-dot--hit-back" r="4.5" filter="url(#cacheSoft)">
+            <animateMotion dur="1.6s" begin="0.55s" repeatCount="indefinite" path="M 210 110 C 180 110, 150 110, 100 110" />
+          </circle>
+
+          <circle className="lb-dot cache-dot cache-dot--cdn" r="5" filter="url(#cacheSoft)">
+            <animateMotion dur="2s" repeatCount="indefinite" path="M 100 110 C 150 110, 190 70, 230 71" />
+          </circle>
+          <circle className="lb-dot cache-dot cache-dot--cdn-back" r="4.5" filter="url(#cacheSoft)">
+            <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M 230 71 C 190 70, 150 110, 100 110" />
+          </circle>
+          <circle className="lb-dot cache-dot cache-dot--cdn-miss" r="4" filter="url(#cacheSoft)">
+            <animateMotion dur="2.8s" begin="1s" repeatCount="indefinite" path="M 328 71 C 370 71, 400 110, 410 110" />
+          </circle>
+
+          <circle className="lb-dot cache-dot cache-dot--to-app" r="4.5" filter="url(#cacheSoft)">
+            <animateMotion dur="1.5s" repeatCount="indefinite" path="M 100 110 C 130 110, 145 110, 168 110" />
+          </circle>
+          <circle className="lb-dot cache-dot cache-dot--redis" r="5" filter="url(#cacheSoft)">
+            <animateMotion dur="1.8s" begin="0.35s" repeatCount="indefinite" path="M 256 100 C 275 85, 285 67, 300 67" />
+          </circle>
+          <circle className="lb-dot cache-dot cache-dot--redis-back" r="4.5" filter="url(#cacheSoft)">
+            <animateMotion dur="1.8s" begin="0.85s" repeatCount="indefinite" path="M 300 67 C 285 67, 275 85, 256 100" />
+          </circle>
+          <circle className="lb-dot cache-dot cache-dot--db" r="4" filter="url(#cacheSoft)">
+            <animateMotion dur="2.6s" begin="1.1s" repeatCount="indefinite" path="M 256 120 C 280 135, 300 152, 318 152" />
+          </circle>
+
+          <circle className="lb-dot cache-dot cache-dot--write" r="5" filter="url(#cacheSoft)">
+            <animateMotion dur="2.2s" repeatCount="indefinite" path="M 100 130 C 160 140, 230 100, 300 67" />
+          </circle>
+        </g>
+
+        {/* client */}
+        <g className="lb-box lb-box--client" transform="translate(18, 78)">
+          <rect width="82" height="64" rx="10" />
+          <text x="41" y="28" textAnchor="middle">{fa ? 'کاربر' : 'Client'}</text>
+          <text x="41" y="46" textAnchor="middle" className="lb-sub">
+            {mode === 3 ? (fa ? 'نوشتن' : 'write') : fa ? 'خواندن' : 'read'}
+          </text>
+        </g>
+
+        {/* browser cache tray */}
+        <g className={`lb-box cache-node cache-node--browser ${mode === 0 ? 'is-hot' : ''}`} transform="translate(210, 78)">
+          <rect width="96" height="64" rx="12" fill={mode === 0 ? 'url(#cacheGlow)' : undefined} />
+          <rect width="96" height="64" rx="12" className="lb-box__stroke" />
+          <text x="48" y="26" textAnchor="middle">{fa ? 'مرورگر' : 'Browser'}</text>
+          <text x="48" y="44" textAnchor="middle" className="lb-sub">Cache-Control</text>
+          <circle className="lb-heartbeat cache-pulse" cx="48" cy="54" r="3" />
+        </g>
+
+        {/* CDN edge */}
+        <g className={`lb-box cache-node cache-node--cdn ${mode === 1 ? 'is-hot' : ''}`} transform="translate(230, 42)">
+          <rect width="98" height="58" rx="12" fill={mode === 1 ? 'url(#cacheGlow)' : undefined} />
+          <rect width="98" height="58" rx="12" className="lb-box__stroke" />
+          <text x="49" y="24" textAnchor="middle">CDN</text>
+          <text x="49" y="42" textAnchor="middle" className="lb-sub">{fa ? 'لبه' : 'edge'}</text>
+          <circle className="lb-heartbeat cache-pulse" cx="49" cy="50" r="3" />
+        </g>
+
+        {/* app (Redis / invalidate modes) */}
+        <g className={`lb-box cache-node cache-node--app ${mode === 2 || mode === 3 ? 'is-hot' : ''}`} transform="translate(168, 78)">
+          <rect width="88" height="64" rx="12" />
+          <text x="44" y="28" textAnchor="middle">{fa ? 'اپ' : 'App'}</text>
+          <text x="44" y="46" textAnchor="middle" className="lb-sub">Django</text>
+        </g>
+
+        {/* Redis */}
+        <g className={`lb-box cache-node cache-node--redis ${mode === 2 || mode === 3 ? 'is-hot' : ''} ${mode === 3 ? 'is-flush' : ''}`} transform="translate(300, 38)">
+          <rect width="92" height="58" rx="12" fill={mode === 2 || mode === 3 ? 'url(#cacheGlow)' : undefined} />
+          <rect width="92" height="58" rx="12" className="lb-box__stroke" />
+          <text x="46" y="24" textAnchor="middle">Redis</text>
+          <text x="46" y="42" textAnchor="middle" className="lb-sub">
+            {mode === 3 ? (fa ? 'حذف کلید' : 'delete key') : 'get / set'}
+          </text>
+          <circle className="lb-heartbeat cache-pulse" cx="46" cy="50" r="3" />
+        </g>
+
+        {/* Origin (CDN miss path) */}
+        <g className={`lb-box cache-node cache-node--origin ${mode === 1 ? 'is-dim' : ''}`} transform="translate(410, 78)">
+          <rect width="92" height="64" rx="10" />
+          <text x="46" y="28" textAnchor="middle">{fa ? 'مبدأ' : 'Origin'}</text>
+          <text x="46" y="46" textAnchor="middle" className="lb-sub">slow path</text>
+        </g>
+
+        {/* DB (Redis miss path) */}
+        <g className={`lb-box cache-node cache-node--db ${mode === 2 ? 'is-dim' : ''}`} transform="translate(318, 126)">
+          <rect width="92" height="52" rx="10" />
+          <text x="46" y="22" textAnchor="middle">Postgres</text>
+          <text x="46" y="40" textAnchor="middle" className="lb-sub">{fa ? 'گران' : 'expensive'}</text>
+        </g>
+
+        {/* status chip */}
+        <g className="cache-status" transform="translate(18, 18)">
+          <rect width="132" height="28" rx="8" />
+          <text x="66" y="18" textAnchor="middle">{status}</text>
+        </g>
+      </svg>
+
+      <div className="lb-viz__legend">
+        <span><i className="lb-leg lb-leg--req" />{fa ? 'درخواست' : 'request'}</span>
+        <span><i className="lb-leg lb-leg--ok" />{fa ? 'کش HIT' : 'cache HIT'}</span>
+        {(mode === 1 || mode === 2) && (
+          <span><i className="lb-leg lb-leg--miss" />{fa ? 'MISS' : 'MISS'}</span>
+        )}
+        {mode === 3 && <span><i className="lb-leg lb-leg--bad" />{fa ? 'باطل‌سازی' : 'invalidate'}</span>}
+      </div>
+    </div>
+  )
+}
+
 function SecLesson({ index }) {
   const { lang } = useLang()
   const fa = lang === 'fa'
@@ -212,9 +375,11 @@ function SecLesson({ index }) {
   const [active, setActive] = useState(0)
   const concept = lesson.concepts[active]
   const isLoadBalancer = index === 1
+  const isCaching = index === 2
+  const useViz = isLoadBalancer || isCaching
 
   return (
-    <div className={`slide git-act${isLoadBalancer ? ' lb-slide' : ''}`}>
+    <div className={`slide git-act${useViz ? ' lb-slide' : ''}`}>
       <p className="kicker">{content.kicker}</p>
       <h1 className="slide-title">{content.title}</h1>
       <p className="lede">{content.lede}</p>
@@ -222,6 +387,8 @@ function SecLesson({ index }) {
         <div>
           {isLoadBalancer ? (
             <LoadBalancerVisual mode={active} fa={fa} />
+          ) : isCaching ? (
+            <CacheVisual mode={active} fa={fa} />
           ) : (
             <div className="fund-visual">
               {lesson.concepts.map(([label], i) => (

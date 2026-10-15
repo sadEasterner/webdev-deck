@@ -135,7 +135,7 @@ add('XXVII', 'cs50CiActions', [test(7)])
 add('XXVIII', 'cs50DeployConfig', [sec(8)])
 add('XXVIII', 'cs50DeployContainers', [sec(9)])
 add('XXVIII', 'cs50DeployHosting', [topic('host')])
-add('XXVIII', 'cs50DeployScaling', [sec(1), sec(2)])
+add('XXVIII', 'cs50DeployScaling', [sec(1), sec(2), sec(3)])
 
 // Category: Tools
 add('XXIX', 'cs50ToolsEditor', [topic('vscode')])

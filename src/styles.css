@@ -9981,6 +9981,166 @@ html[dir="rtl"] .lb-viz {
   }
 }
 
+/* ===== Caching visual ===== */
+.cache-viz .cache-wire,
+.cache-viz .cache-dot,
+.cache-viz .cache-node,
+.cache-viz .cache-pulse {
+  display: none;
+}
+
+.cache-viz .cache-status rect {
+  fill: color-mix(in srgb, var(--surface2) 88%, var(--accent));
+  stroke: color-mix(in srgb, var(--accent) 45%, transparent);
+  stroke-width: 1.2;
+}
+
+.cache-viz .cache-status text {
+  fill: var(--accent);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.cache-viz .cache-node.is-hot rect {
+  stroke: color-mix(in srgb, var(--ok, #8fbc8f) 75%, transparent);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--ok, #8fbc8f) 28%, transparent));
+}
+
+.cache-viz .cache-node.is-dim {
+  opacity: 0.42;
+}
+
+.cache-viz .cache-node.is-flush rect {
+  stroke: color-mix(in srgb, var(--alert) 75%, transparent);
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--alert) 30%, transparent));
+  animation: cacheFlush 1.8s ease-in-out infinite;
+}
+
+.cache-viz .lb-box__stroke {
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent) 65%, transparent);
+  stroke-width: 1.5;
+}
+
+.lb-leg--miss {
+  background: color-mix(in srgb, var(--cool, #7aa2c4) 80%, white);
+}
+
+/* browser cache: client ↔ browser store */
+.cache-viz.is-browser .cache-node--browser,
+.cache-viz.is-browser .cache-wire--browser,
+.cache-viz.is-browser .cache-dot--hit,
+.cache-viz.is-browser .cache-dot--hit-back,
+.cache-viz.is-browser .cache-pulse {
+  display: inline;
+}
+
+.cache-viz.is-browser .cache-wire--browser {
+  stroke: color-mix(in srgb, var(--accent) 55%, transparent);
+  stroke-dasharray: none;
+  stroke-width: 2;
+}
+
+/* CDN: client ↔ edge, occasional miss to origin */
+.cache-viz.is-cdn .cache-node--cdn,
+.cache-viz.is-cdn .cache-node--origin,
+.cache-viz.is-cdn .cache-wire--cdn,
+.cache-viz.is-cdn .cache-wire--cdn-back,
+.cache-viz.is-cdn .cache-dot--cdn,
+.cache-viz.is-cdn .cache-dot--cdn-back,
+.cache-viz.is-cdn .cache-dot--cdn-miss,
+.cache-viz.is-cdn .cache-pulse {
+  display: inline;
+}
+
+.cache-viz.is-cdn .cache-wire--cdn,
+.cache-viz.is-cdn .cache-wire--cdn-back {
+  stroke: color-mix(in srgb, var(--accent) 55%, transparent);
+  stroke-dasharray: none;
+  stroke-width: 2;
+}
+
+.cache-viz.is-cdn .cache-wire--cdn-back {
+  stroke: color-mix(in srgb, var(--cool, #7aa2c4) 45%, transparent);
+  stroke-dasharray: 2 5;
+  stroke-width: 1.5;
+}
+
+.cache-viz.is-cdn .cache-dot--cdn-miss {
+  fill: color-mix(in srgb, var(--cool, #7aa2c4) 85%, white);
+  opacity: 0.75;
+}
+
+/* Redis: app ↔ redis HIT, quieter miss to DB */
+.cache-viz.is-redis .cache-node--app,
+.cache-viz.is-redis .cache-node--redis,
+.cache-viz.is-redis .cache-node--db,
+.cache-viz.is-redis .cache-wire--to-app,
+.cache-viz.is-redis .cache-wire--redis,
+.cache-viz.is-redis .cache-wire--db,
+.cache-viz.is-redis .cache-dot--to-app,
+.cache-viz.is-redis .cache-dot--redis,
+.cache-viz.is-redis .cache-dot--redis-back,
+.cache-viz.is-redis .cache-dot--db,
+.cache-viz.is-redis .cache-pulse {
+  display: inline;
+}
+
+.cache-viz.is-redis .cache-wire--to-app,
+.cache-viz.is-redis .cache-wire--redis {
+  stroke: color-mix(in srgb, var(--accent) 55%, transparent);
+  stroke-dasharray: none;
+  stroke-width: 2;
+}
+
+.cache-viz.is-redis .cache-wire--db {
+  stroke: color-mix(in srgb, var(--cool, #7aa2c4) 45%, transparent);
+  stroke-dasharray: 2 5;
+}
+
+.cache-viz.is-redis .cache-dot--db {
+  fill: color-mix(in srgb, var(--cool, #7aa2c4) 85%, white);
+  opacity: 0.75;
+}
+
+/* invalidation: write path clears Redis */
+.cache-viz.is-invalidate .cache-node--app,
+.cache-viz.is-invalidate .cache-node--redis,
+.cache-viz.is-invalidate .cache-wire--write,
+.cache-viz.is-invalidate .cache-wire--redis,
+.cache-viz.is-invalidate .cache-dot--write,
+.cache-viz.is-invalidate .cache-pulse {
+  display: inline;
+}
+
+.cache-viz.is-invalidate .cache-wire--write {
+  stroke: color-mix(in srgb, var(--alert) 55%, transparent);
+  stroke-dasharray: none;
+  stroke-width: 2;
+}
+
+.cache-viz.is-invalidate .cache-dot--write {
+  fill: var(--alert);
+}
+
+@keyframes cacheFlush {
+  0%, 100% { opacity: 1; }
+  45% { opacity: 0.35; }
+  55% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cache-viz .cache-dot,
+  .cache-viz .cache-pulse,
+  .cache-viz .cache-node.is-flush rect {
+    animation: none !important;
+  }
+  .cache-viz .cache-dot animateMotion {
+    display: none;
+  }
+}
+
 /* ===== Project homework slides ===== */
 .proj-slide {
   display: flex;
