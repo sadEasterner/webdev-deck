@@ -10141,6 +10141,301 @@ html[dir="rtl"] .lb-viz {
   }
 }
 
+/* ===== Security visuals (SQLi / XSS / CSRF / HTTPS) ===== */
+.sec-viz .sec-wire,
+.sec-viz .sec-dot,
+.sec-viz .sec-pulse {
+  display: none;
+}
+
+.sec-viz .sec-chip rect {
+  fill: color-mix(in srgb, var(--surface2) 88%, var(--accent));
+  stroke: color-mix(in srgb, var(--accent) 45%, transparent);
+  stroke-width: 1.2;
+}
+
+.sec-viz .sec-chip text {
+  fill: var(--accent);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.sec-viz .sec-node.is-hot rect,
+.sec-viz .sec-node.is-breach rect {
+  stroke: color-mix(in srgb, var(--alert) 75%, transparent);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--alert) 28%, transparent));
+}
+
+.sec-viz .sec-node.is-safe rect {
+  stroke: color-mix(in srgb, var(--ok, #8fbc8f) 75%, transparent);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--ok, #8fbc8f) 28%, transparent));
+}
+
+.sec-viz .lb-box__stroke {
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent) 55%, transparent);
+  stroke-width: 1.4;
+}
+
+.sec-viz .sec-dot--payload,
+.sec-viz .sec-dot--evil,
+.sec-viz .sec-dot--store,
+.sec-viz .sec-dot--reflect,
+.sec-viz .sec-dot--http {
+  fill: var(--alert);
+}
+
+.sec-viz .sec-dot--query,
+.sec-viz .sec-dot--secure,
+.sec-viz .sec-dot--secure-out,
+.sec-viz .sec-dot--user,
+.sec-viz .sec-dot--victim,
+.sec-viz .sec-dot--redirect {
+  fill: var(--accent);
+}
+
+.sec-viz .sec-dot--leak,
+.sec-viz .sec-dot--serve,
+.sec-viz .sec-dot--post {
+  fill: color-mix(in srgb, var(--alert) 70%, white);
+}
+
+/* SQLi modes */
+.sec-viz--sqli .sec-wire--in,
+.sec-viz--sqli .sec-wire--query,
+.sec-viz--sqli .sec-dot--payload,
+.sec-viz--sqli .sec-dot--query,
+.sec-viz--sqli .sec-pulse {
+  display: inline;
+}
+
+.sec-viz--sqli.is-vector .sec-wire--in,
+.sec-viz--sqli.is-effect .sec-wire--in,
+.sec-viz--sqli.is-effect .sec-wire--query {
+  stroke: color-mix(in srgb, var(--alert) 55%, transparent);
+  stroke-dasharray: none;
+  stroke-width: 2;
+}
+
+.sec-viz--sqli.is-effect .sec-wire--leak,
+.sec-viz--sqli.is-effect .sec-dot--leak {
+  display: inline;
+}
+
+.sec-viz--sqli.is-effect .sec-wire--leak {
+  stroke: color-mix(in srgb, var(--alert) 50%, transparent);
+  stroke-dasharray: 2 5;
+}
+
+.sec-viz--sqli.is-prevent .sec-wire--in,
+.sec-viz--sqli.is-prevent .sec-wire--query,
+.sec-viz--sqli.is-orm .sec-wire--in,
+.sec-viz--sqli.is-orm .sec-wire--query {
+  stroke: color-mix(in srgb, var(--ok, #8fbc8f) 55%, transparent);
+  stroke-dasharray: none;
+  stroke-width: 2;
+}
+
+.sec-viz--sqli.is-prevent .sec-dot--payload,
+.sec-viz--sqli.is-orm .sec-dot--payload,
+.sec-viz--sqli.is-prevent .sec-dot--query,
+.sec-viz--sqli.is-orm .sec-dot--query {
+  fill: var(--ok, #8fbc8f);
+}
+
+/* XSS modes */
+.sec-viz--xss.is-stored .sec-wire--store,
+.sec-viz--xss.is-stored .sec-wire--serve,
+.sec-viz--xss.is-stored .sec-dot--store,
+.sec-viz--xss.is-stored .sec-dot--serve,
+.sec-viz--xss.is-stored .sec-pulse {
+  display: inline;
+}
+
+.sec-viz--xss.is-stored .sec-wire--store,
+.sec-viz--xss.is-stored .sec-wire--serve {
+  stroke: color-mix(in srgb, var(--alert) 55%, transparent);
+  stroke-dasharray: none;
+  stroke-width: 2;
+}
+
+.sec-viz--xss.is-reflected .sec-wire--reflect,
+.sec-viz--xss.is-reflected .sec-wire--victim,
+.sec-viz--xss.is-reflected .sec-dot--reflect,
+.sec-viz--xss.is-reflected .sec-dot--victim,
+.sec-viz--xss.is-reflected .sec-pulse {
+  display: inline;
+}
+
+.sec-viz--xss.is-reflected .sec-wire--reflect,
+.sec-viz--xss.is-reflected .sec-wire--victim {
+  stroke: color-mix(in srgb, var(--alert) 55%, transparent);
+  stroke-dasharray: none;
+  stroke-width: 2;
+}
+
+.sec-viz--xss.is-escape .sec-wire--store,
+.sec-viz--xss.is-escape .sec-wire--serve,
+.sec-viz--xss.is-escape .sec-dot--store,
+.sec-viz--xss.is-escape .sec-dot--serve,
+.sec-viz--xss.is-escape .sec-pulse,
+.sec-viz--xss.is-csp .sec-wire--store,
+.sec-viz--xss.is-csp .sec-wire--serve,
+.sec-viz--xss.is-csp .sec-dot--store,
+.sec-viz--xss.is-csp .sec-dot--serve,
+.sec-viz--xss.is-csp .sec-pulse {
+  display: inline;
+}
+
+.sec-viz--xss.is-escape .sec-wire--store,
+.sec-viz--xss.is-escape .sec-wire--serve,
+.sec-viz--xss.is-csp .sec-wire--store,
+.sec-viz--xss.is-csp .sec-wire--serve {
+  stroke: color-mix(in srgb, var(--ok, #8fbc8f) 55%, transparent);
+  stroke-dasharray: none;
+  stroke-width: 2;
+}
+
+.sec-viz--xss.is-escape .sec-dot--store,
+.sec-viz--xss.is-escape .sec-dot--serve,
+.sec-viz--xss.is-csp .sec-dot--store,
+.sec-viz--xss.is-csp .sec-dot--serve {
+  fill: var(--ok, #8fbc8f);
+}
+
+/* CSRF modes */
+.sec-viz--csrf .sec-wire--evil,
+.sec-viz--csrf .sec-wire--user,
+.sec-viz--csrf .sec-wire--post,
+.sec-viz--csrf .sec-dot--evil,
+.sec-viz--csrf .sec-dot--user,
+.sec-viz--csrf .sec-dot--post,
+.sec-viz--csrf .sec-pulse {
+  display: inline;
+}
+
+.sec-viz--csrf.is-attack .sec-wire--evil,
+.sec-viz--csrf.is-attack .sec-wire--post {
+  stroke: color-mix(in srgb, var(--alert) 55%, transparent);
+  stroke-dasharray: none;
+  stroke-width: 2;
+}
+
+.sec-viz--csrf.is-token .sec-wire--user,
+.sec-viz--csrf.is-form .sec-wire--user,
+.sec-viz--csrf.is-spa .sec-wire--user,
+.sec-viz--csrf.is-token .sec-wire--post,
+.sec-viz--csrf.is-form .sec-wire--post,
+.sec-viz--csrf.is-spa .sec-wire--post {
+  stroke: color-mix(in srgb, var(--ok, #8fbc8f) 55%, transparent);
+  stroke-dasharray: none;
+  stroke-width: 2;
+}
+
+.sec-viz--csrf.is-token .sec-dot--user,
+.sec-viz--csrf.is-form .sec-dot--user,
+.sec-viz--csrf.is-spa .sec-dot--user,
+.sec-viz--csrf.is-token .sec-dot--post,
+.sec-viz--csrf.is-form .sec-dot--post,
+.sec-viz--csrf.is-spa .sec-dot--post {
+  fill: var(--ok, #8fbc8f);
+}
+
+.sec-viz--csrf.is-form .sec-wire--evil,
+.sec-viz--csrf.is-spa .sec-wire--evil {
+  stroke: color-mix(in srgb, var(--alert) 35%, transparent);
+  stroke-dasharray: 2 5;
+}
+
+.sec-viz--csrf.is-form .sec-dot--evil,
+.sec-viz--csrf.is-spa .sec-dot--evil {
+  opacity: 0.35;
+}
+
+/* HTTPS modes */
+.sec-viz--https .sec-wire--secure,
+.sec-viz--https .sec-wire--secure-out,
+.sec-viz--https .sec-dot--secure,
+.sec-viz--https .sec-dot--secure-out,
+.sec-viz--https .sec-pulse {
+  display: inline;
+}
+
+.sec-viz--https.is-tls .sec-wire--secure,
+.sec-viz--https.is-tls .sec-wire--secure-out,
+.sec-viz--https.is-le .sec-wire--secure,
+.sec-viz--https.is-le .sec-wire--secure-out {
+  stroke: color-mix(in srgb, var(--ok, #8fbc8f) 55%, transparent);
+  stroke-dasharray: none;
+  stroke-width: 2.25;
+}
+
+.sec-viz--https.is-tls .sec-dot--secure,
+.sec-viz--https.is-tls .sec-dot--secure-out,
+.sec-viz--https.is-le .sec-dot--secure,
+.sec-viz--https.is-le .sec-dot--secure-out {
+  fill: var(--ok, #8fbc8f);
+}
+
+.sec-viz--https.is-hsts .sec-wire--redirect,
+.sec-viz--https.is-hsts .sec-dot--redirect,
+.sec-viz--https.is-hsts .sec-wire--secure,
+.sec-viz--https.is-hsts .sec-wire--secure-out,
+.sec-viz--https.is-hsts .sec-dot--secure,
+.sec-viz--https.is-hsts .sec-dot--secure-out {
+  display: inline;
+}
+
+.sec-viz--https.is-hsts .sec-wire--redirect {
+  stroke: color-mix(in srgb, var(--alert) 45%, transparent);
+  stroke-dasharray: 2 5;
+}
+
+.sec-viz--https.is-hsts .sec-wire--secure,
+.sec-viz--https.is-hsts .sec-wire--secure-out {
+  stroke: color-mix(in srgb, var(--ok, #8fbc8f) 55%, transparent);
+  stroke-dasharray: none;
+  stroke-width: 2;
+}
+
+.sec-viz--https.is-hsts .sec-dot--secure,
+.sec-viz--https.is-hsts .sec-dot--secure-out {
+  fill: var(--ok, #8fbc8f);
+}
+
+.sec-viz--https.is-mixed .sec-wire--secure,
+.sec-viz--https.is-mixed .sec-wire--secure-out,
+.sec-viz--https.is-mixed .sec-dot--secure,
+.sec-viz--https.is-mixed .sec-dot--secure-out,
+.sec-viz--https.is-mixed .sec-wire--http,
+.sec-viz--https.is-mixed .sec-dot--http {
+  display: inline;
+}
+
+.sec-viz--https.is-mixed .sec-wire--secure,
+.sec-viz--https.is-mixed .sec-wire--secure-out {
+  stroke: color-mix(in srgb, var(--ok, #8fbc8f) 45%, transparent);
+  stroke-dasharray: none;
+  stroke-width: 2;
+}
+
+.sec-viz--https.is-mixed .sec-wire--http {
+  stroke: color-mix(in srgb, var(--alert) 55%, transparent);
+  stroke-dasharray: 2 5;
+  stroke-width: 1.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sec-viz .sec-dot,
+  .sec-viz .sec-pulse {
+    animation: none !important;
+  }
+  .sec-viz .sec-dot animateMotion {
+    display: none;
+  }
+}
+
 /* ===== Project homework slides ===== */
 .proj-slide {
   display: flex;

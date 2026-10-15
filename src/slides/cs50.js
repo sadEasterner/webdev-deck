@@ -35,7 +35,7 @@ const group = (start, count, act, actNameKey, titlePrefix, titleStart, component
   }))
 
 // CS50W week ordering:
-// Intro → HTML,CSS → Git → Python → Django → SQL → JavaScript → UI/React → Testing → Scalability/Security
+// Intro → HTML,CSS → Git → Python → Django → SQL → JavaScript → UI/React → Testing → Deploy → Security
 // + Project homework pairs after relevant weeks
 
 let id = 1
@@ -137,13 +137,18 @@ add('XXVIII', 'cs50DeployContainers', [sec(9)])
 add('XXVIII', 'cs50DeployHosting', [topic('host')])
 add('XXVIII', 'cs50DeployScaling', [sec(1), sec(2), sec(3)])
 
+// Category: Security  (attacks → defenses → checklist)
+add('XXIX', 'cs50SecAttacks', [sec(4), sec(5)])
+add('XXIX', 'cs50SecDefense', [sec(6), sec(7)])
+add('XXIX', 'cs50SecPractice', [sec(10)])
+
 // Category: Tools
-add('XXIX', 'cs50ToolsEditor', [topic('vscode')])
-add('XXIX', 'cs50ToolsApi', [topic('apiclients')])
-add('XXIX', 'cs50ToolsDeps', [topic('deps')])
+add('XXX', 'cs50ToolsEditor', [topic('vscode')])
+add('XXX', 'cs50ToolsApi', [topic('apiclients')])
+add('XXX', 'cs50ToolsDeps', [topic('deps')])
 
 // Final Project homework — Capstone
-add('XXX', 'cs50finalName', [
+add('XXXI', 'cs50finalName', [
   ref('final501.title', Projects.FinalSlide1),
   ref('final502.title', Projects.FinalSlide2),
 ])

@@ -367,6 +367,402 @@ function CacheVisual({ mode, fa }) {
   )
 }
 
+function SqlInjectionVisual({ mode, fa }) {
+  // 0 vector · 1 effect · 2 prevention · 3 ORM
+  const modeClass = ['is-vector', 'is-effect', 'is-prevent', 'is-orm'][mode]
+  const caption = [
+    fa ? 'ورودی خطرناک داخل SQL' : 'Hostile input spliced into SQL',
+    fa ? 'همهٔ ردیف‌ها لو می‌روند' : 'All rows leak out',
+    fa ? 'جای‌نگهدار جدا از داده' : 'Placeholder keeps data separate',
+    fa ? 'ORM به‌طور پیش‌فرض امن است' : 'ORM is safe by default',
+  ][mode]
+  const status = [
+    fa ? 'UNSAFE · f-string' : 'UNSAFE · f-string',
+    fa ? 'BREACH · همهٔ کاربران' : 'BREACH · all users',
+    fa ? 'SAFE · %s' : 'SAFE · %s',
+    fa ? 'SAFE · ORM' : 'SAFE · ORM',
+  ][mode]
+
+  return (
+    <div className={`lb-viz sec-viz sec-viz--sqli ${modeClass}`} aria-hidden="true">
+      <div className="lb-viz__caption">
+        <span className="lb-viz__badge">SQLI</span>
+        <strong>{caption}</strong>
+      </div>
+      <svg className="lb-viz__svg" viewBox="0 0 520 220" preserveAspectRatio="xMidYMid meet" role="img">
+        <defs>
+          <linearGradient id="secGlowBad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="var(--alert)" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.08" />
+          </linearGradient>
+          <linearGradient id="secGlowOk" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="var(--ok, #8fbc8f)" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="var(--cool)" stopOpacity="0.1" />
+          </linearGradient>
+          <filter id="secSoft" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="2.2" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <path className="lb-wire sec-wire sec-wire--in" d="M 100 110 C 140 110, 160 110, 190 110" />
+        <path className="lb-wire sec-wire sec-wire--query" d="M 290 110 C 330 110, 360 110, 400 110" />
+        <path className="lb-wire sec-wire sec-wire--leak" d="M 400 90 C 360 50, 280 40, 200 40" />
+
+        <g className="lb-traffic">
+          <circle className="lb-dot sec-dot sec-dot--payload" r="5" filter="url(#secSoft)">
+            <animateMotion dur="1.8s" repeatCount="indefinite" path="M 100 110 C 140 110, 160 110, 190 110" />
+          </circle>
+          <circle className="lb-dot sec-dot sec-dot--query" r="4.5" filter="url(#secSoft)">
+            <animateMotion dur="1.8s" begin="0.45s" repeatCount="indefinite" path="M 290 110 C 330 110, 360 110, 400 110" />
+          </circle>
+          <circle className="lb-dot sec-dot sec-dot--leak" r="4" filter="url(#secSoft)">
+            <animateMotion dur="2.2s" begin="0.8s" repeatCount="indefinite" path="M 400 90 C 360 50, 280 40, 200 40" />
+          </circle>
+        </g>
+
+        <g className="lb-box sec-node sec-node--attacker" transform="translate(18, 78)">
+          <rect width="82" height="64" rx="10" />
+          <text x="41" y="28" textAnchor="middle">{fa ? 'مهاجم' : 'Attacker'}</text>
+          <text x="41" y="46" textAnchor="middle" className="lb-sub">{`' OR '1'='1`}</text>
+        </g>
+
+        <g className={`lb-box sec-node sec-node--app ${mode >= 2 ? 'is-safe' : 'is-hot'}`} transform="translate(190, 72)">
+          <rect width="100" height="76" rx="12" fill={mode >= 2 ? 'url(#secGlowOk)' : 'url(#secGlowBad)'} />
+          <rect width="100" height="76" rx="12" className="lb-box__stroke" />
+          <text x="50" y="28" textAnchor="middle">{mode >= 3 ? 'ORM' : 'App'}</text>
+          <text x="50" y="46" textAnchor="middle" className="lb-sub">
+            {mode >= 2 ? (fa ? 'جداسازی' : 'bound params') : (fa ? 'رشتهٔ خام' : 'raw string')}
+          </text>
+          <circle className="lb-heartbeat sec-pulse" cx="50" cy="60" r="3" />
+        </g>
+
+        <g className={`lb-box sec-node sec-node--db ${mode === 1 ? 'is-breach' : ''}`} transform="translate(400, 78)">
+          <rect width="100" height="64" rx="10" />
+          <text x="50" y="28" textAnchor="middle">DB</text>
+          <text x="50" y="46" textAnchor="middle" className="lb-sub">
+            {mode === 1 ? (fa ? 'همهٔ ردیف‌ها' : 'ALL rows') : mode >= 2 ? (fa ? '۱ ردیف' : '1 row') : 'users'}
+          </text>
+        </g>
+
+        <g className="sec-chip" transform="translate(18, 18)">
+          <rect width="150" height="28" rx="8" />
+          <text x="75" y="18" textAnchor="middle">{status}</text>
+        </g>
+      </svg>
+      <div className="lb-viz__legend">
+        <span><i className="lb-leg lb-leg--req" />{fa ? 'ورودی' : 'input'}</span>
+        {mode < 2 && <span><i className="lb-leg lb-leg--bad" />{fa ? 'حمله' : 'attack'}</span>}
+        {mode >= 2 && <span><i className="lb-leg lb-leg--ok" />{fa ? 'امن' : 'safe'}</span>}
+      </div>
+    </div>
+  )
+}
+
+function XssVisual({ mode, fa }) {
+  // 0 stored · 1 reflected · 2 escaping · 3 CSP
+  const modeClass = ['is-stored', 'is-reflected', 'is-escape', 'is-csp'][mode]
+  const caption = [
+    fa ? 'اسکریپت در پایگاه داده ذخیره می‌شود' : 'Script saved in the database',
+    fa ? 'اسکریپت در پاسخ برمی‌گردد' : 'Script echoed in the response',
+    fa ? 'Django متن را escape می‌کند' : 'Django escapes the markup',
+    fa ? 'CSP اجرای اسکریپت را رد می‌کند' : 'CSP blocks the script',
+  ][mode]
+  const status = [
+    fa ? 'STORED · اجرا' : 'STORED · executes',
+    fa ? 'REFLECTED · اجرا' : 'REFLECTED · executes',
+    fa ? 'ESCAPED · متن' : 'ESCAPED · text',
+    fa ? 'CSP · مسدود' : 'CSP · blocked',
+  ][mode]
+
+  return (
+    <div className={`lb-viz sec-viz sec-viz--xss ${modeClass}`} aria-hidden="true">
+      <div className="lb-viz__caption">
+        <span className="lb-viz__badge">XSS</span>
+        <strong>{caption}</strong>
+      </div>
+      <svg className="lb-viz__svg" viewBox="0 0 520 220" preserveAspectRatio="xMidYMid meet" role="img">
+        <defs>
+          <linearGradient id="xssGlowBad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="var(--alert)" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.08" />
+          </linearGradient>
+          <linearGradient id="xssGlowOk" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="var(--ok, #8fbc8f)" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="var(--cool)" stopOpacity="0.1" />
+          </linearGradient>
+          <filter id="xssSoft" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="2.2" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <path className="lb-wire sec-wire sec-wire--store" d="M 100 70 C 160 70, 210 110, 260 110" />
+        <path className="lb-wire sec-wire sec-wire--serve" d="M 360 110 C 400 110, 430 150, 470 150" />
+        <path className="lb-wire sec-wire sec-wire--reflect" d="M 100 150 C 180 150, 240 110, 300 110" />
+        <path className="lb-wire sec-wire sec-wire--victim" d="M 300 110 C 360 110, 410 150, 470 150" />
+
+        <g className="lb-traffic">
+          <circle className="lb-dot sec-dot sec-dot--store" r="5" filter="url(#xssSoft)">
+            <animateMotion dur="2s" repeatCount="indefinite" path="M 100 70 C 160 70, 210 110, 260 110" />
+          </circle>
+          <circle className="lb-dot sec-dot sec-dot--serve" r="4.5" filter="url(#xssSoft)">
+            <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M 360 110 C 400 110, 430 150, 470 150" />
+          </circle>
+          <circle className="lb-dot sec-dot sec-dot--reflect" r="5" filter="url(#xssSoft)">
+            <animateMotion dur="1.8s" repeatCount="indefinite" path="M 100 150 C 180 150, 240 110, 300 110" />
+          </circle>
+          <circle className="lb-dot sec-dot sec-dot--victim" r="4.5" filter="url(#xssSoft)">
+            <animateMotion dur="1.8s" begin="0.5s" repeatCount="indefinite" path="M 300 110 C 360 110, 410 150, 470 150" />
+          </circle>
+        </g>
+
+        <g className="lb-box sec-node sec-node--attacker" transform="translate(18, 42)">
+          <rect width="82" height="56" rx="10" />
+          <text x="41" y="24" textAnchor="middle">{fa ? 'مهاجم' : 'Attacker'}</text>
+          <text x="41" y="42" textAnchor="middle" className="lb-sub">{'<script>'}</text>
+        </g>
+
+        <g className={`lb-box sec-node sec-node--db ${mode === 0 ? 'is-hot' : ''}`} transform="translate(250, 78)">
+          <rect width="100" height="64" rx="10" fill={mode === 0 ? 'url(#xssGlowBad)' : undefined} />
+          <text x="50" y="28" textAnchor="middle">DB / App</text>
+          <text x="50" y="46" textAnchor="middle" className="lb-sub">
+            {mode === 2 ? '&lt;script&gt;' : mode === 3 ? 'CSP check' : 'bio field'}
+          </text>
+        </g>
+
+        <g className={`lb-box sec-node sec-node--victim ${mode >= 2 ? 'is-safe' : 'is-breach'}`} transform="translate(420, 118)">
+          <rect width="90" height="64" rx="10" fill={mode >= 2 ? 'url(#xssGlowOk)' : 'url(#xssGlowBad)'} />
+          <rect width="90" height="64" rx="10" className="lb-box__stroke" />
+          <text x="45" y="28" textAnchor="middle">{fa ? 'قربانی' : 'Victim'}</text>
+          <text x="45" y="46" textAnchor="middle" className="lb-sub">
+            {mode >= 2 ? (fa ? 'امن' : 'safe') : (fa ? 'اجرا شد' : 'runs JS')}
+          </text>
+          <circle className="lb-heartbeat sec-pulse" cx="45" cy="56" r="3" />
+        </g>
+
+        <g className="sec-chip" transform="translate(18, 18)">
+          <rect width="150" height="28" rx="8" />
+          <text x="75" y="18" textAnchor="middle">{status}</text>
+        </g>
+      </svg>
+      <div className="lb-viz__legend">
+        <span><i className="lb-leg lb-leg--req" />{fa ? 'اسکریپت' : 'script'}</span>
+        {mode < 2 && <span><i className="lb-leg lb-leg--bad" />{fa ? 'اجرا' : 'executes'}</span>}
+        {mode >= 2 && <span><i className="lb-leg lb-leg--ok" />{fa ? 'مسدود / متن' : 'blocked / text'}</span>}
+      </div>
+    </div>
+  )
+}
+
+function CsrfVisual({ mode, fa }) {
+  // 0 attack · 1 token · 2 django form · 3 SPA
+  const modeClass = ['is-attack', 'is-token', 'is-form', 'is-spa'][mode]
+  const caption = [
+    fa ? 'سایت بد با session شما POST می‌کند' : 'Evil site POSTs with your session',
+    fa ? 'توکن مخفی در فرم' : 'Secret token inside the form',
+    fa ? 'Django توکن را بررسی می‌کند' : 'Django checks the token',
+    fa ? 'هدر X-CSRFToken در fetch' : 'X-CSRFToken header on fetch',
+  ][mode]
+  const status = [
+    fa ? 'FORGED · قبول؟' : 'FORGED · accepted?',
+    fa ? 'TOKEN · لازم' : 'TOKEN · required',
+    fa ? 'BLOCKED · بدون توکن' : 'BLOCKED · no token',
+    fa ? 'OK · هدر' : 'OK · header',
+  ][mode]
+
+  return (
+    <div className={`lb-viz sec-viz sec-viz--csrf ${modeClass}`} aria-hidden="true">
+      <div className="lb-viz__caption">
+        <span className="lb-viz__badge">CSRF</span>
+        <strong>{caption}</strong>
+      </div>
+      <svg className="lb-viz__svg" viewBox="0 0 520 220" preserveAspectRatio="xMidYMid meet" role="img">
+        <defs>
+          <linearGradient id="csrfGlowBad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="var(--alert)" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.08" />
+          </linearGradient>
+          <linearGradient id="csrfGlowOk" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="var(--ok, #8fbc8f)" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="var(--cool)" stopOpacity="0.1" />
+          </linearGradient>
+          <filter id="csrfSoft" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="2.2" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <path className="lb-wire sec-wire sec-wire--evil" d="M 110 60 C 180 60, 240 100, 300 100" />
+        <path className="lb-wire sec-wire sec-wire--user" d="M 110 160 C 180 160, 240 120, 300 120" />
+        <path className="lb-wire sec-wire sec-wire--post" d="M 400 110 C 430 110, 450 110, 470 110" />
+
+        <g className="lb-traffic">
+          <circle className="lb-dot sec-dot sec-dot--evil" r="5" filter="url(#csrfSoft)">
+            <animateMotion dur="2s" repeatCount="indefinite" path="M 110 60 C 180 60, 240 100, 300 100" />
+          </circle>
+          <circle className="lb-dot sec-dot sec-dot--user" r="4.5" filter="url(#csrfSoft)">
+            <animateMotion dur="2s" begin="0.5s" repeatCount="indefinite" path="M 110 160 C 180 160, 240 120, 300 120" />
+          </circle>
+          <circle className="lb-dot sec-dot sec-dot--post" r="4" filter="url(#csrfSoft)">
+            <animateMotion dur="1.6s" begin="0.9s" repeatCount="indefinite" path="M 400 110 C 430 110, 450 110, 470 110" />
+          </circle>
+        </g>
+
+        <g className="lb-box sec-node sec-node--evil" transform="translate(18, 32)">
+          <rect width="92" height="56" rx="10" fill={mode === 0 ? 'url(#csrfGlowBad)' : undefined} />
+          <text x="46" y="24" textAnchor="middle">{fa ? 'سایت بد' : 'Evil site'}</text>
+          <text x="46" y="42" textAnchor="middle" className="lb-sub">POST /bid</text>
+        </g>
+
+        <g className="lb-box sec-node sec-node--user" transform="translate(18, 132)">
+          <rect width="92" height="56" rx="10" />
+          <text x="46" y="24" textAnchor="middle">{fa ? 'کاربر' : 'User'}</text>
+          <text x="46" y="42" textAnchor="middle" className="lb-sub">session</text>
+        </g>
+
+        <g className={`lb-box sec-node sec-node--browser ${mode >= 1 ? 'is-hot' : ''}`} transform="translate(290, 78)">
+          <rect width="110" height="64" rx="12" fill={mode >= 1 ? 'url(#csrfGlowOk)' : undefined} />
+          <rect width="110" height="64" rx="12" className="lb-box__stroke" />
+          <text x="55" y="26" textAnchor="middle">{fa ? 'مرورگر' : 'Browser'}</text>
+          <text x="55" y="44" textAnchor="middle" className="lb-sub">
+            {mode === 0 ? 'cookie only' : mode === 3 ? 'X-CSRFToken' : 'csrf_token'}
+          </text>
+          <circle className="lb-heartbeat sec-pulse" cx="55" cy="54" r="3" />
+        </g>
+
+        <g className={`lb-box sec-node sec-node--app ${mode >= 2 ? 'is-safe' : mode === 0 ? 'is-breach' : ''}`} transform="translate(430, 78)">
+          <rect width="72" height="64" rx="10" fill={mode >= 2 ? 'url(#csrfGlowOk)' : mode === 0 ? 'url(#csrfGlowBad)' : undefined} />
+          <text x="36" y="28" textAnchor="middle">Django</text>
+          <text x="36" y="46" textAnchor="middle" className="lb-sub">
+            {mode === 0 ? (fa ? 'فریب' : 'fooled') : mode >= 2 ? (fa ? 'بررسی' : 'verify') : 'API'}
+          </text>
+        </g>
+
+        <g className="sec-chip" transform="translate(130, 18)">
+          <rect width="160" height="28" rx="8" />
+          <text x="80" y="18" textAnchor="middle">{status}</text>
+        </g>
+      </svg>
+      <div className="lb-viz__legend">
+        <span><i className="lb-leg lb-leg--bad" />{fa ? 'درخواست جعلی' : 'forged POST'}</span>
+        <span><i className="lb-leg lb-leg--ok" />{fa ? 'توکن' : 'token'}</span>
+      </div>
+    </div>
+  )
+}
+
+function HttpsVisual({ mode, fa }) {
+  // 0 TLS · 1 Let's Encrypt · 2 HSTS · 3 mixed
+  const modeClass = ['is-tls', 'is-le', 'is-hsts', 'is-mixed'][mode]
+  const caption = [
+    fa ? 'تونل رمزگذاری‌شده TLS' : 'Encrypted TLS tunnel',
+    fa ? 'گواهی رایگان خودکار' : 'Free automated certificate',
+    fa ? 'اجبار به HTTPS' : 'Force HTTPS forever',
+    fa ? 'منبع HTTP صفحه را می‌شکند' : 'HTTP asset breaks the page',
+  ][mode]
+  const status = [
+    fa ? 'TLS · قفل' : 'TLS · locked',
+    fa ? 'CERT · Let\'s Encrypt' : 'CERT · Let\'s Encrypt',
+    fa ? 'HSTS · اجبار' : 'HSTS · enforced',
+    fa ? 'MIXED · هشدار' : 'MIXED · warning',
+  ][mode]
+
+  return (
+    <div className={`lb-viz sec-viz sec-viz--https ${modeClass}`} aria-hidden="true">
+      <div className="lb-viz__caption">
+        <span className="lb-viz__badge">TLS</span>
+        <strong>{caption}</strong>
+      </div>
+      <svg className="lb-viz__svg" viewBox="0 0 520 220" preserveAspectRatio="xMidYMid meet" role="img">
+        <defs>
+          <linearGradient id="tlsGlow" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="var(--ok, #8fbc8f)" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="var(--cool)" stopOpacity="0.12" />
+          </linearGradient>
+          <linearGradient id="tlsGlowBad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="var(--alert)" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.08" />
+          </linearGradient>
+          <filter id="tlsSoft" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="2.2" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <path className="lb-wire sec-wire sec-wire--secure" d="M 110 110 C 180 110, 260 110, 400 110" />
+        <path className="lb-wire sec-wire sec-wire--secure-out" d="M 320 110 C 350 110, 375 110, 400 110" />
+        <path className="lb-wire sec-wire sec-wire--http" d="M 110 150 C 200 170, 300 170, 400 150" />
+        <path className="lb-wire sec-wire sec-wire--redirect" d="M 110 70 C 180 35, 280 35, 400 90" />
+
+        <g className="lb-traffic">
+          <circle className="lb-dot sec-dot sec-dot--secure" r="5" filter="url(#tlsSoft)">
+            <animateMotion dur="2.2s" repeatCount="indefinite" path="M 110 110 C 180 110, 260 110, 400 110" />
+          </circle>
+          <circle className="lb-dot sec-dot sec-dot--secure-out" r="4.5" filter="url(#tlsSoft)">
+            <animateMotion dur="2.2s" begin="0.7s" repeatCount="indefinite" path="M 110 110 C 180 110, 260 110, 400 110" />
+          </circle>
+          <circle className="lb-dot sec-dot sec-dot--http" r="4" filter="url(#tlsSoft)">
+            <animateMotion dur="2.4s" begin="0.4s" repeatCount="indefinite" path="M 110 150 C 200 170, 300 170, 400 150" />
+          </circle>
+          <circle className="lb-dot sec-dot sec-dot--redirect" r="4.5" filter="url(#tlsSoft)">
+            <animateMotion dur="2.2s" repeatCount="indefinite" path="M 110 70 C 180 35, 280 35, 400 90" />
+          </circle>
+        </g>
+
+        <g className="lb-box sec-node sec-node--browser" transform="translate(18, 78)">
+          <rect width="92" height="64" rx="10" />
+          <text x="46" y="28" textAnchor="middle">{fa ? 'مرورگر' : 'Browser'}</text>
+          <text x="46" y="46" textAnchor="middle" className="lb-sub">
+            {mode === 2 ? 'http://…' : mode === 3 ? 'https page' : 'client'}
+          </text>
+        </g>
+
+        <g className={`lb-box sec-node sec-node--tunnel ${mode !== 3 ? 'is-safe' : 'is-breach'}`} transform="translate(200, 72)">
+          <rect width="120" height="76" rx="14" fill={mode === 3 ? 'url(#tlsGlowBad)' : 'url(#tlsGlow)'} />
+          <rect width="120" height="76" rx="14" className="lb-box__stroke" />
+          <text x="60" y="30" textAnchor="middle">
+            {mode === 1 ? 'Let\'s Encrypt' : mode === 2 ? 'HSTS' : mode === 3 ? 'Mixed' : 'TLS'}
+          </text>
+          <text x="60" y="48" textAnchor="middle" className="lb-sub">
+            {mode === 1 ? (fa ? 'گواهی' : 'certificate') : mode === 2 ? 'upgrade' : mode === 3 ? 'http image' : (fa ? 'رمزنگاری' : 'encrypted')}
+          </text>
+          <circle className="lb-heartbeat sec-pulse" cx="60" cy="60" r="3" />
+        </g>
+
+        <g className="lb-box sec-node sec-node--server" transform="translate(400, 78)">
+          <rect width="100" height="64" rx="10" />
+          <text x="50" y="28" textAnchor="middle">{fa ? 'سرور' : 'Server'}</text>
+          <text x="50" y="46" textAnchor="middle" className="lb-sub">
+            {mode === 1 ? 'Certbot' : 'nginx + Django'}
+          </text>
+        </g>
+
+        <g className="sec-chip" transform="translate(18, 18)">
+          <rect width="170" height="28" rx="8" />
+          <text x="85" y="18" textAnchor="middle">{status}</text>
+        </g>
+      </svg>
+      <div className="lb-viz__legend">
+        <span><i className="lb-leg lb-leg--ok" />{fa ? 'HTTPS' : 'HTTPS'}</span>
+        {(mode === 2 || mode === 3) && <span><i className="lb-leg lb-leg--bad" />{fa ? 'HTTP' : 'HTTP'}</span>}
+      </div>
+    </div>
+  )
+}
+
 function SecLesson({ index }) {
   const { lang } = useLang()
   const fa = lang === 'fa'
@@ -376,7 +772,11 @@ function SecLesson({ index }) {
   const concept = lesson.concepts[active]
   const isLoadBalancer = index === 1
   const isCaching = index === 2
-  const useViz = isLoadBalancer || isCaching
+  const isSqli = index === 3
+  const isXss = index === 4
+  const isCsrf = index === 5
+  const isHttps = index === 6
+  const useViz = isLoadBalancer || isCaching || isSqli || isXss || isCsrf || isHttps
 
   return (
     <div className={`slide git-act${useViz ? ' lb-slide' : ''}`}>
@@ -389,6 +789,14 @@ function SecLesson({ index }) {
             <LoadBalancerVisual mode={active} fa={fa} />
           ) : isCaching ? (
             <CacheVisual mode={active} fa={fa} />
+          ) : isSqli ? (
+            <SqlInjectionVisual mode={active} fa={fa} />
+          ) : isXss ? (
+            <XssVisual mode={active} fa={fa} />
+          ) : isCsrf ? (
+            <CsrfVisual mode={active} fa={fa} />
+          ) : isHttps ? (
+            <HttpsVisual mode={active} fa={fa} />
           ) : (
             <div className="fund-visual">
               {lesson.concepts.map(([label], i) => (
