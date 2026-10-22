@@ -1,6 +1,7 @@
 import { slides as webdevSlides } from './slides/index.js'
 import { slides as cs50Slides } from './slides/cs50.js'
 import { slides as djangoLibrarySlides } from './slides/library/index.js'
+import { slides as cs50FinalSlides } from './slides/actCs50Final.jsx'
 
 export const DECKS = [
   {
@@ -20,6 +21,15 @@ export const DECKS = [
     actCountKey: 'cs50DeckMeta',
     slides: cs50Slides,
     accentColor: '#a0c4ff',
+  },
+  {
+    id: 'cs50final',
+    path: '/cs50final',
+    titleKey: 'cs50FinalDeckTitle',
+    blurbKey: 'cs50FinalDeckBlurb',
+    actCountKey: 'cs50FinalDeckMeta',
+    slides: cs50FinalSlides,
+    accentColor: '#f2a65a',
   },
   {
     id: 'django-library',

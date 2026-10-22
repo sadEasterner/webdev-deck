@@ -1505,6 +1505,10 @@ Object.assign(en, {
   cs50DeckBlurb: 'Follows the Harvard CS50W curriculum: HTML/CSS, Git, Python, Django, SQL, JavaScript, User Interfaces, Testing, and Security — with project briefings.',
   cs50DeckMeta: (n) => `${n} slides · CS50W`,
 
+  cs50FinalDeckTitle: 'CS50 Final: Build Your Capstone',
+  cs50FinalDeckBlurb: 'A step-by-step walkthrough of the CS50W final project for starters: every page, every file, what you should see, and how to fix it when you get stuck.',
+  cs50FinalDeckMeta: (n) => `${n} slides · step by step`,
+
   djangoDeckTitle: 'Django: Library Management System',
   djangoDeckBlurb: 'A project-based Django course for Python beginners. Build a real library app — books, members, borrowing, and auth — one problem at a time.',
   djangoDeckMeta: (n) => `${n} slides · 11 modules`,
@@ -1576,6 +1580,12 @@ Object.assign(en, {
   cs50ToolsApi: 'Tools — API Clients',
   cs50ToolsDebug: 'Tools — Debugging',
   cs50ToolsDeps: 'Tools — Dependencies',
+  cs50FinalRules: 'CS50 Final — Rules & Map',
+  cs50FinalSetup: 'CS50 Final — Setup',
+  cs50FinalModels: 'CS50 Final — Models',
+  cs50FinalPages: 'CS50 Final — Pages',
+  cs50FinalJs: 'CS50 Final — JavaScript',
+  cs50FinalFinish: 'CS50 Final — Mobile, README, Submit',
   cs50finalName: 'Final Project — Capstone',
 
   // Git slide titles
@@ -1763,6 +1773,10 @@ Object.assign(fa, {
   cs50DeckBlurb: 'برنامهٔ درسی CS50W هاروارد: HTML/CSS، Git، Python، Django، SQL، JavaScript، رابط کاربری، تست و امنیت.',
   cs50DeckMeta: (n) => `${n} اسلاید · CS50W`,
 
+  cs50FinalDeckTitle: 'پروژهٔ نهایی CS50: ساخت قدم‌به‌قدم',
+  cs50FinalDeckBlurb: 'راهنمای گام‌به‌گام پروژهٔ نهایی CS50W برای تازه‌کارها: همهٔ صفحه‌ها و فایل‌ها، نتیجه‌ای که باید ببینید و راه‌حل وقتی گیر می‌کنید.',
+  cs50FinalDeckMeta: (n) => `${n} اسلاید · گام‌به‌گام`,
+
   djangoDeckTitle: 'جنگو: سامانهٔ مدیریت کتابخانه',
   djangoDeckBlurb: 'دورهٔ پروژه‌محور جنگو برای کسانی که پایتون را در حد مبتدی بلدند. با ساخت یک سامانهٔ واقعی کتابخانه، کتاب، عضو، امانت و ورود را قدم‌به‌قدم یاد می‌گیرید.',
   djangoDeckMeta: (n) => `${n} اسلاید · ۱۱ فصل`,
@@ -1834,6 +1848,12 @@ Object.assign(fa, {
   cs50ToolsApi: 'ابزارها — کلاینت API',
   cs50ToolsDebug: 'ابزارها — عیب‌یابی',
   cs50ToolsDeps: 'ابزارها — وابستگی‌ها',
+  cs50FinalRules: 'پروژهٔ نهایی — قوانین و نقشه',
+  cs50FinalSetup: 'پروژهٔ نهایی — راه‌اندازی',
+  cs50FinalModels: 'پروژهٔ نهایی — مدل‌ها',
+  cs50FinalPages: 'پروژهٔ نهایی — صفحه‌ها',
+  cs50FinalJs: 'پروژهٔ نهایی — جاوااسکریپت',
+  cs50FinalFinish: 'پروژهٔ نهایی — موبایل، README و ارسال',
   cs50finalName: 'پروژهٔ نهایی — Capstone',
 
   // Git slide titles (FA)

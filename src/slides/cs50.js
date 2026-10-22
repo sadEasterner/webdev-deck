@@ -147,7 +147,7 @@ add('XXX', 'cs50ToolsEditor', [topic('vscode')])
 add('XXX', 'cs50ToolsApi', [topic('apiclients')])
 add('XXX', 'cs50ToolsDeps', [topic('deps')])
 
-// Final Project homework — Capstone
+// Final Project homework — Capstone (full step-by-step build lives in the CS50 Final deck)
 add('XXXI', 'cs50finalName', [
   ref('final501.title', Projects.FinalSlide1),
   ref('final502.title', Projects.FinalSlide2),

@@ -2,6 +2,7 @@
 const KEYS = {
   webdev: 'webdev2025',
   cs50web: 'cs50web2025',
+  cs50final: 'cs50final2026',
   'django-library': 'django2026',
 }
 
