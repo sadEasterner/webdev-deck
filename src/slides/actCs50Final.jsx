@@ -32,8 +32,8 @@ const NAV_BRAND = `<nav class="container nav">
 const NAV_AUTH = `<nav class="container nav">
   <a href="{% url 'index' %}" class="brand">Study Planner</a>
   {% if user.is_authenticated %}
-    <!-- logout must be a POST form in Django 5+ -->
-    <form method="post" action="{% url 'logout' %}">
+    <!-- JS in common.js posts this form with fetch (no page reload submit) -->
+    <form id="logout-form" action="{% url 'logout' %}">
       {% csrf_token %}
       <button type="submit">Log out ({{ user.username }})</button>
     </form>
@@ -47,7 +47,7 @@ const NAV_TOPICS = `<nav class="container nav">
   <a href="{% url 'index' %}" class="brand">Study Planner</a>
   {% if user.is_authenticated %}
     <a href="{% url 'topics' %}">Topics</a>          <!-- new -->
-    <form method="post" action="{% url 'logout' %}">
+    <form id="logout-form" action="{% url 'logout' %}">
       {% csrf_token %}
       <button type="submit">Log out ({{ user.username }})</button>
     </form>
@@ -62,7 +62,7 @@ const NAV_FULL = `<nav class="container nav">
   {% if user.is_authenticated %}
     <a href="{% url 'topics' %}">Topics</a>
     <a href="{% url 'new_session' %}">New session</a>   <!-- new -->
-    <form method="post" action="{% url 'logout' %}">
+    <form id="logout-form" action="{% url 'logout' %}">
       {% csrf_token %}
       <button type="submit">Log out ({{ user.username }})</button>
     </form>
@@ -176,7 +176,7 @@ const STEPS = [
     todo: [
       [
         'Django on the back-end with at least one model. We build two: `Topic` and `Session`.',
-        'JavaScript on the front-end that does real work. We save changes with `fetch`, without reloading the page.',
+        'JavaScript on the front-end that does real work: forms and actions use `fetch` (separate `.js` file per page), without a native form submit / full reload.',
         'Mobile-responsive: every page must work on a 375px-wide phone screen.',
         'More complex than Projects 0–4, and clearly different from all of them.',
         'A long `README.md` with a section titled exactly `Distinctiveness and Complexity`.',
@@ -186,7 +186,7 @@ const STEPS = [
       ],
       [
         'بک‌اند با جنگو و دست‌کم یک مدل. ما دو مدل می‌سازیم: `Topic` و `Session`.',
-        'جاوااسکریپت در فرانت‌اند که کار واقعی انجام دهد. ما تغییرات را با `fetch` و بدون بارگذاری دوبارهٔ صفحه ذخیره می‌کنیم.',
+        'جاوااسکریپت در فرانت‌اند که کار واقعی انجام دهد: فرم‌ها و اکشن‌ها با `fetch` (یک فایل `.js` جدا برای هر صفحه) و بدون submit معمولی / رفرش کامل.',
         'واکنش‌گرا برای موبایل: همهٔ صفحه‌ها باید روی گوشی با عرض ۳۷۵ پیکسل درست کار کنند.',
         'پیچیده‌تر از پروژه‌های ۰ تا ۴ و آشکارا متفاوت با همهٔ آن‌ها.',
         'یک `README.md` مفصل با بخشی دقیقاً با عنوان `Distinctiveness and Complexity`.',
@@ -214,7 +214,7 @@ const STEPS = [
     ├── templates/
     │   ├── planner/           # layout, index, topics, topic, session_form
     │   └── registration/      # login, register
-    └── static/planner/        # planner.js, styles.css`,
+    └── static/planner/        # common.js + one .js per page, styles.css`,
       },
     ],
     expect: [
@@ -393,14 +393,14 @@ const STEPS = [
         step: 'auth',
       },
       {
-        url: '/accounts/login/',
+        url: '/login  ·  /logout',
         name: ['Log in / Log out', 'ورود و خروج'],
         desc: [
-          'Built into Django. You only write the login template; logout is a POST form in the nav.',
-          'جنگو این صفحه را آماده دارد. شما فقط قالب ورود را می‌نویسید؛ خروج یک فرم POST در نوار بالای صفحه است.',
+          'Your login and logout views. Forms post with fetch from `login.js` and `common.js` — not a native browser submit.',
+          'ویوهای ورود و خروج خودتان. فرم‌ها با fetch از `login.js` و `common.js` فرستاده می‌شوند؛ نه با submit معمولی مرورگر.',
         ],
-        route: 'path("accounts/", include("django.contrib.auth.urls"))',
-        view: 'Django built-in LoginView / LogoutView',
+        route: 'path("login", views.login_view, name="login")\npath("logout", views.logout_view, name="logout")',
+        view: 'login_view + logout_view (JSON on POST)',
         template: 'planner/templates/registration/login.html',
         login: false,
         step: 'auth',
@@ -409,8 +409,8 @@ const STEPS = [
         url: '/topics',
         name: ['Topics', 'موضوع‌ها'],
         desc: [
-          'Lists your topics with total planned minutes, and has a form to add a new topic.',
-          'موضوع‌های شما را با جمع دقیقه‌های برنامه‌ریزی‌شده نشان می‌دهد و فرمی برای افزودن موضوع جدید دارد.',
+          'Lists your topics with total planned minutes. Adding a topic is posted by `topics.js` with fetch.',
+          'موضوع‌های شما را با جمع دقیقه‌های برنامه‌ریزی‌شده نشان می‌دهد. افزودن موضوع را `topics.js` با fetch می‌فرستد.',
         ],
         route: 'path("topics", views.topics, name="topics")',
         view: 'topics',
@@ -1118,8 +1118,10 @@ def index(request):
     <main class="container">
       {% block body %}{% endblock %}
     </main>
-    <!-- the file is created in step {step:loadjs}; a 404 for it is OK until then -->
-    <script src="{% static 'planner/planner.js' %}"></script>
+    <!-- common.js is shared; each page adds its own file in {% block scripts %} -->
+    <!-- 404 for these is OK until you create them in the JS steps -->
+    <script src="{% static 'planner/common.js' %}"></script>
+    {% block scripts %}{% endblock %}
   </body>
 </html>`,
       },
@@ -1197,73 +1199,85 @@ def index(request):
     stage: 'pages',
     id: 'auth',
     yours: [
-      ["This step is the same for every idea. Copy the pattern, then write your own page titles and texts for {app}.", "Decide which pages need a login. For a personal tool, almost every page does.", "If your idea has two kinds of users (for example tutor and student), add a field or a group for the role now and test both."],
-      ["این گام برای همهٔ ایده‌ها یکی است. الگو را بردارید و عنوان‌ها و متن‌های صفحه را برای {app} خودتان بنویسید.", "تصمیم بگیرید کدام صفحه‌ها ورود لازم دارند. در یک ابزار شخصی تقریباً همهٔ صفحه‌ها.", "اگر ایده‌تان دو نوع کاربر دارد (مثلاً معلم و دانش‌آموز)، همین حالا یک فیلد یا گروه برای نقش اضافه کنید و هر دو را آزمایش کنید."],
+      ["This step is the same for every idea. Copy the pattern, then write your own page titles and texts for {app}.", "Decide which pages need a login. For a personal tool, almost every page does.", "If your idea has two kinds of users (for example tutor and student), add a field or a group for the role now and test both.", "Each form page gets its own `.js` file. Do not put JavaScript inside the HTML templates."],
+      ["این گام برای همهٔ ایده‌ها یکی است. الگو را بردارید و عنوان‌ها و متن‌های صفحه را برای {app} خودتان بنویسید.", "تصمیم بگیرید کدام صفحه‌ها ورود لازم دارند. در یک ابزار شخصی تقریباً همهٔ صفحه‌ها.", "اگر ایده‌تان دو نوع کاربر دارد (مثلاً معلم و دانش‌آموز)، همین حالا یک فیلد یا گروه برای نقش اضافه کنید و هر دو را آزمایش کنید.", "هر صفحهٔ فرم، فایل `.js` خودش را دارد. جاوااسکریپت را داخل قالب HTML نگذارید."],
     ],
     title: ['Page 2 · Register, Log In, Log Out', 'صفحهٔ ۲ · ثبت‌نام، ورود و خروج'],
     lede: [
-      'Django already has login and logout views. You add the URLs, two templates, and a small register view — then you stop needing `/admin/` to log in.',
-      'جنگو ویوهای ورود و خروج را از قبل دارد. شما آدرس‌ها، دو قالب و یک ویوی کوچک ثبت‌نام اضافه می‌کنید؛ از این به بعد برای ورود به `/admin/` نیازی نیست.',
+      'Forms do not use the browser’s normal submit. Each page has its own `.js` file that posts with `fetch` and the view answers with JSON. Then JavaScript redirects or shows the error.',
+      'فرم‌ها با submit معمولی مرورگر کار نمی‌کنند. هر صفحه فایل `.js` خودش را دارد که با `fetch` می‌فرستد و ویو با JSON جواب می‌دهد؛ بعد جاوااسکریپت ریدایرکت می‌کند یا خطا را نشان می‌دهد.',
     ],
     todo: [
       [
-        'Add the `accounts/` line to `capstone/urls.py`. It gives you `/accounts/login/` and `/accounts/logout/`.',
-        'Add `LOGIN_REDIRECT_URL` and `LOGOUT_REDIRECT_URL` at the bottom of `settings.py`.',
-        'Write the `register` view (replace the imports at the top of `views.py`) and add its URL.',
-        'Create `planner/templates/registration/login.html` and `register.html`.',
-        'Replace the `<nav>` in `layout.html`. Log out is a POST form — Django 5 does not accept a plain logout link.',
+        'You do not need `LOGIN_REDIRECT_URL` — JavaScript reads `redirect` from the JSON.',
+        'Write `login_view`, `logout_view`, and `register` so POST returns `JsonResponse` (GET still renders the HTML).',
+        'Add the three URLs in `planner/urls.py`.',
+        'Create `login.html` and `register.html` — HTML only, no `<script>` with code inside.',
+        'Create `common.js` (helpers + logout) and `login.js` / `register.js`. Load them with `{% block scripts %}` and a `<script src>` only.',
+        'Replace the `<nav>` in `layout.html` with the logout form that `common.js` handles.',
       ],
       [
-        'خط `accounts/` را به `capstone/urls.py` اضافه کنید؛ آدرس‌های `/accounts/login/` و `/accounts/logout/` را می‌دهد.',
-        'تنظیم‌های `LOGIN_REDIRECT_URL` و `LOGOUT_REDIRECT_URL` را به انتهای `settings.py` اضافه کنید.',
-        'ویوی `register` را بنویسید (importهای بالای `views.py` را جایگزین کنید) و آدرسش را اضافه کنید.',
-        'فایل‌های `planner/templates/registration/login.html` و `register.html` را بسازید.',
-        'تگ `<nav>` در `layout.html` را عوض کنید. خروج یک فرم POST است؛ جنگو ۵ لینک سادهٔ خروج را نمی‌پذیرد.',
+        'دیگر به `LOGIN_REDIRECT_URL` نیازی نیست؛ جاوااسکریپت `redirect` را از JSON می‌خواند.',
+        'ویوهای `login_view`، `logout_view` و `register` را بنویسید تا POST با `JsonResponse` جواب بدهد (GET همان HTML را نشان می‌دهد).',
+        'سه آدرس را در `planner/urls.py` اضافه کنید.',
+        'فایل‌های `login.html` و `register.html` را بسازید؛ فقط HTML، بدون تگ `<script>` که داخلش کد باشد.',
+        'فایل‌های `common.js` (کمک‌ها و خروج) و `login.js` / `register.js` را بسازید. فقط با `{% block scripts %}` و `<script src>` بارگذاری‌شان کنید.',
+        'تگ `<nav>` در `layout.html` را با فرم خروجی عوض کنید که `common.js` هندل می‌کند.',
       ],
     ],
     files: [
       {
-        name: 'capstone/urls.py',
-        lang: 'python',
-        code: `urlpatterns = [
-    path("admin/", admin.site.urls),
-    path("accounts/", include("django.contrib.auth.urls")),  # login, logout
-    path("", include("planner.urls")),
-]`,
-      },
-      {
-        name: 'settings.py (bottom)',
-        lang: 'python',
-        code: `LOGIN_REDIRECT_URL = "index"    # where to go after login
-LOGOUT_REDIRECT_URL = "index"   # where to go after logout`,
-      },
-      {
         name: 'planner/views.py',
         lang: 'python',
         code: `# imports — replace the top of the file with these
-from django.contrib.auth import login
+from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.forms import UserCreationForm
-from django.shortcuts import redirect, render
+from django.http import JsonResponse
+from django.shortcuts import render
+from django.views.decorators.http import require_POST
 
 from .models import Session
 
 # ... index stays here ...
 
 
+def login_view(request):
+    if request.method == "POST":
+        username = request.POST.get("username", "")
+        password = request.POST.get("password", "")
+        user = authenticate(request, username=username, password=password)
+        if user is None:
+            return JsonResponse({"ok": False, "error": "Invalid username or password."}, status=400)
+        login(request, user)
+        return JsonResponse({"ok": True, "redirect": "/"})
+    return render(request, "registration/login.html")
+
+
+@require_POST
+def logout_view(request):
+    logout(request)
+    return JsonResponse({"ok": True, "redirect": "/"})
+
+
 def register(request):
-    # UserCreationForm checks the username is free and both passwords match
-    form = UserCreationForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        user = form.save()
-        login(request, user)          # log them in right away
-        return redirect("index")
-    return render(request, "registration/register.html", {"form": form})`,
+    if request.method == "POST":
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return JsonResponse({"ok": True, "redirect": "/"})
+        # flatten form errors into one message for the alert
+        error = " ".join(e for errs in form.errors.values() for e in errs)
+        return JsonResponse({"ok": False, "error": error or "Could not register."}, status=400)
+    return render(request, "registration/register.html", {"form": UserCreationForm()})`,
       },
       {
         name: 'planner/urls.py',
         lang: 'python',
         code: `urlpatterns = [
     path("", views.index, name="index"),
+    path("login", views.login_view, name="login"),
+    path("logout", views.logout_view, name="logout"),
     path("register", views.register, name="register"),
 ]`,
       },
@@ -1271,51 +1285,159 @@ def register(request):
         name: 'registration/login.html',
         lang: 'html',
         code: `{% extends "planner/layout.html" %}
+{% load static %}
 
 {% block body %}
   <h2>Log in</h2>
-  <form method="post" class="form">
+  <!-- no method="post": JavaScript in login.js submits with fetch -->
+  <form id="login-form" action="{% url 'login' %}" class="form">
     {% csrf_token %}
-    {{ form.as_p }}
+    <label>Username
+      <input name="username" autocomplete="username" required>
+    </label>
+    <label>Password
+      <input type="password" name="password" autocomplete="current-password" required>
+    </label>
     <button type="submit">Log in</button>
   </form>
+  <p id="login-error" class="form-error" hidden></p>
   <p>No account? <a href="{% url 'register' %}">Register</a></p>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'planner/login.js' %}"></script>
 {% endblock %}`,
       },
       {
         name: 'registration/register.html',
         lang: 'html',
         code: `{% extends "planner/layout.html" %}
+{% load static %}
 
 {% block body %}
   <h2>Register</h2>
-  <form method="post" class="form">
+  <form id="register-form" action="{% url 'register' %}" class="form">
     {% csrf_token %}
     {{ form.as_p }}
     <button type="submit">Create account</button>
   </form>
+  <p id="register-error" class="form-error" hidden></p>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'planner/register.js' %}"></script>
 {% endblock %}`,
+      },
+      {
+        name: 'static/planner/common.js',
+        lang: 'js',
+        code: `// shared helpers — loaded on every page from layout.html
+
+function getCookie(name) {
+  for (const part of document.cookie.split("; ")) {
+    const [key, value] = part.split("=");
+    if (key === name) return decodeURIComponent(value);
+  }
+  return null;
+}
+
+function csrfHeaders() {
+  return { "X-CSRFToken": getCookie("csrftoken") };
+}
+
+// POST a form with fetch + FormData (never the browser's default submit)
+async function postForm(form) {
+  const response = await fetch(form.getAttribute("action") || window.location.pathname, {
+    method: "POST",
+    headers: csrfHeaders(),
+    body: new FormData(form),
+    credentials: "same-origin",
+  });
+  const data = await response.json().catch(() => ({}));
+  return { response, data };
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const logout = document.querySelector("#logout-form");
+  if (!logout) return;
+  logout.addEventListener("submit", async (event) => {
+    event.preventDefault();                       // stop the normal form submit
+    const { response, data } = await postForm(logout);
+    if (!response.ok) {
+      alert(data.error || "Could not log out.");
+      return;
+    }
+    window.location.href = data.redirect || "/";
+  });
+});`,
+      },
+      {
+        name: 'static/planner/login.js',
+        lang: 'js',
+        code: `document.addEventListener("DOMContentLoaded", () => {
+  const form = document.querySelector("#login-form");
+  const errorEl = document.querySelector("#login-error");
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    errorEl.hidden = true;
+    const { response, data } = await postForm(form);
+    if (!response.ok) {
+      errorEl.textContent = data.error || "Login failed.";
+      errorEl.hidden = false;
+      return;
+    }
+    window.location.href = data.redirect || "/";
+  });
+});`,
+      },
+      {
+        name: 'static/planner/register.js',
+        lang: 'js',
+        code: `document.addEventListener("DOMContentLoaded", () => {
+  const form = document.querySelector("#register-form");
+  const errorEl = document.querySelector("#register-error");
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    errorEl.hidden = true;
+    const { response, data } = await postForm(form);
+    if (!response.ok) {
+      errorEl.textContent = data.error || "Could not create the account.";
+      errorEl.hidden = false;
+      return;
+    }
+    window.location.href = data.redirect || "/";
+  });
+});`,
       },
       { name: 'layout.html (nav)', lang: 'html', code: NAV_AUTH },
     ],
     expect: [
       [
-        'Register a new user. You land on the home list, logged in, and the nav shows your username.',
-        'Log out, then log in again with the same user.',
-        'A new user has no data yet. In the next step they create their own topics.',
+        'Register a new user. You land on the home list without a full form-driven page reload from the server.',
+        'Log out with the nav button, then log in again with the same user.',
+        'A wrong password shows the error message under the form — the page does not flash white.',
+        'In the Network tab, login/register/logout requests return JSON like `{"ok": true, "redirect": "/"}`.',
       ],
       [
-        'یک کاربر تازه ثبت‌نام کنید. به فهرست خانه می‌رسید، وارد شده‌اید و نام کاربری‌تان در نوار بالا دیده می‌شود.',
-        'خارج شوید و دوباره با همان کاربر وارد شوید.',
-        'کاربر تازه هنوز داده‌ای ندارد؛ در گام بعد موضوع‌های خودش را می‌سازد.',
+        'یک کاربر تازه ثبت‌نام کنید. به فهرست خانه می‌رسید؛ صفحه با submit معمولی سرور رفرش کامل نمی‌شود.',
+        'با دکمهٔ نوار بالا خارج شوید و دوباره با همان کاربر وارد شوید.',
+        'رمز اشتباه پیام خطا را زیر فرم نشان می‌دهد؛ صفحه سفید چشمک نمی‌زند.',
+        'در تب Network، درخواست‌های login/register/logout مثل `{"ok": true, "redirect": "/"}` JSON برمی‌گردانند.',
       ],
     ],
     stuck: [
       {
         problem: ['`405 Method Not Allowed` when logging out', 'خطای `405 Method Not Allowed` هنگام خروج'],
         fix: [
-          'You used a plain `<a>` link. Since Django 5, logout must be a POST form like the one in the nav file.',
-          'از لینک سادهٔ `<a>` استفاده کرده‌اید. از جنگو ۵ به بعد، خروج باید فرم POST باشد؛ مثل فرم داخل فایل nav.',
+          'Logout only accepts POST. `common.js` must call `event.preventDefault()` and `postForm`, and the view needs `@require_POST`.',
+          'خروج فقط POST را می‌پذیرد. `common.js` باید `event.preventDefault()` و `postForm` را صدا بزند و ویو به `@require_POST` نیاز دارد.',
+        ],
+      },
+      {
+        problem: ['`postForm is not defined` in login.js', 'در login.js خطای `postForm is not defined`'],
+        fix: [
+          '`common.js` must load before the page script. Check `layout.html` has the common.js `<script src>` above `{% block scripts %}`.',
+          'فایل `common.js` باید قبل از اسکریپت صفحه بارگذاری شود. در `layout.html` تگ `<script src>` مربوط به common.js باید بالای `{% block scripts %}` باشد.',
         ],
       },
       {
@@ -1337,22 +1459,22 @@ def register(request):
     ],
     title: ['Page 3 · Topics: List and Add', 'صفحهٔ ۳ · موضوع‌ها: فهرست و افزودن'],
     lede: [
-      'Users create their own topics here, so nobody needs `/admin/` any more. The page lists topics with total minutes and has a small form at the top.',
-      'کاربرها موضوع‌های خودشان را این‌جا می‌سازند و دیگر کسی به `/admin/` نیاز ندارد. این صفحه موضوع‌ها را با جمع دقیقه‌ها نشان می‌دهد و بالایش یک فرم کوچک دارد.',
+      'Users create their own topics here. The add form is handled by `topics.js` with `fetch` — the view returns JSON, then JavaScript reloads the list.',
+      'کاربرها موضوع‌های خودشان را این‌جا می‌سازند. فرم افزودن را `topics.js` با `fetch` می‌فرستد؛ ویو JSON برمی‌گرداند و جاوااسکریپت فهرست را تازه می‌کند.',
     ],
     todo: [
       [
-        'Replace the imports at the top of `views.py` with the new list, then add the `topics` view.',
-        'One view handles both: GET shows the page, POST saves a new topic.',
+        'Update the imports, then add the `topics` view: GET renders HTML, POST returns JSON.',
         '`annotate(total=Sum(...))` adds a `total` number to each topic: the sum of its session minutes.',
-        'Add the URL, create `templates/planner/topics.html`, and add a "Topics" link to the nav.',
+        'Add the URL, create `topics.html` (no inline JS), and add `topics.js`.',
+        'Add a "Topics" link to the nav.',
         '`@login_required` sends logged-out visitors to the login page you made in step {step:auth}.',
       ],
       [
-        'importهای بالای `views.py` را با فهرست تازه جایگزین کنید و ویوی `topics` را اضافه کنید.',
-        'یک ویو هر دو کار را انجام می‌دهد: درخواست GET صفحه را نشان می‌دهد و POST موضوع تازه را ذخیره می‌کند.',
+        'importها را به‌روز کنید و ویوی `topics` را اضافه کنید: GET همان HTML را می‌دهد و POST با JSON جواب می‌دهد.',
         'عبارت `annotate(total=Sum(...))` به هر موضوع یک عدد `total` اضافه می‌کند: جمع دقیقه‌های جلسه‌هایش.',
-        'آدرس را اضافه کنید، `templates/planner/topics.html` را بسازید و لینک «Topics» را به نوار بالا اضافه کنید.',
+        'آدرس را اضافه کنید، `topics.html` را بسازید (بدون JS توکار) و `topics.js` را بنویسید.',
+        'لینک «Topics» را به نوار بالا اضافه کنید.',
         'دکوراتور `@login_required` بازدیدکنندهٔ واردنشده را به صفحهٔ ورودی که در گام {step:auth} ساختید می‌فرستد.',
       ],
     ],
@@ -1360,29 +1482,29 @@ def register(request):
       {
         name: 'planner/views.py',
         lang: 'python',
-        code: `# imports — replace the top of the file with these
-from django.contrib.auth import login
+        code: `# add to the imports at the top
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import UserCreationForm
 from django.db.models import Sum
-from django.shortcuts import redirect, render
+from django.http import JsonResponse
+from django.shortcuts import render
 
 from .models import Session, Topic
 
-# ... index and register stay here ...
+# ... index, login_view, logout_view, register stay here ...
 
 
 @login_required
 def topics(request):
     if request.method == "POST":
-        name = request.POST["name"].strip()
-        if name:                                   # ignore empty names
-            Topic.objects.create(
-                owner=request.user,
-                name=name,
-                color=request.POST.get("color", "#4f8cff"),
-            )
-        return redirect("topics")                  # refresh will not add it twice
+        name = request.POST.get("name", "").strip()
+        if not name:
+            return JsonResponse({"ok": False, "error": "Name is required."}, status=400)
+        topic = Topic.objects.create(
+            owner=request.user,
+            name=name,
+            color=request.POST.get("color", "#4f8cff"),
+        )
+        return JsonResponse({"ok": True, "id": topic.id, "name": topic.name, "color": topic.color})
     # total = sum of minutes of all sessions of each topic (None if no sessions)
     topic_list = request.user.topics.annotate(total=Sum("sessions__minutes")).order_by("name")
     return render(request, "planner/topics.html", {"topics": topic_list})`,
@@ -1392,6 +1514,8 @@ def topics(request):
         lang: 'python',
         code: `urlpatterns = [
     path("", views.index, name="index"),
+    path("login", views.login_view, name="login"),
+    path("logout", views.logout_view, name="logout"),
     path("register", views.register, name="register"),
     path("topics", views.topics, name="topics"),
 ]`,
@@ -1400,15 +1524,17 @@ def topics(request):
         name: 'templates/planner/topics.html',
         lang: 'html',
         code: `{% extends "planner/layout.html" %}
+{% load static %}
 
 {% block body %}
   <h2>My topics</h2>
-  <form method="post" class="form form--inline">
+  <form id="topic-form" action="{% url 'topics' %}" class="form form--inline">
     {% csrf_token %}
     <input name="name" placeholder="New topic, e.g. Math" maxlength="80" required>
     <input type="color" name="color" value="#4f8cff">
     <button type="submit">Add</button>
   </form>
+  <p id="topic-error" class="form-error" hidden></p>
 
   <ul class="topics">
     {% for t in topics %}
@@ -1420,21 +1546,45 @@ def topics(request):
       <li>No topics yet. Add your first one above.</li>
     {% endfor %}
   </ul>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'planner/topics.js' %}"></script>
 {% endblock %}`,
+      },
+      {
+        name: 'static/planner/topics.js',
+        lang: 'js',
+        code: `document.addEventListener("DOMContentLoaded", () => {
+  const form = document.querySelector("#topic-form");
+  const errorEl = document.querySelector("#topic-error");
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    errorEl.hidden = true;
+    const { response, data } = await postForm(form);
+    if (!response.ok) {
+      errorEl.textContent = data.error || "Could not add the topic.";
+      errorEl.hidden = false;
+      return;
+    }
+    // simplest reliable refresh of the annotated totals: reload the page
+    window.location.reload();
+  });
+});`,
       },
       { name: 'layout.html (nav)', lang: 'html', code: NAV_TOPICS },
     ],
     expect: [
       [
         'Logged in, the nav shows "Topics". The page lists your topics.',
-        'Type "Math", pick a color, press Add: it appears in the list with "0 min planned".',
-        'Refresh: the topic is not added twice.',
+        'Type "Math", pick a color, press Add: `topics.js` posts with fetch, then the list reloads with "0 min planned".',
+        'In the Network tab the POST to `/topics` returns JSON like `{"ok": true, "name": "Math"}`.',
         'Log out and open `/topics`: Django sends you to the login page.',
       ],
       [
         'بعد از ورود، لینک «Topics» در نوار بالا هست و صفحه موضوع‌های شما را فهرست می‌کند.',
-        'بنویسید «Math»، رنگی انتخاب کنید و Add را بزنید: با «0 min planned» به فهرست اضافه می‌شود.',
-        'صفحه را رفرش کنید: موضوع دو بار اضافه نمی‌شود.',
+        'بنویسید «Math»، رنگی انتخاب کنید و Add را بزنید: `topics.js` با fetch می‌فرستد و فهرست با «0 min planned» تازه می‌شود.',
+        'در تب Network، POST به `/topics` چیزی شبیه `{"ok": true, "name": "Math"}` برمی‌گرداند.',
         'خارج شوید و `/topics` را باز کنید: جنگو شما را به صفحهٔ ورود می‌برد.',
       ],
     ],
@@ -1582,25 +1732,25 @@ def topic_detail(request, topic_id):
     stage: 'pages',
     id: 'newchild',
     yours: [
-      ["Your version is `/{b}s/new`: a `ModelForm` for `{B}`.", "Limit the `{a}` dropdown to the user’s own rows, like `form.fields[\"topic\"].queryset` in the example.", "Pick the right input for each field: date inputs for dates, number inputs for counts, a checkbox for true/false."],
-      ["نسخهٔ شما `/{b}s/new` است: یک `ModelForm` برای `{B}`.", "گزینه‌های منوی `{a}` را به ردیف‌های خود کاربر محدود کنید، مثل `form.fields[\"topic\"].queryset` در مثال.", "برای هر فیلد ورودی درست را انتخاب کنید: ورودی تاریخ برای تاریخ، ورودی عدد برای شمارش و چک‌باکس برای درست/نادرست."],
+      ["Your version is `/{b}s/new`: a form for `{B}` submitted by its own `.js` file.", "Limit the `{a}` dropdown to the user’s own rows, like the topic `<select>` in the example.", "Pick the right input for each field: date inputs for dates, number inputs for counts, a checkbox for true/false."],
+      ["نسخهٔ شما `/{b}s/new` است: فرمی برای `{B}` که فایل `.js` خودش آن را می‌فرستد.", "گزینه‌های منوی `{a}` را به ردیف‌های خود کاربر محدود کنید، مثل `<select>` موضوع در مثال.", "برای هر فیلد ورودی درست را انتخاب کنید: ورودی تاریخ برای تاریخ، ورودی عدد برای شمارش و چک‌باکس برای درست/نادرست."],
     ],
     title: ['Page 5 · New Session Form', 'صفحهٔ ۵ · فرم جلسهٔ جدید'],
     lede: [
-      'A form sends POST data to a view. The view checks it, saves it, then redirects so a page refresh does not save it twice.',
-      'فرم داده‌ها را با POST به ویو می‌فرستد. ویو آن‌ها را بررسی و ذخیره می‌کند و بعد به صفحهٔ دیگری ریدایرکت می‌کند تا رفرش صفحه دوباره ذخیره نکند.',
+      'The form is submitted by `session_form.js` with `fetch`. The view saves and returns JSON with a `redirect` — so a refresh never posts twice.',
+      'فرم را `session_form.js` با `fetch` می‌فرستد. ویو ذخیره می‌کند و JSON با `redirect` برمی‌گرداند تا رفرش دوباره ذخیره نکند.',
     ],
     todo: [
       [
-        'Add the two date imports and the `new_session` view.',
+        'Add the two date imports and the `new_session` view (POST returns JSON).',
         'Add its URL and a "New session" link to the nav.',
-        'Create `templates/planner/session_form.html`. The edit page in the next step reuses the same file.',
-        'The topic list only contains the user\'s own topics, and the view checks `owner` again — never trust form data.',
+        'Create `session_form.html` (HTML only) and `session_form.js`. The edit page reuses both.',
+        'The topic list only contains the user’s own topics, and the view checks `owner` again — never trust form data.',
       ],
       [
-        'دو import مربوط به تاریخ و ویوی `new_session` را اضافه کنید.',
+        'دو import مربوط به تاریخ و ویوی `new_session` را اضافه کنید (POST با JSON جواب می‌دهد).',
         'آدرس آن و لینک «New session» را به نوار بالا اضافه کنید.',
-        'فایل `templates/planner/session_form.html` را بسازید. صفحهٔ ویرایش در گام بعد از همین فایل استفاده می‌کند.',
+        'فایل‌های `session_form.html` (فقط HTML) و `session_form.js` را بسازید. صفحهٔ ویرایش از هر دو دوباره استفاده می‌کند.',
         'فهرست موضوع‌های فرم فقط موضوع‌های خود کاربر است و ویو هم دوباره `owner` را بررسی می‌کند؛ هرگز به دادهٔ فرم اعتماد نکنید.',
       ],
     ],
@@ -1625,7 +1775,7 @@ def new_session(request):
             minutes=int(request.POST["minutes"]),
             planned_for=planned,
         )
-        return redirect("index")             # refresh will not submit again
+        return JsonResponse({"ok": True, "redirect": "/"})
     return render(request, "planner/session_form.html", {"topics": topics})`,
       },
       {
@@ -1633,6 +1783,8 @@ def new_session(request):
         lang: 'python',
         code: `urlpatterns = [
     path("", views.index, name="index"),
+    path("login", views.login_view, name="login"),
+    path("logout", views.logout_view, name="logout"),
     path("register", views.register, name="register"),
     path("topics", views.topics, name="topics"),
     path("topics/<int:topic_id>", views.topic_detail, name="topic_detail"),
@@ -1643,6 +1795,7 @@ def new_session(request):
         name: 'templates/planner/session_form.html',
         lang: 'html',
         code: `{% extends "planner/layout.html" %}
+{% load static %}
 
 {% block body %}
   <h2>{% if session %}Edit session{% else %}New session{% endif %}</h2>
@@ -1650,12 +1803,13 @@ def new_session(request):
     <p>You need a topic first. <a href="{% url 'topics' %}">Add one</a>.</p>
   {% endif %}
 
-  <form method="post" class="form">
-    {% csrf_token %}   <!-- every POST form needs this -->
+  <!-- action is filled for edit in the next step; new session posts to this page -->
+  <form id="session-form" action="{% if session %}{% url 'edit_session' session.id %}{% else %}{% url 'new_session' %}{% endif %}" class="form">
+    {% csrf_token %}
     <label>Topic
       <select name="topic" required>
         {% for t in topics %}
-          <option value="{{ t.id }}" {% if t.id == session.topic_id %}selected{% endif %}>{{ t.name }}</option>
+          <option value="{{ t.id }}" {% if session and t.id == session.topic_id %}selected{% endif %}>{{ t.name }}</option>
         {% endfor %}
       </select>
     </label>
@@ -1669,20 +1823,67 @@ def new_session(request):
     </label>
     <button type="submit">Save</button>
   </form>
+  <p id="session-error" class="form-error" hidden></p>
+
+  {% if session %}
+    <form id="delete-form" action="{% url 'delete_session' session.id %}">
+      {% csrf_token %}
+      <button type="submit" class="danger">Delete</button>
+    </form>
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'planner/session_form.js' %}"></script>
 {% endblock %}`,
+      },
+      {
+        name: 'static/planner/session_form.js',
+        lang: 'js',
+        code: `document.addEventListener("DOMContentLoaded", () => {
+  const form = document.querySelector("#session-form");
+  const errorEl = document.querySelector("#session-error");
+  if (form) {
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      errorEl.hidden = true;
+      const { response, data } = await postForm(form);
+      if (!response.ok) {
+        errorEl.textContent = data.error || "Could not save.";
+        errorEl.hidden = false;
+        return;
+      }
+      window.location.href = data.redirect || "/";
+    });
+  }
+
+  const del = document.querySelector("#delete-form");
+  if (del) {
+    del.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!confirm("Delete this session?")) return;
+      const { response, data } = await postForm(del);
+      if (!response.ok) {
+        alert(data.error || "Could not delete.");
+        return;
+      }
+      window.location.href = data.redirect || "/";
+    });
+  }
+});`,
       },
       { name: 'layout.html (nav)', lang: 'html', code: NAV_FULL },
     ],
     expect: [
       [
         'Clicking "New session" opens the form, with your topics in the dropdown.',
-        'Saving sends you back to the home list, and the new session is there.',
+        'Saving runs `session_form.js`: the Network tab shows JSON, then you land on the home list.',
         'Pressing refresh on the list does NOT add another copy.',
         'The topic page from step {step:topic} now shows the new session too.',
       ],
       [
         'کلیک روی «New session» فرم را باز می‌کند و موضوع‌های شما در فهرست کشویی هستند.',
-        'بعد از ذخیره به فهرست خانه برمی‌گردید و جلسهٔ تازه آن‌جاست.',
+        'ذخیره `session_form.js` را اجرا می‌کند: در تب Network پاسخ JSON است و بعد به فهرست خانه می‌روید.',
         'رفرش کردن فهرست، نسخهٔ دیگری اضافه نمی‌کند.',
         'صفحهٔ موضوع (گام {step:topic}) هم حالا جلسهٔ تازه را نشان می‌دهد.',
       ],
@@ -1709,27 +1910,27 @@ def new_session(request):
     stage: 'pages',
     id: 'edit',
     yours: [
-      ["Reuse one form template for both create and edit, the same way `session_form.html` is reused.", "Delete must be a POST protected by `@require_POST`, and it must check that the `{B}` belongs to `request.user`.", "Do the same for `{A}` if users should be able to rename or delete it."],
-      ["برای ساخت و ویرایش یک قالب فرم مشترک به کار ببرید، همان‌طور که `session_form.html` دوباره استفاده شد.", "حذف باید درخواست POST با `@require_POST` باشد و بررسی کند که `{B}` مال `request.user` است.", "اگر کاربر باید بتواند `{A}` را تغییر نام دهد یا حذف کند، همین کار را برای آن هم انجام دهید."],
+      ["Reuse one form template and one `.js` file for both create and edit.", "Delete must be a POST protected by `@require_POST`, handled by the same `session_form.js`, and it must check that the `{B}` belongs to `request.user`.", "Do the same for `{A}` if users should be able to rename or delete it."],
+      ["برای ساخت و ویرایش یک قالب فرم و یک فایل `.js` مشترک به کار ببرید.", "حذف باید درخواست POST با `@require_POST` باشد، همان `session_form.js` آن را بفرستد، و بررسی کند که `{B}` مال `request.user` است.", "اگر کاربر باید بتواند `{A}` را تغییر نام دهد یا حذف کند، همین کار را برای آن هم انجام دهید."],
     ],
     title: ['Page 6 · Edit and Delete a Session', 'صفحهٔ ۶ · ویرایش و حذف جلسه'],
     lede: [
-      'Edit reuses `session_form.html` with the old values filled in. Delete is a separate POST-only view, so a link or a search engine can never delete data.',
-      'ویرایش از همان `session_form.html` با مقدارهای قبلی استفاده می‌کند. حذف یک ویوی جدا و فقط با POST است تا هیچ لینکی یا موتور جست‌وجویی نتواند داده را پاک کند.',
+      'Edit reuses `session_form.html` and `session_form.js` with the old values filled in. Delete is a separate POST-only JSON view — never a plain link.',
+      'ویرایش از همان `session_form.html` و `session_form.js` با مقدارهای قبلی استفاده می‌کند. حذف یک ویوی جدا، فقط با POST و JSON است؛ هرگز لینک ساده نباشد.',
     ],
     todo: [
       [
-        'Add the `require_POST` import, then the `edit_session` and `delete_session` views.',
-        'Both find the session with `topic__owner=request.user` — the double underscore follows the ForeignKey to the owner.',
+        'Add the `edit_session` and `delete_session` views (both return JSON on POST).',
+        'Both find the session with `topic__owner=request.user`.',
         'Add the two URLs.',
-        'Add the delete form at the bottom of `session_form.html`. `confirm()` is a tiny bit of JavaScript that asks before deleting.',
+        'The delete form and confirm dialog are already in `session_form.html` / `session_form.js` from the previous step.',
         'Add an "Edit" link to each row of `index.html`.',
       ],
       [
-        'import مربوط به `require_POST` و بعد ویوهای `edit_session` و `delete_session` را اضافه کنید.',
-        'هر دو، جلسه را با `topic__owner=request.user` پیدا می‌کنند؛ دو خط زیر یعنی از ForeignKey به صاحب موضوع برو.',
+        'ویوهای `edit_session` و `delete_session` را اضافه کنید (هر دو روی POST با JSON جواب می‌دهند).',
+        'هر دو، جلسه را با `topic__owner=request.user` پیدا می‌کنند.',
         'دو آدرس تازه را اضافه کنید.',
-        'فرم حذف را به انتهای `session_form.html` اضافه کنید. تابع `confirm()` تکهٔ کوچکی جاوااسکریپت است که پیش از حذف تأیید می‌گیرد.',
+        'فرم حذف و تأیید از گام قبل در `session_form.html` / `session_form.js` هستند.',
         'به هر ردیف `index.html` لینک «Edit» اضافه کنید.',
       ],
     ],
@@ -1737,10 +1938,7 @@ def new_session(request):
       {
         name: 'planner/views.py (add)',
         lang: 'python',
-        code: `from django.views.decorators.http import require_POST     # new import
-
-
-@login_required
+        code: `@login_required
 def edit_session(request, session_id):
     session = get_object_or_404(Session, pk=session_id, topic__owner=request.user)
     topics = request.user.topics.all()
@@ -1749,8 +1947,8 @@ def edit_session(request, session_id):
         session.minutes = int(request.POST["minutes"])
         session.planned_for = timezone.make_aware(parse_datetime(request.POST["planned_for"]))
         session.save()                       # without save() nothing is stored
-        return redirect("index")
-    # same template as "new", but with session filled in
+        return JsonResponse({"ok": True, "redirect": "/"})
+    # same template + same JS as "new", but with session filled in
     return render(request, "planner/session_form.html", {"session": session, "topics": topics})
 
 
@@ -1759,13 +1957,15 @@ def edit_session(request, session_id):
 def delete_session(request, session_id):
     session = get_object_or_404(Session, pk=session_id, topic__owner=request.user)
     session.delete()
-    return redirect("index")`,
+    return JsonResponse({"ok": True, "redirect": "/"})`,
       },
       {
         name: 'planner/urls.py',
         lang: 'python',
         code: `urlpatterns = [
     path("", views.index, name="index"),
+    path("login", views.login_view, name="login"),
+    path("logout", views.logout_view, name="logout"),
     path("register", views.register, name="register"),
     path("topics", views.topics, name="topics"),
     path("topics/<int:topic_id>", views.topic_detail, name="topic_detail"),
@@ -1773,21 +1973,6 @@ def delete_session(request, session_id):
     path("sessions/<int:session_id>/edit", views.edit_session, name="edit_session"),
     path("sessions/<int:session_id>/delete", views.delete_session, name="delete_session"),
 ]`,
-      },
-      {
-        name: 'session_form.html (add at the end)',
-        lang: 'html',
-        code: `  </form>
-
-  {% if session %}
-    <!-- a second form: only shown on the edit page -->
-    <form method="post" action="{% url 'delete_session' session.id %}"
-          onsubmit="return confirm('Delete this session?');">
-      {% csrf_token %}
-      <button type="submit" class="danger">Delete</button>
-    </form>
-  {% endif %}
-{% endblock %}`,
       },
       {
         name: 'index.html (the <li>)',
@@ -1807,14 +1992,14 @@ def delete_session(request, session_id):
       [
         'Each row on the home list has an "Edit" link and its topic name links to the topic page.',
         'The edit form opens with the old topic, minutes, and time already filled in.',
-        'Save changes and the list shows the new values.',
-        'Delete asks "Delete this session?". Cancel keeps it; OK removes it.',
+        'Save changes: `session_form.js` posts with fetch, then the list shows the new values.',
+        'Delete asks "Delete this session?". Cancel keeps it; OK removes it via fetch.',
       ],
       [
         'هر ردیف فهرست خانه لینک «Edit» دارد و نام موضوعش به صفحهٔ آن موضوع لینک شده است.',
         'فرم ویرایش با موضوع، دقیقه و زمان قبلی پرشده باز می‌شود.',
-        'تغییرات را ذخیره کنید؛ فهرست مقدارهای تازه را نشان می‌دهد.',
-        'دکمهٔ Delete می‌پرسد «Delete this session?». با Cancel می‌ماند و با OK حذف می‌شود.',
+        'ذخیره: `session_form.js` با fetch می‌فرستد و فهرست مقدارهای تازه را نشان می‌دهد.',
+        'دکمهٔ Delete می‌پرسد «Delete this session?». با Cancel می‌ماند و با OK از طریق fetch حذف می‌شود.',
       ],
     ],
     stuck: [
@@ -1828,8 +2013,8 @@ def delete_session(request, session_id):
       {
         problem: ['The delete button does nothing.', 'دکمهٔ حذف کاری نمی‌کند.'],
         fix: [
-          'It is nested inside the first form. Close the first `</form>` before starting the delete form — forms cannot be inside each other.',
-          'داخل فرم اول قرار گرفته است. پیش از شروع فرم حذف، `</form>` اول را ببندید؛ فرم‌ها نمی‌توانند داخل هم باشند.',
+          'Check `session_form.js` is loaded on the edit page (`{% block scripts %}`) and that `#delete-form` exists only when `session` is set.',
+          'بررسی کنید `session_form.js` در صفحهٔ ویرایش بارگذاری شده (`{% block scripts %}`) و `#delete-form` فقط وقتی `session` هست وجود دارد.',
         ],
       },
     ],
@@ -1896,18 +2081,17 @@ path("sessions/new", views.new_session, name="new_session"),
       {
         error: 'Forbidden (403) CSRF verification failed',
         why: [
-          'A POST form is missing `{% csrf_token %}`. Django blocks it so other sites cannot submit forms as your user.',
-          'یک فرم POST تگ `{% csrf_token %}` را ندارد. جنگو آن را مسدود می‌کند تا سایت‌های دیگر نتوانند به‌جای کاربر شما فرم بفرستند.',
+          'The POST is missing the CSRF token. With fetch you need `{% csrf_token %}` inside the form (FormData sends it) and usually the `X-CSRFToken` header from `common.js`.',
+          'درخواست POST توکن CSRF ندارد. با fetch باید `{% csrf_token %}` داخل فرم باشد (FormData آن را می‌فرستد) و معمولاً هدر `X-CSRFToken` از `common.js` هم لازم است.',
         ],
         fix: [
-          'Put `{% csrf_token %}` on the first line inside every `<form method="post">`, including the logout and delete forms.',
-          'تگ `{% csrf_token %}` را در اولین خط داخل هر `<form method="post">` بگذارید؛ فرم خروج و فرم حذف هم شامل می‌شوند.',
+          'Put `{% csrf_token %}` inside every form, and submit with `postForm` / `csrfHeaders` from `common.js` — never a bare `fetch` without the token.',
+          'تگ `{% csrf_token %}` را داخل هر فرم بگذارید و با `postForm` / `csrfHeaders` از `common.js` بفرستید؛ هرگز `fetch` خالی بدون توکن نزنید.',
         ],
-        lang: 'html',
-        code: `<form method="post">
-  {% csrf_token %}
-  ...
-</form>`,
+        lang: 'js',
+        code: `// common.js
+headers: { "X-CSRFToken": getCookie("csrftoken") },
+body: new FormData(form),   // includes csrfmiddlewaretoken from {% csrf_token %}`,
       },
       {
         error: 'TemplateSyntaxError: Invalid block tag',
@@ -1951,37 +2135,72 @@ return render(request, "planner/index.html", {"sessions": sessions})
     stage: 'js',
     id: 'loadjs',
     yours: [
-      ["Name the file after your app: `{slug}/static/{slug}/{slug}.js`.", "Load it on the page where your JavaScript action happens: {js}.", "Test with one `console.log` first, exactly like the example."],
-      ["فایل را به نام اپ‌تان بسازید: `{slug}/static/{slug}/{slug}.js`.", "آن را در صفحه‌ای بارگذاری کنید که کار جاوااسکریپتی شما آن‌جا انجام می‌شود: {js}.", "اول با یک `console.log` آزمایش کنید، دقیقاً مثل مثال."],
+      ["Put shared helpers in `{slug}/static/{slug}/common.js`.", "Each page that needs JavaScript gets its own file, loaded only on that page with `{% block scripts %}`.", "Test with one `console.log` in `common.js` first, exactly like the example."],
+      ["کمک‌های مشترک را در `{slug}/static/{slug}/common.js` بگذارید.", "هر صفحه‌ای که جاوااسکریپت لازم دارد فایل خودش را دارد و فقط در همان صفحه با `{% block scripts %}` بارگذاری می‌شود.", "اول با یک `console.log` در `common.js` آزمایش کنید، دقیقاً مثل مثال."],
     ],
-    title: ['Load Your JavaScript File', 'فایل جاوااسکریپت را بارگذاری کنید'],
+    title: ['Load Your JavaScript Files', 'فایل‌های جاوااسکریپت را بارگذاری کنید'],
     lede: [
-      'Static files (JavaScript, CSS, images) live in `planner/static/planner/`. `layout.html` already points to `planner.js` — now create it.',
-      'فایل‌های استاتیک (جاوااسکریپت، CSS و تصویر) در `planner/static/planner/` قرار می‌گیرند. `layout.html` از قبل به `planner.js` اشاره می‌کند؛ حالا خود فایل را بسازید.',
+      'Static files live in `planner/static/planner/`. `layout.html` already loads `common.js`. Create that shared file now — page-specific files (`login.js`, `topics.js`, …) stay next to it.',
+      'فایل‌های استاتیک در `planner/static/planner/` هستند. `layout.html` از قبل `common.js` را بارگذاری می‌کند. همین فایل مشترک را حالا بسازید؛ فایل‌های هر صفحه (`login.js`، `topics.js` و…) کنارش می‌مانند.',
     ],
     todo: [
       [
         'Create the folders `planner/static/planner/` — again "planner" twice.',
-        'Create `planner.js` with the code on the right.',
+        'Create `common.js` with the helpers (and logout handler) on the right.',
         'Create an empty `styles.css` next to it (we fill it in step {step:mobile}).',
-        'Restart runserver (`Ctrl+C`, then run it again) so Django notices the new static folder.',
-        'Open the home page, press `F12`, and look at the Console tab.',
+        'Restart runserver so Django notices the new static folder.',
+        'Open any page, press `F12`, and check the Console.',
       ],
       [
         'پوشه‌های `planner/static/planner/` را بسازید؛ باز هم دو بار planner.',
-        'فایل `planner.js` را با کد سمت مقابل بسازید.',
+        'فایل `common.js` را با کمک‌ها (و هندلر خروج) سمت مقابل بسازید.',
         'کنارش یک `styles.css` خالی بسازید (در گام {step:mobile} پرش می‌کنیم).',
-        'سرور را دوباره اجرا کنید (`Ctrl+C` و دوباره runserver) تا جنگو پوشهٔ استاتیک تازه را ببیند.',
-        'صفحهٔ خانه را باز کنید، `F12` را بزنید و به تب Console نگاه کنید.',
+        'سرور را دوباره اجرا کنید تا جنگو پوشهٔ استاتیک تازه را ببیند.',
+        'هر صفحه‌ای را باز کنید، `F12` را بزنید و Console را ببینید.',
       ],
     ],
     files: [
       {
-        name: 'planner/static/planner/planner.js',
+        name: 'static/planner/common.js',
         lang: 'js',
-        code: `// runs after the whole HTML page has been read by the browser
+        code: `// shared on every page — do NOT put this code inside HTML templates
+
+function getCookie(name) {
+  for (const part of document.cookie.split("; ")) {
+    const [key, value] = part.split("=");
+    if (key === name) return decodeURIComponent(value);
+  }
+  return null;
+}
+
+function csrfHeaders() {
+  return { "X-CSRFToken": getCookie("csrftoken") };
+}
+
+async function postForm(form) {
+  const response = await fetch(form.getAttribute("action") || window.location.pathname, {
+    method: "POST",
+    headers: csrfHeaders(),
+    body: new FormData(form),
+    credentials: "same-origin",
+  });
+  const data = await response.json().catch(() => ({}));
+  return { response, data };
+}
+
 document.addEventListener("DOMContentLoaded", () => {
-  console.log("planner.js loaded");
+  console.log("common.js loaded");
+  const logout = document.querySelector("#logout-form");
+  if (!logout) return;
+  logout.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const { response, data } = await postForm(logout);
+    if (!response.ok) {
+      alert(data.error || "Could not log out.");
+      return;
+    }
+    window.location.href = data.redirect || "/";
+  });
 });`,
       },
       {
@@ -1989,20 +2208,23 @@ document.addEventListener("DOMContentLoaded", () => {
         lang: 'html',
         code: `{% load static %}                     <!-- first line of the file -->
 ...
-    <script src="{% static 'planner/planner.js' %}"></script>
-  </body>                              <!-- script goes just before </body> -->`,
+    <script src="{% static 'planner/common.js' %}"></script>
+    {% block scripts %}{% endblock %}  <!-- each page adds its own <script src> here -->
+  </body>`,
       },
     ],
     expect: [
       [
-        'The Console shows `planner.js loaded`.',
-        'In the Network tab (refresh with it open), `planner.js` has status 200.',
+        'The Console shows `common.js loaded`.',
+        'In the Network tab, `common.js` has status 200.',
         '`styles.css` also shows 200 instead of 404.',
+        'You never paste JavaScript into a template — only `<script src="{% static ... %}">`.',
       ],
       [
-        'تب Console عبارت `planner.js loaded` را نشان می‌دهد.',
-        'در تب Network (وقتی باز است صفحه را رفرش کنید) وضعیت `planner.js` برابر 200 است.',
+        'تب Console عبارت `common.js loaded` را نشان می‌دهد.',
+        'در تب Network وضعیت `common.js` برابر 200 است.',
         'وضعیت `styles.css` هم به‌جای 404، حالا 200 است.',
+        'هرگز جاوااسکریپت را داخل قالب نمی‌چسبانید؛ فقط `<script src="{% static ... %}">`.',
       ],
     ],
     expectCode: {
@@ -2011,7 +2233,12 @@ document.addEventListener("DOMContentLoaded", () => {
       code: `planner/
 ├── static/
 │   └── planner/          # planner twice, like templates
-│       ├── planner.js
+│       ├── common.js     # shared helpers + logout
+│       ├── login.js
+│       ├── register.js
+│       ├── topics.js
+│       ├── session_form.js
+│       ├── index.js      # Done button (next step)
 │       └── styles.css
 └── templates/
     └── planner/
@@ -2019,7 +2246,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     stuck: [
       {
-        problem: ['I changed `planner.js` but the browser runs the old code.', '`planner.js` را تغییر دادم اما مرورگر هنوز کد قدیمی را اجرا می‌کند.'],
+        problem: ['I changed a `.js` file but the browser runs the old code.', 'فایل `.js` را عوض کردم اما مرورگر هنوز کد قدیمی را اجرا می‌کند.'],
         fix: [
           'The browser cached the old file. Hard refresh with `Ctrl+Shift+R` (`Cmd+Shift+R` on Mac).',
           'مرورگر نسخهٔ قدیمی را در حافظه نگه داشته. با `Ctrl+Shift+R` (در مک `Cmd+Shift+R`) رفرش کامل کنید.',
@@ -2028,8 +2255,8 @@ document.addEventListener("DOMContentLoaded", () => {
       {
         problem: ['The Console is empty.', 'تب Console خالی است.'],
         fix: [
-          'Check the Network tab for `planner.js`. If it is 404, the folder path is wrong — see "Stuck on JavaScript".',
-          'در تب Network دنبال `planner.js` بگردید. اگر 404 است، مسیر پوشه اشتباه است؛ اسلاید «گیر در جاوااسکریپت» را ببینید.',
+          'Check the Network tab for `common.js`. If it is 404, the folder path is wrong — see "Stuck on JavaScript".',
+          'در تب Network دنبال `common.js` بگردید. اگر 404 است، مسیر پوشه اشتباه است؛ اسلاید «گیر در جاوااسکریپت» را ببینید.',
         ],
       },
     ],
@@ -2039,36 +2266,35 @@ document.addEventListener("DOMContentLoaded", () => {
     stage: 'js',
     id: 'toggle',
     yours: [
-      ["Your API view does this: {js}. It accepts a POST, changes one `{B}`, and returns a `JsonResponse`.", "In JavaScript: find the buttons by a `data-id` attribute, send `fetch` with the `X-CSRFToken` header, then update the text on the page from the JSON.", "Your extra feature ({extra}) is a good second piece of JavaScript: a chart, a timer, a filter, or a live total."],
-      ["ویوی API شما این کار را می‌کند: {js}. یک POST می‌گیرد، یک `{B}` را تغییر می‌دهد و `JsonResponse` برمی‌گرداند.", "در جاوااسکریپت: دکمه‌ها را با ویژگی `data-id` پیدا کنید، `fetch` را با هدر `X-CSRFToken` بفرستید و بعد متن صفحه را از روی JSON به‌روز کنید.", "قابلیت اضافهٔ شما ({extra}) بخش دوم خوبی برای جاوااسکریپت است: نمودار، تایمر، فیلتر یا جمع زنده."],
+      ["Your API view does this: {js}. It accepts a POST, changes one `{B}`, and returns a `JsonResponse`.", "Put the fetch code in a page-specific file (like `index.js`), not inside the HTML.", "Your extra feature ({extra}) is a good second piece of JavaScript: a chart, a timer, a filter, or a live total."],
+      ["ویوی API شما این کار را می‌کند: {js}. یک POST می‌گیرد، یک `{B}` را تغییر می‌دهد و `JsonResponse` برمی‌گرداند.", "کد fetch را در فایل مخصوص همان صفحه بگذارید (مثل `index.js`)، نه داخل HTML.", "قابلیت اضافهٔ شما ({extra}) بخش دوم خوبی برای جاوااسکریپت است: نمودار، تایمر، فیلتر یا جمع زنده."],
     ],
     title: ['Mark Done Without Reloading (fetch)', 'تکمیل جلسه بدون رفرش (fetch)'],
     lede: [
-      'This is the JavaScript requirement: a button sends a POST with `fetch`, Django saves the change and answers with JSON, and JavaScript updates the page.',
-      'این همان نیازمندی جاوااسکریپت است: دکمه با `fetch` یک درخواست POST می‌فرستد، جنگو تغییر را ذخیره می‌کند و JSON برمی‌گرداند و جاوااسکریپت صفحه را به‌روز می‌کند.',
+      'Same pattern as the forms: a button calls `fetch`, Django answers with JSON, and `index.js` updates the page — no reload.',
+      'همان الگوی فرم‌ها: دکمه `fetch` می‌زند، جنگو JSON برمی‌گرداند و `index.js` صفحه را بدون رفرش به‌روز می‌کند.',
     ],
     todo: [
       [
         'Add the `toggle_session` view. It returns JSON, not HTML.',
-        'Add its URL. Now `planner/urls.py` has every route of the project.',
-        'Add `@ensure_csrf_cookie` above `index` so the `csrftoken` cookie always exists for JavaScript.',
+        'Add its URL.',
+        'Add `@ensure_csrf_cookie` above `index` so the `csrftoken` cookie exists for the Done button (no form on that click).',
         'Change the `<li>` in `index.html`: add `data-id` and a Done button.',
-        'Replace `planner.js` with the fetch code.',
+        'Create `index.js` and load it only on the home page with `{% block scripts %}`.',
       ],
       [
         'ویوی `toggle_session` را اضافه کنید. این ویو JSON برمی‌گرداند، نه HTML.',
-        'آدرسش را اضافه کنید. حالا `planner/urls.py` همهٔ مسیرهای پروژه را دارد.',
-        'دکوراتور `@ensure_csrf_cookie` را بالای `index` بگذارید تا کوکی `csrftoken` همیشه برای جاوااسکریپت موجود باشد.',
+        'آدرسش را اضافه کنید.',
+        'دکوراتور `@ensure_csrf_cookie` را بالای `index` بگذارید تا کوکی `csrftoken` برای دکمهٔ Done موجود باشد (این کلیک فرم ندارد).',
         'تگ `<li>` در `index.html` را عوض کنید: `data-id` و یک دکمهٔ Done اضافه کنید.',
-        'محتوای `planner.js` را با کد fetch جایگزین کنید.',
+        'فایل `index.js` را بسازید و فقط در صفحهٔ خانه با `{% block scripts %}` بارگذاری کنید.',
       ],
     ],
     files: [
       {
         name: 'planner/views.py (add)',
         lang: 'python',
-        code: `from django.http import JsonResponse                          # new imports
-from django.views.decorators.csrf import ensure_csrf_cookie
+        code: `from django.views.decorators.csrf import ensure_csrf_cookie   # new import
 
 
 @ensure_csrf_cookie          # add this line above your existing index view
@@ -2090,6 +2316,8 @@ def toggle_session(request, session_id):
         lang: 'python',
         code: `urlpatterns = [
     path("", views.index, name="index"),
+    path("login", views.login_view, name="login"),
+    path("logout", views.logout_view, name="logout"),
     path("register", views.register, name="register"),
     path("topics", views.topics, name="topics"),
     path("topics/<int:topic_id>", views.topic_detail, name="topic_detail"),
@@ -2100,40 +2328,53 @@ def toggle_session(request, session_id):
 ]`,
       },
       {
-        name: 'index.html (the <li>)',
+        name: 'templates/planner/index.html',
         lang: 'html',
-        code: `<li class="session{% if s.completed %} is-done{% endif %}" data-id="{{ s.id }}">
-  <span class="session__text">
-    <a href="{% url 'topic_detail' s.topic.id %}">{{ s.topic.name }}</a>
-    · {{ s.minutes }} min · {{ s.planned_for|date:"D H:i" }}
-  </span>
-  <span class="session__actions">
-    <a href="{% url 'edit_session' s.id %}">Edit</a>
-    <button type="button" class="toggle">
-      {% if s.completed %}Undo{% else %}Done{% endif %}
-    </button>
-  </span>
-</li>`,
+        code: `{% extends "planner/layout.html" %}
+{% load static %}
+
+{% block body %}
+  <div class="board">
+    <section>
+      <h2>My sessions</h2>
+      <ul class="sessions">
+        {% for s in sessions %}
+          <li class="session{% if s.completed %} is-done{% endif %}" data-id="{{ s.id }}">
+            <span class="session__text">
+              <a href="{% url 'topic_detail' s.topic.id %}">{{ s.topic.name }}</a>
+              · {{ s.minutes }} min · {{ s.planned_for|date:"D H:i" }}
+            </span>
+            <span class="session__actions">
+              <a href="{% url 'edit_session' s.id %}">Edit</a>
+              <button type="button" class="toggle">
+                {% if s.completed %}Undo{% else %}Done{% endif %}
+              </button>
+            </span>
+          </li>
+        {% empty %}
+          <li>No sessions yet.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'planner/index.js' %}"></script>
+{% endblock %}`,
       },
       {
-        name: 'planner/static/planner/planner.js',
+        name: 'static/planner/index.js',
         lang: 'js',
-        code: `// read one cookie by name (Django puts the CSRF token in "csrftoken")
-function getCookie(name) {
-  for (const part of document.cookie.split("; ")) {
-    const [key, value] = part.split("=");
-    if (key === name) return decodeURIComponent(value);
-  }
-  return null;
-}
+        code: `// home page only — uses getCookie / csrfHeaders from common.js
 
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".session .toggle").forEach((button) => {
     button.addEventListener("click", async () => {
-      const row = button.closest(".session");          // the <li> around the button
+      const row = button.closest(".session");
       const response = await fetch("/sessions/" + row.dataset.id + "/toggle", {
         method: "POST",
-        headers: { "X-CSRFToken": getCookie("csrftoken") },
+        headers: csrfHeaders(),
       });
       if (!response.ok) {
         alert("Could not save (status " + response.status + ")");
@@ -2170,8 +2411,8 @@ document.addEventListener("DOMContentLoaded", () => {
       {
         problem: ['Nothing happens when I click.', 'با کلیک هیچ اتفاقی نمی‌افتد.'],
         fix: [
-          'Open the Console: a red error there names the line. Also check the button has `class="toggle"` and the `<li>` has `class="session"`.',
-          'تب Console را باز کنید؛ خطای قرمز آن‌جا شمارهٔ خط را می‌گوید. همچنین بررسی کنید دکمه `class="toggle"` و تگ `<li>` کلاس `session` داشته باشد.',
+          'Open the Console: a red error there names the line. Also check `index.js` is loaded on the home page and the button has `class="toggle"`.',
+          'تب Console را باز کنید؛ خطای قرمز آن‌جا شمارهٔ خط را می‌گوید. همچنین بررسی کنید `index.js` در صفحهٔ خانه بارگذاری شده و دکمه `class="toggle"` دارد.',
         ],
       },
       {
@@ -2194,18 +2435,18 @@ document.addEventListener("DOMContentLoaded", () => {
     ],
     issues: [
       {
-        error: 'GET /static/planner/planner.js 404',
+        error: 'GET /static/planner/common.js 404',
         why: [
           'The file is not where Django looks, or runserver started before the static folder existed.',
           'فایل جایی نیست که جنگو دنبالش می‌گردد، یا runserver پیش از ساخته شدن پوشهٔ استاتیک اجرا شده.',
         ],
         fix: [
-          'The path must be `planner/static/planner/planner.js`, the template must start with `{% load static %}`, then restart runserver.',
-          'مسیر باید `planner/static/planner/planner.js` باشد، قالب باید با `{% load static %}` شروع شود و بعد runserver را دوباره اجرا کنید.',
+          'The path must be `planner/static/planner/common.js` (and the same folder for `login.js`, `topics.js`, …). The template needs `{% load static %}`, then restart runserver.',
+          'مسیر باید `planner/static/planner/common.js` باشد (و همان پوشه برای `login.js`، `topics.js` و…). قالب به `{% load static %}` نیاز دارد؛ بعد runserver را دوباره اجرا کنید.',
         ],
-        code: `planner/static/planner/planner.js     # correct
+        code: `planner/static/planner/common.js      # correct
 planner/static/planner.js             # wrong: missing inner planner/
-planner/statics/planner/planner.js    # wrong: "statics"
+planner/statics/planner/common.js     # wrong: "statics"
 
 {% load static %}                     # first line of layout.html`,
       },
@@ -2216,8 +2457,8 @@ planner/statics/planner/planner.js    # wrong: "statics"
           'متد `querySelector` چیزی پیدا نکرده: اسکریپت پیش از ساخته شدن HTML اجرا شده یا selector اشتباه تایپ شده.',
         ],
         fix: [
-          'Put the `<script>` just before `</body>` and wrap code in `DOMContentLoaded`. Check class names match exactly.',
-          'تگ `<script>` را درست پیش از `</body>` بگذارید و کد را داخل `DOMContentLoaded` قرار دهید. نام کلاس‌ها را دقیق مقایسه کنید.',
+          'Load the file with `<script src>` in `{% block scripts %}` (not inline code). Wrap logic in `DOMContentLoaded`. Check class names match exactly.',
+          'فایل را با `<script src>` داخل `{% block scripts %}` بارگذاری کنید (نه کد توکار). منطق را داخل `DOMContentLoaded` بگذارید. نام کلاس‌ها را دقیق مقایسه کنید.',
         ],
         lang: 'js',
         code: `document.addEventListener("DOMContentLoaded", () => {
@@ -2455,7 +2696,7 @@ Paragraph 7 — Your own feature, and the hardest problem you solved.
 - \`planner/templates/planner/topic.html\` — ...
 - \`planner/templates/planner/session_form.html\` — new and edit ...
 - \`planner/templates/registration/login.html\`, \`register.html\` — ...
-- \`planner/static/planner/planner.js\` — ...
+- \`planner/static/planner/common.js\` + per-page \`.js\` files — ...
 - \`planner/static/planner/styles.css\` — ...
 
 ## How to run
@@ -2923,8 +3164,7 @@ ${rows.map(([code, note]) => `    ${code.padEnd(width)}${note ? `# ${note}` : ''
 ]
 
 # capstone/urls.py also needs:
-#     path("", include("${nm.slug}.urls")),
-#     path("accounts/", include("django.contrib.auth.urls")),`
+#     path("", include("${nm.slug}.urls")),`
 }
 
 function genReadme(plan, nm) {
