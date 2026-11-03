@@ -1509,6 +1509,14 @@ Object.assign(en, {
   cs50FinalDeckBlurb: 'A step-by-step walkthrough of the CS50W final project for starters: every page, every file, what you should see, and how to fix it when you get stuck.',
   cs50FinalDeckMeta: (n) => `${n} slides · step by step`,
 
+  proSqlDeckTitle: 'Pro SQL',
+  proSqlDeckBlurb: 'What a SQL expert is expected to know: types, B-trees, statistics, joins, the log, locking, versions, maintenance, high availability, security, and EF Core.',
+  proSqlDeckMeta: (n) => `${n} slides · 4 parts`,
+  proSqlDesign: 'Pro SQL — Design',
+  proSqlSpeed: 'Pro SQL — Speed',
+  proSqlConcurrency: 'Pro SQL — Concurrency',
+  proSqlScale: 'Pro SQL — Scale & Survive',
+
   djangoDeckTitle: 'Django: Library Management System',
   djangoDeckBlurb: 'A project-based Django course for Python beginners. Build a real library app — books, members, borrowing, and auth — one problem at a time.',
   djangoDeckMeta: (n) => `${n} slides · 11 modules`,
@@ -1776,6 +1784,14 @@ Object.assign(fa, {
   cs50FinalDeckTitle: 'پروژهٔ نهایی CS50: ساخت قدم‌به‌قدم',
   cs50FinalDeckBlurb: 'راهنمای گام‌به‌گام پروژهٔ نهایی CS50W برای تازه‌کارها: همهٔ صفحه‌ها و فایل‌ها، نتیجه‌ای که باید ببینید و راه‌حل وقتی گیر می‌کنید.',
   cs50FinalDeckMeta: (n) => `${n} اسلاید · گام‌به‌گام`,
+
+  proSqlDeckTitle: 'SQL حرفه‌ای',
+  proSqlDeckBlurb: 'آنچه از متخصص SQL انتظار می‌رود: نوع داده، B-tree، آمار، JOIN، لاگ، قفل، نسخهٔ سطر، نگهداری، دسترس‌پذیری، امنیت و EF Core.',
+  proSqlDeckMeta: (n) => `${n} اسلاید · ۴ بخش`,
+  proSqlDesign: 'SQL حرفه‌ای — طراحی',
+  proSqlSpeed: 'SQL حرفه‌ای — سرعت',
+  proSqlConcurrency: 'SQL حرفه‌ای — هم‌زمانی',
+  proSqlScale: 'SQL حرفه‌ای — مقیاس و بقا',
 
   djangoDeckTitle: 'جنگو: سامانهٔ مدیریت کتابخانه',
   djangoDeckBlurb: 'دورهٔ پروژه‌محور جنگو برای کسانی که پایتون را در حد مبتدی بلدند. با ساخت یک سامانهٔ واقعی کتابخانه، کتاب، عضو، امانت و ورود را قدم‌به‌قدم یاد می‌گیرید.',

@@ -2,6 +2,7 @@ import { slides as webdevSlides } from './slides/index.js'
 import { slides as cs50Slides } from './slides/cs50.js'
 import { slides as djangoLibrarySlides } from './slides/library/index.js'
 import { slides as cs50FinalSlides } from './slides/actCs50Final.jsx'
+import { slides as proSqlSlides } from './slides/actProSql.jsx'
 
 export const DECKS = [
   {
@@ -30,6 +31,15 @@ export const DECKS = [
     actCountKey: 'cs50FinalDeckMeta',
     slides: cs50FinalSlides,
     accentColor: '#f2a65a',
+  },
+  {
+    id: 'prosql',
+    path: '/prosql',
+    titleKey: 'proSqlDeckTitle',
+    blurbKey: 'proSqlDeckBlurb',
+    actCountKey: 'proSqlDeckMeta',
+    slides: proSqlSlides,
+    accentColor: '#7eb6d9',
   },
   {
     id: 'django-library',
