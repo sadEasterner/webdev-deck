@@ -25,7 +25,7 @@ function GatedDeck({ deck }) {
     )
   }
 
-  return <DeckViewer slides={deck.slides} />
+  return <DeckViewer slides={deck.slides} deck={deck} />
 }
 
 function SqlRoute() {

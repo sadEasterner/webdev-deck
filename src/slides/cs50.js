@@ -1,5 +1,5 @@
-// CS50 Web Programming deck — reuses existing act components in CS50W lecture order,
-// then adds new acts for Git, Testing/CI/CD, Scalability/Security, and project homeworks.
+// CS50 Web Programming deck — 8 teaching sessions.
+// Every session ends with a submit / practice section for that session only.
 import * as Act1 from './act1'
 import * as Act2 from './act2'
 import * as Html from './actHtml'
@@ -9,21 +9,15 @@ import * as JsFoundations from './act3'
 import * as JsAdvanced from './act4'
 import * as JsFront from './actJsFrontend'
 import * as Sql from './actSql'
-import * as React1 from './actReact1'
-import * as React2 from './actReact2'
-import * as React3 from './actReact3'
-import * as React4 from './actReact4'
-import * as React5 from './actReact5'
-import * as Django1 from './actDjango1'
-import * as Django2 from './actDjango2'
 import * as Django3 from './actDjango3'
-import * as Django4 from './actDjango4'
-import * as Django5 from './actDjango5'
+import { djangoSlides } from './cs50Django'
 import * as Git from './actGit'
 import * as Testing from './actTesting'
 import * as ScaleSec from './actScaleSec'
-import * as Projects from './actCs50Projects'
 import { topic } from './actCs50Topics'
+import { ciTopic } from './actTesting'
+import { sessionWalks } from './cs50ProjectWalk'
+import { slides as capstoneWalk } from './actCs50Final'
 
 const group = (start, count, act, actNameKey, titlePrefix, titleStart, componentPrefix, componentStart, source) =>
   Array.from({ length: count }, (_, offset) => ({
@@ -34,10 +28,6 @@ const group = (start, count, act, actNameKey, titlePrefix, titleStart, component
     Component: source[`${componentPrefix}${componentStart + offset}`],
   }))
 
-// CS50W week ordering:
-// Intro → HTML,CSS → Git → Python → Django → SQL → JavaScript → UI/React → Testing → Deploy → Security
-// + Project homework pairs after relevant weeks
-
 let id = 1
 const cs50Slides = []
 
@@ -47,57 +37,6 @@ function push(count, act, actNameKey, titlePrefix, titleStart, componentPrefix, 
   id += count
 }
 
-// W0 Intro — Act I: From Computer to Website
-push(10, 'I', 'cs50act1Name', 's', 1, 'Slide', 1, Act1)
-
-// W1 HTML & CSS — Acts II, III, IV
-push(10, 'II', 'cs50act2Name', 's', 11, 'Slide', 11, Act2)
-push(10, 'III', 'cs50act3Name', 'h', 1, 'HtmlSlide', 1, Html)
-push(10, 'IV', 'cs50act4Name', 'c', 1, 'CssSlide', 1, Css)
-
-// Project 0 homework — Search
-push(2, 'V', 'cs50proj0Name', 'proj0', 1, 'Proj0Slide', 1, Projects)
-
-// W2 Git — New act
-push(10, 'VI', 'cs50act6Name', 'git', 1, 'GitSlide', 1, Git)
-
-// W3 Python — Act V: Programming Language Fundamentals
-push(10, 'VII', 'cs50act7Name', 'p', 1, 'ProgrammingSlide', 1, Programming)
-
-// W4 Django — Acts XV–XIX
-push(10, 'VIII', 'cs50act8Name', 'dj', 1, 'DjangoSlide', 1, Django1)
-push(10, 'IX', 'cs50act9Name', 'dj', 11, 'DjangoSlide', 11, Django2)
-
-// Project 1 homework — Wiki
-push(2, 'X', 'cs50proj1Name', 'proj1', 1, 'Proj1Slide', 1, Projects)
-
-// W5 SQL, Models, Migrations — Act IX + Django2 models section
-push(10, 'XI', 'cs50act11Name', 'sql', 1, 'SqlSlide', 1, Sql)
-push(10, 'XII', 'cs50act12Name', 'dj', 21, 'DjangoSlide', 21, Django3)
-
-// Project 2 homework — Commerce
-push(2, 'XIII', 'cs50proj2Name', 'proj2', 1, 'Proj2Slide', 1, Projects)
-
-// W6 JavaScript — Acts VI, VII, VIII
-push(10, 'XIV', 'cs50act14Name', 's', 21, 'Slide', 21, JsFoundations)
-push(10, 'XV', 'cs50act15Name', 's', 31, 'Slide', 31, JsAdvanced)
-push(10, 'XVI', 'cs50act16Name', 'jf', 1, 'JsFrontSlide', 1, JsFront)
-
-// Project 3 homework — Mail
-push(2, 'XVII', 'cs50proj3Name', 'proj3', 1, 'Proj3Slide', 1, Projects)
-
-// W7 User Interfaces — Acts X–XIV (React)
-push(10, 'XVIII', 'cs50act18Name', 'rx', 1, 'ReactSlide', 1, React1)
-push(10, 'XIX', 'cs50act19Name', 'rx', 11, 'ReactSlide', 11, React2)
-push(10, 'XX', 'cs50act20Name', 'rx', 21, 'ReactSlide', 21, React3)
-push(10, 'XXI', 'cs50act21Name', 'rx', 31, 'ReactSlide', 31, React4)
-push(10, 'XXII', 'cs50act22Name', 'rx', 41, 'ReactSlide', 41, React5)
-
-// Project 4 homework — Network
-push(2, 'XXIII', 'cs50proj4Name', 'proj4', 1, 'Proj4Slide', 1, Projects)
-
-// From here on the deck is organised by topic category → sub-category.
-// Each sub-category has its own actNameKey so the footer shows "Category — Sub-category".
 function add(act, actNameKey, items) {
   for (const item of items) {
     cs50Slides.push({ id, act, actNameKey, ...item })
@@ -106,51 +45,72 @@ function add(act, actNameKey, items) {
 }
 
 const ref = (titlePath, Component) => ({ titlePath, Component })
-const dj = (n) => ref(`dj${n}.title`, n <= 40 ? Django4[`DjangoSlide${n}`] : Django5[`DjangoSlide${n}`])
 const test = (n) => ref(`test${n}.title`, Testing[`TestSlide${n}`])
 const sec = (n) => ref(`sec${n}.title`, ScaleSec[`SecSlide${n}`])
 
-// Category: API with DRF  (compact — example tabs cover the details)
-add('XXIV', 'cs50ApiSerializers', [dj(32), dj(33)])
-add('XXIV', 'cs50ApiEndpoints', [dj(34), dj(36)])
-add('XXIV', 'cs50ApiPractice', [dj(40)])
+// ── Session 1 — Intro, HTML, CSS and Git → Submit Search ───────────────────────
+push(10, '1', 'cs50S1Name', 's', 1, 'Slide', 1, Act1)
+push(10, '1', 'cs50S1Name', 's', 11, 'Slide', 11, Act2)
+push(10, '1', 'cs50S1Name', 'h', 1, 'HtmlSlide', 1, Html)
+push(10, '1', 'cs50S1Name', 'c', 1, 'CssSlide', 1, Css)
+push(10, '1', 'cs50S1Name', 'git', 1, 'GitSlide', 1, Git)
+add('1', 'cs50S1Submit', sessionWalks[1])
 
-// Category: Authentication & Authorization  (core path only)
-add('XXV', 'cs50AuthConcepts', [topic('authnz')])
-add('XXV', 'cs50AuthMethods', [dj(41), dj(43), topic('jwt')])
-add('XXV', 'cs50AuthAuthorization', [dj(39), dj(44)])
-add('XXV', 'cs50AuthSecurity', [dj(45)])
-add('XXV', 'cs50AuthPractice', [dj(50)])
+// ── Session 2 — Python → Practice: notebooks + push ────────────────────────────
+add('2', 'cs50S2Setup', [topic('jupyInstall'), topic('jupyClone'), topic('jupyBasics')])
+add('2', 'cs50S2Name', [topic('bootcampMap')])
+push(10, '2', 'cs50S2Name', 'p', 1, 'ProgrammingSlide', 1, Programming)
+add('2', 'cs50S2Submit', sessionWalks[2])
 
-// Category: Testing  (types → tools map → one Django example → practice)
-add('XXVI', 'cs50TestConcepts', [test(1), test(9)])
-add('XXVI', 'cs50TestWriting', [test(3)])
-add('XXVI', 'cs50TestPractice', [test(10)])
+// ── Session 3 — Django (library-course style, encyclopedia example) → Wiki ──
+add('3', 'cs50S3Name', djangoSlides)
+add('3', 'cs50S3Submit', sessionWalks[3])
 
-// Category: CI/CD  (picture → stages → GitHub Actions)
-add('XXVII', 'cs50CiConcepts', [test(6), topic('pipeline')])
-add('XXVII', 'cs50CiActions', [test(7)])
+// ── Session 4 — SQL → Submit Commerce ──────────────────────────────────────────
+push(10, '4', 'cs50S4Name', 'sql', 1, 'SqlSlide', 1, Sql)
+push(10, '4', 'cs50S4Name', 'dj', 21, 'DjangoSlide', 21, Django3)
+add('4', 'cs50S4Submit', sessionWalks[4])
 
-// Category: Deployment  (secrets → docker → host → scale idea)
-add('XXVIII', 'cs50DeployConfig', [sec(8)])
-add('XXVIII', 'cs50DeployContainers', [sec(9)])
-add('XXVIII', 'cs50DeployHosting', [topic('host')])
-add('XXVIII', 'cs50DeployScaling', [sec(1), sec(2), sec(3)])
+// ── Session 5 — JavaScript → Submit Mail ───────────────────────────────────────
+push(10, '5', 'cs50S5Name', 's', 21, 'Slide', 21, JsFoundations)
+push(10, '5', 'cs50S5Name', 's', 31, 'Slide', 31, JsAdvanced)
+push(10, '5', 'cs50S5Name', 'jf', 1, 'JsFrontSlide', 1, JsFront)
+add('5', 'cs50S5Submit', sessionWalks[5])
 
-// Category: Security  (attacks → defenses → checklist)
-add('XXIX', 'cs50SecAttacks', [sec(4), sec(5)])
-add('XXIX', 'cs50SecDefense', [sec(6), sec(7)])
-add('XXIX', 'cs50SecPractice', [sec(10)])
-
-// Category: Tools
-add('XXX', 'cs50ToolsEditor', [topic('vscode')])
-add('XXX', 'cs50ToolsApi', [topic('apiclients')])
-add('XXX', 'cs50ToolsDeps', [topic('deps')])
-
-// Final Project homework — Capstone (full step-by-step build lives in the CS50 Final deck)
-add('XXXI', 'cs50finalName', [
-  ref('final501.title', Projects.FinalSlide1),
-  ref('final502.title', Projects.FinalSlide2),
+// ── Session 6 — User Interfaces → Practice: Mini SPA from this session ─────────
+add('6', 'cs50S6Name', [
+  topic('spa'),
+  topic('historyApi'),
+  topic('scrollEvents'),
+  topic('infiniteScroll'),
+  topic('cssAnim'),
+  topic('animateIn'),
+  topic('uiPatterns'),
+  topic('uiActivity'),
 ])
+add('6', 'cs50S6Submit', sessionWalks[6])
+
+// ── Session 7 — Testing & CI/CD → Submit Network ───────────────────────────────
+add('7', 'cs50S7Name', [
+  test(1), test(2), test(3), test(4), test(5),
+  test(6), test(7), test(8), test(9), test(10),
+  ciTopic('pipeline'),
+  ciTopic('ghsecrets'),
+  ciTopic('branchprot'),
+  ciTopic('cd'),
+  ciTopic('ciactivity'),
+])
+add('7', 'cs50S7Submit', sessionWalks[7])
+
+// ── Session 8 — Scalability & Security → Submit Capstone ───────────────────────
+add('8', 'cs50S8Name', [
+  sec(1), sec(2), sec(3), sec(4), sec(5),
+  sec(6), sec(7), sec(8), sec(9), sec(10),
+])
+add(
+  '8',
+  'cs50S8Submit',
+  capstoneWalk.map(({ titleEn, titleFa, Component }) => ({ titleEn, titleFa, Component })),
+)
 
 export const slides = cs50Slides

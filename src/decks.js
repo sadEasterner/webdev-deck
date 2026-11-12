@@ -22,6 +22,7 @@ export const DECKS = [
     actCountKey: 'cs50DeckMeta',
     slides: cs50Slides,
     accentColor: '#a0c4ff',
+    groupStyle: 'session',
   },
   {
     id: 'cs50final',

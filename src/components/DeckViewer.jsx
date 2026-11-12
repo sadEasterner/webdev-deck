@@ -143,7 +143,16 @@ function LangToggle() {
   )
 }
 
-export default function DeckViewer({ slides }) {
+const ROMAN_FA = {
+  I: '۱', II: '۲', III: '۳', IV: '۴', V: '۵', VI: '۶', VII: '۷', VIII: '۸', IX: '۹', X: '۱۰',
+  XI: '۱۱', XII: '۱۲', XIII: '۱۳', XIV: '۱۴', XV: '۱۵', XVI: '۱۶', XVII: '۱۷', XVIII: '۱۸', XIX: '۱۹', XX: '۲۰',
+  XXI: '۲۱', XXII: '۲۲', XXIII: '۲۳', XXIV: '۲۴', XXV: '۲۵', XXVI: '۲۶', XXVII: '۲۷', XXVIII: '۲۸', XXIX: '۲۹', XXX: '۳۰',
+  XXXI: '۳۱', XXXII: '۳۲',
+}
+
+const SESSION_FA = { '1': '۱', '2': '۲', '3': '۳', '4': '۴', '5': '۵', '6': '۶', '7': '۷', '8': '۸' }
+
+export default function DeckViewer({ slides, deck }) {
   const [index, setIndex] = useState(() => parseHash(slides.length))
   const [overview, setOverview] = useState(false)
   const [animKey, setAnimKey] = useState(0)
@@ -394,7 +403,9 @@ export default function DeckViewer({ slides }) {
                   </span>
                   <span className="overview__label">{title}</span>
                   <span className="overview__act">
-                    {t.actPrefix} {isRtl ? ({ I: '۱', II: '۲', III: '۳', IV: '۴', V: '۵', VI: '۶', VII: '۷', VIII: '۸', IX: '۹', X: '۱۰', XI: '۱۱', XII: '۱۲', XIII: '۱۳', XIV: '۱۴', XV: '۱۵', XVI: '۱۶', XVII: '۱۷', XVIII: '۱۸', XIX: '۱۹', XX: '۲۰', XXI: '۲۱', XXII: '۲۲', XXIII: '۲۳', XXIV: '۲۴', XXV: '۲۵', XXVI: '۲۶', XXVII: '۲۷', XXVIII: '۲۸', XXIX: '۲۹', XXX: '۳۰', XXXI: '۳۱', XXXII: '۳۲' }[s.act] || s.act) : s.act}
+                    {deck?.groupStyle === 'session'
+                      ? `${t.sessionPrefix} ${isRtl ? (SESSION_FA[s.act] || s.act) : s.act}`
+                      : `${t.actPrefix} ${isRtl ? (ROMAN_FA[s.act] || s.act) : s.act}`}
                   </span>
                 </button>
               )
