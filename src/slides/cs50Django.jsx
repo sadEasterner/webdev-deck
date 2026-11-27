@@ -6,7 +6,7 @@ import { LibraryLesson } from './library/ui'
  * The example is an encyclopedia entry, which is the shape of the Wiki project — not a library app.
  */
 
-const N = 12
+const N = 14
 
 function kicker(n, topicEn, topicFa) {
   const num = String(n).padStart(2, '0')
@@ -21,13 +21,97 @@ function kicker(n, topicEn, topicFa) {
 const LESSONS = [
   {
     en: {
+      title: 'Set Up a Django Project',
+      kicker: kicker(1, 'setup', 'راه‌اندازی').en,
+      lede: 'Do this once, in order, before any Django slide. Each step has a result you can see. If a result is missing, stop and fix it before you go on.',
+    },
+    fa: {
+      title: 'یک پروژهٔ جنگو راه بیندازید',
+      kicker: kicker(1, 'setup', 'راه‌اندازی').fa,
+      lede: 'این کار را یک بار و به ترتیب، پیش از هر اسلاید جنگو انجام دهید. هر مرحله نتیجه‌ای دارد که می‌بینید. اگر نتیجه نیامد، همان‌جا بایستید و درستش کنید.',
+    },
+    sections: [
+      {
+        type: 'why',
+        en: 'Django is a Python package. A virtual environment keeps its version inside this project, so another course or project cannot break it. Most “nothing works” problems are a missing or inactive environment.',
+        fa: 'جنگو یک بستهٔ پایتون است. محیط مجازی نسخهٔ آن را داخل همین پروژه نگه می‌دارد تا پروژهٔ دیگر آن را خراب نکند. بیشتر مشکل‌های «هیچ‌چیز کار نمی‌کند» از نبودن یا فعال نبودن محیط مجازی است.',
+      },
+      {
+        type: 'code',
+        origin: 'student',
+        codeLang: 'bash',
+        codeLabel: 'Terminal',
+        code: `mkdir wiki\ncd wiki\npython -m venv venv          # macOS / Linux: python3\nvenv\\Scripts\\Activate.ps1      # Windows PowerShell\nsource venv/bin/activate       # macOS / Linux\npip install django\ndjango-admin startproject config .`,
+        notes: [
+          { line: 'Activate', en: 'Run only the line for your system. Your prompt then starts with (venv). If it does not, nothing after this installs in the right place.', fa: 'فقط خط مخصوص سیستم خودتان را اجرا کنید. بعد از آن ابتدای خط فرمان (venv) می‌آید. اگر نیامد، بقیه جای درست نصب نمی‌شود.' },
+          { line: 'startproject config .', en: 'The dot matters: manage.py lands in this folder, not in a second config/ folder.', fa: 'نقطه مهم است: manage.py در همین پوشه می‌آید، نه در پوشهٔ config/ دوم.' },
+        ],
+      },
+      {
+        type: 'debug',
+        debugEn: 'You run django-admin or manage.py and the terminal says the command is not recognized, or ModuleNotFoundError: No module named django.',
+        debugFa: 'django-admin یا manage.py را اجرا می‌کنید و ترمینال می‌گوید دستور شناخته نمی‌شود یا ModuleNotFoundError: No module named django.',
+        codeLang: 'bash',
+        codeLabel: 'What the terminal looks like',
+        code: `PS D:\\wiki> pip install django\nPS D:\\wiki> python manage.py runserver\nModuleNotFoundError: No module named 'django'\n# the prompt has no (venv) in front`,
+        bugEn: 'The environment was not active when you installed, or you opened a new terminal. Activate venv again, then pip install django. On Windows, if Activate.ps1 is blocked, run: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned.',
+        bugFa: 'هنگام نصب محیط مجازی فعال نبوده یا ترمینال تازه باز کرده‌اید. دوباره venv را فعال کنید و pip install django بزنید. در ویندوز اگر Activate.ps1 بسته بود: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned.',
+      },
+    ],
+  },
+  {
+    en: {
+      title: 'Add the App and Run It',
+      kicker: kicker(2, 'setup', 'راه‌اندازی').en,
+      lede: 'The project exists. Now create the app that holds your pages, register it, and prove the server answers. Run these with (venv) still active.',
+    },
+    fa: {
+      title: 'اپ را اضافه کنید و اجرا کنید',
+      kicker: kicker(2, 'setup', 'راه‌اندازی').fa,
+      lede: 'پروژه ساخته شد. حالا اپی را بسازید که صفحه‌هایتان در آن است، ثبتش کنید و ثابت کنید سرور جواب می‌دهد. این دستورها را با (venv) فعال اجرا کنید.',
+    },
+    sections: [
+      {
+        type: 'code',
+        origin: 'student',
+        codeLang: 'bash',
+        codeLabel: 'Terminal',
+        code: `python manage.py startapp encyclopedia\npip freeze > requirements.txt\npython manage.py migrate\npython manage.py runserver`,
+        notes: [
+          { line: 'startapp', en: 'Creates encyclopedia/ with models.py, views.py, admin.py. It is not active until the next step.', fa: 'پوشهٔ encyclopedia/ را با models.py و views.py و admin.py می‌سازد. تا گام بعد فعال نیست.' },
+          { line: 'requirements.txt', en: 'A grader installs from this file. Re-run it after every pip install.', fa: 'مصحح از همین فایل نصب می‌کند. بعد از هر pip install دوباره بسازیدش.' },
+          { line: 'migrate', en: 'Django creates its own tables once. Do it before the first runserver.', fa: 'جنگو یک‌بار جدول‌های خودش را می‌سازد. پیش از اولین runserver انجامش دهید.' },
+        ],
+      },
+      {
+        type: 'code',
+        origin: 'student',
+        codeLang: 'python',
+        codeLabel: 'config/settings.py',
+        code: `INSTALLED_APPS = [\n    "django.contrib.admin",\n    # ... the other django.contrib lines stay\n    "encyclopedia",  # add this line\n]`,
+        notes: [
+          { line: '"encyclopedia"', en: 'Without it Django ignores the app’s models and templates. It is the line people forget.', fa: 'بدون آن جنگو مدل‌ها و قالب‌های اپ را نمی‌بیند. همان خطی است که فراموش می‌شود.' },
+        ],
+      },
+      {
+        type: 'try',
+        steps: [
+          { en: 'Open http://127.0.0.1:8000/ — you should see the rocket page, “The install worked successfully!”', fa: 'http://127.0.0.1:8000/ را باز کنید — باید صفحهٔ موشک و «The install worked successfully!» را ببینید.' },
+          { en: 'git init, then create .gitignore containing venv/ and db.sqlite3.', fa: 'git init و بعد .gitignore با venv/ و db.sqlite3 بسازید.' },
+          { en: 'git add . and make your first commit. Your teammates start from this commit.', fa: 'git add . و اولین commit را بزنید. هم‌تیمی‌ها از همین commit شروع می‌کنند.' },
+        ],
+      },
+    ],
+  },
+  {
+    en: {
       title: 'The Browser Only Speaks HTTP',
-      kicker: kicker(1, 'what Django is', 'جنگو چیست').en,
+      kicker: kicker(3, 'what Django is', 'جنگو چیست').en,
       lede: 'A Python function is not a website until something accepts a request and returns a response. Click Step and watch that path. It does not change for the rest of the course.',
     },
     fa: {
       title: 'مرورگر فقط HTTP بلد است',
-      kicker: kicker(1, 'what Django is', 'جنگو چیست').fa,
+      kicker: kicker(3, 'what Django is', 'جنگو چیست').fa,
       lede: 'تابع پایتون تا وقتی کسی درخواست را نگیرد و پاسخ ندهد، وب‌سایت نیست. روی «قدم بعدی» بزنید. این مسیر تا آخر دوره همان است.',
     },
     sections: [
@@ -52,12 +136,12 @@ const LESSONS = [
   {
     en: {
       title: 'A Project Holds Apps',
-      kicker: kicker(2, 'layout', 'ساختار').en,
+      kicker: kicker(4, 'layout', 'ساختار').en,
       lede: 'The project is the whole site: settings and the root URL list. An app is one job inside it. For this session the job is encyclopedia entries.',
     },
     fa: {
       title: 'پروژه اپ‌ها را نگه می‌دارد',
-      kicker: kicker(2, 'layout', 'ساختار').fa,
+      kicker: kicker(4, 'layout', 'ساختار').fa,
       lede: 'پروژه کل سایت است: تنظیمات و فهرست آدرس ریشه. اپ یک کار داخل آن است. کار این جلسه مدخل‌های دانشنامه است.',
     },
     sections: [
@@ -72,11 +156,9 @@ const LESSONS = [
       {
         type: 'try',
         steps: [
-          { en: 'python -m venv venv, then activate it.', fa: 'python -m venv venv و بعد فعالش کنید.' },
-          { en: 'pip install django', fa: 'pip install django' },
-          { en: 'django-admin startproject config .', fa: 'django-admin startproject config .' },
-          { en: 'python manage.py startapp encyclopedia', fa: 'python manage.py startapp encyclopedia' },
-          { en: 'Add "encyclopedia" to INSTALLED_APPS, then python manage.py runserver.', fa: '"encyclopedia" را به INSTALLED_APPS اضافه کنید، بعد python manage.py runserver.' },
+          { en: 'Open config/settings.py and find INSTALLED_APPS. “encyclopedia” is in that list.', fa: 'config/settings.py را باز کنید و INSTALLED_APPS را پیدا کنید. «encyclopedia» در آن فهرست است.' },
+          { en: 'Open the encyclopedia/ folder. Find models.py, views.py, and admin.py, and name the job of each.', fa: 'پوشهٔ encyclopedia/ را باز کنید. models.py و views.py و admin.py را پیدا کنید و کار هرکدام را بگویید.' },
+          { en: 'There is no urls.py inside the app. You create it yourself later.', fa: 'داخل اپ urls.py نیست. بعداً خودتان می‌سازید.' },
         ],
       },
     ],
@@ -84,12 +166,12 @@ const LESSONS = [
   {
     en: {
       title: 'A URL Calls a Function',
-      kicker: kicker(3, 'first view', 'اولین ویو').en,
+      kicker: kicker(5, 'first view', 'اولین ویو').en,
       lede: 'Ignore the database for one page. Prove that /hello/ reaches a Python function and the browser shows what that function returns.',
     },
     fa: {
       title: 'یک آدرس یک تابع را صدا می‌زند',
-      kicker: kicker(3, 'first view', 'اولین ویو').fa,
+      kicker: kicker(5, 'first view', 'اولین ویو').fa,
       lede: 'برای یک صفحه پایگاه‌داده را کنار بگذارید. ثابت کنید /hello/ به یک تابع پایتون می‌رسد و مرورگر همان را نشان می‌دهد که تابع برمی‌گرداند.',
     },
     sections: [
@@ -117,12 +199,12 @@ const LESSONS = [
   {
     en: {
       title: 'Run It, Then Break the Slash',
-      kicker: kicker(4, 'debug', 'عیب‌یابی').en,
+      kicker: kicker(6, 'debug', 'عیب‌یابی').en,
       lede: 'Open /hello/. Then open /hello without the trailing slash and read the 404. The path string and the view name are two different things.',
     },
     fa: {
       title: 'اجرا کنید، بعد اسلش را بشکنید',
-      kicker: kicker(4, 'debug', 'عیب‌یابی').fa,
+      kicker: kicker(6, 'debug', 'عیب‌یابی').fa,
       lede: '/hello/ را باز کنید. بعد /hello را بدون اسلش باز کنید و ۴۰۴ را بخوانید. رشتهٔ مسیر و نام ویو دو چیز جدا هستند.',
     },
     sections: [
@@ -148,12 +230,12 @@ const LESSONS = [
   {
     en: {
       title: 'Templates Fill HTML',
-      kicker: kicker(5, 'templates', 'قالب').en,
+      kicker: kicker(7, 'templates', 'قالب').en,
       lede: 'HttpResponse is a proof. A page is an HTML file plus a context dictionary. The view chooses both.',
     },
     fa: {
       title: 'قالب، HTML را پر می‌کند',
-      kicker: kicker(5, 'templates', 'قالب').fa,
+      kicker: kicker(7, 'templates', 'قالب').fa,
       lede: 'HttpResponse فقط اثبات بود. صفحه یک فایل HTML است به‌علاوهٔ یک دیکشنری context. ویو هر دو را انتخاب می‌کند.',
     },
     sections: [
@@ -190,12 +272,12 @@ const LESSONS = [
   {
     en: {
       title: 'A Model Is a Table',
-      kicker: kicker(6, 'models', 'مدل').en,
+      kicker: kicker(8, 'models', 'مدل').en,
       lede: 'An entry has a title and a body. That sentence is a database table. You describe it in Python; Django writes the SQL.',
     },
     fa: {
       title: 'مدل یک جدول است',
-      kicker: kicker(6, 'models', 'مدل').fa,
+      kicker: kicker(8, 'models', 'مدل').fa,
       lede: 'یک مدخل عنوان و متن دارد. همان جمله یک جدول پایگاه‌داده است. شما آن را در پایتون می‌نویسید؛ جنگو SQL را می‌سازد.',
     },
     sections: [
@@ -221,12 +303,12 @@ const LESSONS = [
   {
     en: {
       title: 'Migrations Create the Table',
-      kicker: kicker(7, 'migrate', 'migrate').en,
+      kicker: kicker(9, 'migrate', 'migrate').en,
       lede: 'Saving models.py does not change the database. Two commands do: make the migration file, then apply it.',
     },
     fa: {
       title: 'migration جدول را می‌سازد',
-      kicker: kicker(7, 'migrate', 'migrate').fa,
+      kicker: kicker(9, 'migrate', 'migrate').fa,
       lede: 'ذخیرهٔ models.py پایگاه‌داده را عوض نمی‌کند. دو دستور این کار را می‌کنند: فایل migration را بسازید، بعد اعمالش کنید.',
     },
     sections: [
@@ -254,12 +336,12 @@ const LESSONS = [
   {
     en: {
       title: 'Add a Row in the Admin',
-      kicker: kicker(8, 'admin', 'admin').en,
+      kicker: kicker(10, 'admin', 'admin').en,
       lede: 'Register the model, create a superuser, and add one entry by hand. If the admin can save it, the table works.',
     },
     fa: {
       title: 'یک سطر در admin اضافه کنید',
-      kicker: kicker(8, 'admin', 'admin').fa,
+      kicker: kicker(10, 'admin', 'admin').fa,
       lede: 'مدل را ثبت کنید، یک superuser بسازید و یک مدخل را دستی اضافه کنید. اگر admin ذخیره کند، جدول کار می‌کند.',
     },
     sections: [
@@ -286,12 +368,12 @@ const LESSONS = [
   {
     en: {
       title: 'List Entries, Then Open One',
-      kicker: kicker(9, 'read', 'خواندن').en,
+      kicker: kicker(11, 'read', 'خواندن').en,
       lede: 'Two views. The index asks the model for every row. The entry view asks for one title and renders it. This is the Wiki index and the Wiki page.',
     },
     fa: {
       title: 'فهرست مدخل‌ها، بعد باز کردن یکی',
-      kicker: kicker(9, 'read', 'خواندن').fa,
+      kicker: kicker(11, 'read', 'خواندن').fa,
       lede: 'دو ویو. فهرست همهٔ سطرها را از مدل می‌گیرد. ویوی مدخل یک عنوان را می‌گیرد و رندر می‌کند. این همان فهرست Wiki و صفحهٔ Wiki است.',
     },
     sections: [
@@ -317,12 +399,12 @@ const LESSONS = [
   {
     en: {
       title: 'POST Creates an Entry',
-      kicker: kicker(10, 'create', 'ساخت').en,
+      kicker: kicker(12, 'create', 'ساخت').en,
       lede: 'GET shows an empty form. POST reads request.POST, saves a row, and redirects to the new page. The redirect stops a refresh from saving twice.',
     },
     fa: {
       title: 'POST یک مدخل می‌سازد',
-      kicker: kicker(10, 'create', 'ساخت').fa,
+      kicker: kicker(12, 'create', 'ساخت').fa,
       lede: 'GET فرم خالی را نشان می‌دهد. POST مقدار request.POST را می‌خواند، سطر را ذخیره می‌کند و به صفحهٔ تازه redirect می‌کند. redirect جلوی ذخیرهٔ دوباره با رفرش را می‌گیرد.',
     },
     sections: [
@@ -353,12 +435,12 @@ const LESSONS = [
   {
     en: {
       title: 'The Same Form Edits',
-      kicker: kicker(11, 'edit', 'ویرایش').en,
+      kicker: kicker(13, 'edit', 'ویرایش').en,
       lede: 'Load the row, put its body in the textarea, and on POST save back onto that same row. Do not create a second entry.',
     },
     fa: {
       title: 'همان فرم ویرایش می‌کند',
-      kicker: kicker(11, 'edit', 'ویرایش').fa,
+      kicker: kicker(13, 'edit', 'ویرایش').fa,
       lede: 'سطر را بارگذاری کنید، متنش را در textarea بگذارید و در POST روی همان سطر ذخیره کنید. مدخل دوم نسازید.',
     },
     sections: [
@@ -387,12 +469,12 @@ const LESSONS = [
   {
     en: {
       title: 'Challenge: Search by Title',
-      kicker: kicker(12, 'before Wiki', 'پیش از Wiki').en,
+      kicker: kicker(14, 'before Wiki', 'پیش از Wiki').en,
       lede: 'Do not open the solution until a query string finds entries. Then you are ready for the Wiki submit steps on the next slides. Those steps use the course’s Markdown files; the path you just learned is the same.',
     },
     fa: {
       title: 'تمرین: جستجو با عنوان',
-      kicker: kicker(12, 'before Wiki', 'پیش از Wiki').fa,
+      kicker: kicker(14, 'before Wiki', 'پیش از Wiki').fa,
       lede: 'تا وقتی یک query string مدخل پیدا نکرده، راه‌حل را باز نکنید. بعد برای گام‌های ارسال Wiki در اسلایدهای بعدی آماده‌اید. آن گام‌ها از فایل مارک‌داون دوره استفاده می‌کنند؛ مسیری که یاد گرفتید همان است.',
     },
     sections: [
