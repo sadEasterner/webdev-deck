@@ -169,8 +169,13 @@ const STEPS = [
     id: 'ship',
     title: ['What You Must Ship', 'چه چیزی باید تحویل بدهید'],
     lede: [
-      'The Capstone is your own web app. There is no starter code — but the rules are strict, and breaking one means a failing grade.',
-      'پروژهٔ نهایی (Capstone) اپ وب خود شماست. کد آماده‌ای در کار نیست، اما قوانینش سخت‌گیرانه است و زیر پا گذاشتن هر کدام یعنی رد شدن پروژه.',
+      'The Capstone is your own web app. Follow Harvard’s official Final Project page first — there is no starter ZIP, but the rules there are the grade.',
+      'پروژهٔ نهایی (Capstone) اپ وب خود شماست. اول صفحهٔ رسمی Final Project هاروارد را بخوانید — ZIP آماده نیست، اما قوانین همان صفحه نمره است.',
+    ],
+    links: [
+      { label: ['Official Final Project (Harvard)', 'پروژهٔ نهایی رسمی (هاروارد)'], href: 'https://cs50.harvard.edu/web/2020/projects/final/' },
+      { label: ['All CS50W projects', 'همهٔ پروژه‌های CS50W'], href: 'https://cs50.harvard.edu/web/2020/projects/' },
+      { label: ['Course home', 'خانهٔ دوره'], href: 'https://cs50.harvard.edu/web/2020/' },
     ],
     tabs: [['Requirements', 'نیازمندی‌ها'], ['How to use these slides', 'روش استفاده'], ['Questions', 'پرسش‌ها']],
     todo: [
@@ -183,6 +188,7 @@ const STEPS = [
         'A `requirements.txt` file if you installed any Python package.',
         'A screencast of at most 5 minutes that shows the app running.',
         'The study planner in these slides is a worked example, not your project. You build your own idea with the same steps; submitting the example would fail.',
+        'Read https://cs50.harvard.edu/web/2020/projects/final/ for every official requirement and How to Submit.',
       ],
       [
         'بک‌اند با جنگو و دست‌کم یک مدل. ما دو مدل می‌سازیم: `Topic` و `Session`.',
@@ -193,6 +199,7 @@ const STEPS = [
         'فایل `requirements.txt` اگر بستهٔ پایتونی نصب کرده‌اید.',
         'یک ویدیوی ضبط صفحه، حداکثر ۵ دقیقه، که اپ را در حال کار نشان دهد.',
         'برنامه‌ریز مطالعهٔ این اسلایدها یک مثال آموزشی است، نه پروژهٔ شما. ایدهٔ خودتان را با همین گام‌ها می‌سازید؛ تحویل دادن خود مثال رد می‌شود.',
+        'هر نیازمندی رسمی و How to Submit را در https://cs50.harvard.edu/web/2020/projects/final/ بخوانید.',
       ],
     ],
     files: [
@@ -2770,8 +2777,12 @@ wc -w README.md`,
     ],
     title: ['Push to the Right Branch', 'پوش به برنچ درست'],
     lede: [
-      'CS50 grades only the branch `web50/projects/2020/x/capstone` in your me50 repository, with `README.md` at its top level.',
-      'CS50 فقط برنچ `web50/projects/2020/x/capstone` را در مخزن me50 شما بررسی می‌کند و `README.md` باید در بالاترین سطح آن باشد.',
+      'CS50 grades only the branch `web50/projects/2020/x/capstone` in your me50 repository, with `README.md` at its top level. Follow How to Submit on the Harvard Final page.',
+      'CS50 فقط برنچ `web50/projects/2020/x/capstone` را در مخزن me50 شما بررسی می‌کند و `README.md` باید در بالاترین سطح آن باشد. How to Submit صفحهٔ Final هاروارد را دنبال کنید.',
+    ],
+    links: [
+      { label: ['How to Submit (Final)', 'نحوهٔ ارسال (Final)'], href: 'https://cs50.harvard.edu/web/2020/projects/final/' },
+      { label: ['CS50W gradebook', 'کارنامهٔ CS50W'], href: 'https://cs50.me/cs50w' },
     ],
     todo: [
       [
@@ -2780,6 +2791,7 @@ wc -w README.md`,
         'Push with `submit50`, or with plain Git to the me50 repository.',
         'Only this project goes in the branch — no files from Projects 0–4.',
         'Open the branch on GitHub and check `README.md` shows on the front page.',
+        'Submit steps and form: https://cs50.harvard.edu/web/2020/projects/final/',
       ],
       [
         'اول فایل `.gitignore` را بسازید تا محیط مجازی و پایگاه داده هیچ‌وقت آپلود نشوند.',
@@ -2787,6 +2799,7 @@ wc -w README.md`,
         'با `submit50` یا با گیت معمولی به مخزن me50 پوش کنید.',
         'فقط همین پروژه در برنچ باشد؛ هیچ فایلی از پروژه‌های ۰ تا ۴.',
         'برنچ را در گیت‌هاب باز کنید و ببینید `README.md` در صفحهٔ اول نمایش داده می‌شود.',
+        'گام‌های ارسال و فرم: https://cs50.harvard.edu/web/2020/projects/final/',
       ],
     ],
     files: [
@@ -2876,7 +2889,7 @@ submit50 web50/projects/2020/x/capstone`,
         'Show the app running, not your code. Visit every page: register, topics, one topic, new session, Done without reload, edit, delete, phone width.',
         'Show your own extra feature — it proves the project is yours.',
         'Upload to YouTube as Unlisted or Public (not Private), less than a month before you submit the form.',
-        'Then submit the form linked from the Capstone page and check `cs50.me/cs50w`.',
+        'Then submit the form linked from https://cs50.harvard.edu/web/2020/projects/final/ and check https://cs50.me/cs50w.',
       ],
       [
         'حداکثر ۵ دقیقه، افقی، و نه به شکل YouTube Short.',
@@ -2884,8 +2897,13 @@ submit50 web50/projects/2020/x/capstone`,
         'اپ را در حال کار نشان دهید، نه کد را. به همهٔ صفحه‌ها سر بزنید: ثبت‌نام، موضوع‌ها، یک موضوع، جلسهٔ جدید، Done بدون رفرش، ویرایش، حذف و نمای گوشی.',
         'قابلیت اضافهٔ خودتان را نشان دهید؛ ثابت می‌کند پروژه مال شماست.',
         'ویدیو را در یوتیوب به‌صورت Unlisted یا Public (نه Private) بگذارید، کمتر از یک ماه پیش از ارسال فرم.',
-        'بعد فرمی را که در صفحهٔ Capstone لینک شده بفرستید و `cs50.me/cs50w` را بررسی کنید.',
+        'بعد فرم لینک‌شده در https://cs50.harvard.edu/web/2020/projects/final/ را بفرستید و https://cs50.me/cs50w را بررسی کنید.',
       ],
+    ],
+    links: [
+      { label: ['Official Final Project', 'پروژهٔ نهایی رسمی'], href: 'https://cs50.harvard.edu/web/2020/projects/final/' },
+      { label: ['CS50W gradebook', 'کارنامهٔ CS50W'], href: 'https://cs50.me/cs50w' },
+      { label: ['Course home', 'خانهٔ دوره'], href: 'https://cs50.harvard.edu/web/2020/' },
     ],
     files: [
       {
@@ -2976,19 +2994,44 @@ function stepRefs(text, fa) {
 }
 
 // `code` spans become LTR-isolated <code> so paths and commands keep their order in RTL text.
+// Bare https://… URLs become clickable links to Harvard / CS50 pages.
 function Rich({ text }) {
   const { lang } = useLang()
-  return stepRefs(text, lang === 'fa')
-    .split('`')
-    .map((part, i) =>
-      i % 2 ? (
+  const raw = stepRefs(text, lang === 'fa')
+  const chunks = raw.split(/(`[^`]+`|https?:\/\/[^\s,]+)/g)
+  return chunks.map((part, i) => {
+    if (part.startsWith('`') && part.endsWith('`')) {
+      return (
         <code key={i} className="cf-inline" dir="ltr">
-          {part}
+          {part.slice(1, -1)}
         </code>
-      ) : (
-        part
-      ),
-    )
+      )
+    }
+    if (/^https?:\/\//.test(part)) {
+      return (
+        <a key={i} href={part} target="_blank" rel="noreferrer" dir="ltr" className="cf-inline-link">
+          {part}
+        </a>
+      )
+    }
+    return <span key={i}>{part}</span>
+  })
+}
+
+function SpecLinks({ links, fa }) {
+  if (!links?.length) return null
+  return (
+    <ul className="cf-links" aria-label={fa ? 'لینک‌های رسمی CS50' : 'Official CS50 links'}>
+      {links.map((link) => (
+        <li key={link.href}>
+          <span className="cf-links__label">{fa ? link.label[1] : link.label[0]}</span>
+          <a href={link.href} target="_blank" rel="noreferrer" dir="ltr">
+            {link.href}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 // ── The student's own plan (step "Plan YOUR Project"), kept in localStorage ──
@@ -3326,6 +3369,7 @@ function Header({ step, n, fa }) {
       <p className="lede">
         <Rich text={fa ? step.lede[1] : step.lede[0]} />
       </p>
+      <SpecLinks links={step.links} fa={fa} />
       <StepRail stage={step.stage} fa={fa} />
     </>
   )

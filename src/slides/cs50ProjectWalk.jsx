@@ -9,14 +9,60 @@ import { useLang } from '../i18n'
  */
 
 function Rich({ text }) {
-  const parts = String(text).split(/(`[^`]+`)/g)
-  return parts.map((part, i) =>
-    part.startsWith('`') && part.endsWith('`') ? (
-      <code key={i} dir="ltr">{part.slice(1, -1)}</code>
-    ) : (
-      <span key={i}>{part}</span>
-    )
+  const parts = String(text).split(/(`[^`]+`|https?:\/\/[^\s,]+)/g)
+  return parts.map((part, i) => {
+    if (part.startsWith('`') && part.endsWith('`')) {
+      return (
+        <code key={i} dir="ltr">
+          {part.slice(1, -1)}
+        </code>
+      )
+    }
+    if (/^https?:\/\//.test(part)) {
+      return (
+        <a key={i} href={part} target="_blank" rel="noreferrer" dir="ltr" className="cf-inline-link">
+          {part}
+        </a>
+      )
+    }
+    return <span key={i}>{part}</span>
+  })
+}
+
+function SpecLinks({ links, fa }) {
+  if (!links?.length) return null
+  return (
+    <ul className="cf-links" aria-label={fa ? 'لینک‌های رسمی CS50' : 'Official CS50 links'}>
+      {links.map((link) => (
+        <li key={link.href}>
+          <span className="cf-links__label">{fa ? link.label[1] : link.label[0]}</span>
+          <a href={link.href} target="_blank" rel="noreferrer" dir="ltr">
+            {link.href}
+          </a>
+        </li>
+      ))}
+    </ul>
   )
+}
+
+/** Canonical CS50W 2020 project pages (latest Harvard specs). */
+const CS50 = {
+  course: 'https://cs50.harvard.edu/web/2020/',
+  projects: 'https://cs50.harvard.edu/web/2020/projects/',
+  gradebook: 'https://cs50.me/cs50w',
+  search: 'https://cs50.harvard.edu/web/2020/projects/0/search/',
+  searchZip: 'https://cdn.cs50.net/web/2020/spring/projects/0/search.zip',
+  wiki: 'https://cs50.harvard.edu/web/2020/projects/1/wiki/',
+  wikiZip: 'https://cdn.cs50.net/web/2020/spring/projects/1/wiki.zip',
+  commerce: 'https://cs50.harvard.edu/web/2020/projects/2/commerce/',
+  commerceZip: 'https://cdn.cs50.net/web/2020/spring/projects/2/commerce.zip',
+  mail: 'https://cs50.harvard.edu/web/2020/projects/3/mail/',
+  mailZip: 'https://cdn.cs50.net/web/2020/spring/projects/3/mail.zip',
+  network: 'https://cs50.harvard.edu/web/2020/projects/4/network/',
+  networkZip: 'https://cdn.cs50.net/web/2020/spring/projects/4/network.zip',
+  final: 'https://cs50.harvard.edu/web/2020/projects/final/',
+  validator: 'https://validator.w3.org',
+  markdown: 'https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax',
 }
 
 function StepRail({ stages, stage, fa }) {
@@ -65,6 +111,7 @@ function WalkStep({ course, stages, steps, step, n }) {
       <p className="lede">
         <Rich text={fa ? step.lede[1] : step.lede[0]} />
       </p>
+      <SpecLinks links={step.links} fa={fa} />
       <StepRail stages={stages} stage={step.stage} fa={fa} />
       <div className="cf-grid">
         <div className="cf-panel">
@@ -150,19 +197,24 @@ const search = pack(
       stage: 'rules',
       title: ['What Search Must Do', 'Search چه باید بکند'],
       lede: [
-        'Project 0 is three HTML pages that look like Google and actually search Google. No JavaScript required.',
-        'پروژهٔ ۰ سه صفحهٔ HTML است که شبیه Google باشد و واقعاً در Google جستجو کند. JavaScript لازم نیست.',
+        'Project 0 from Harvard CS50W: three HTML pages that look like Google and actually search Google. Follow the official specification — open it before you code.',
+        'پروژهٔ ۰ از CS50W هاروارد: سه صفحهٔ HTML شبیه Google که واقعاً در Google جستجو کنند. قبل از کدنویسی مشخصات رسمی را باز کنید.',
+      ],
+      links: [
+        { label: ['Official spec (Harvard)', 'مشخصات رسمی (هاروارد)'], href: CS50.search },
+        { label: ['Distribution ZIP', 'فایل توزیع'], href: CS50.searchZip },
+        { label: ['All CS50W projects', 'همهٔ پروژه‌های CS50W'], href: CS50.projects },
       ],
       todo: [
-        ['Three files: `index.html`, `image.html`, `advanced.html`.', 'Links between them in the upper right of every page.', 'Text search is a GET form to `https://www.google.com/search` with input `name="q"`.', 'Image search adds `tbm=isch`.', 'Advanced search uses Google’s field names (`as_epq`, `as_oq`, …).', 'Include an “I’m Feeling Lucky” control.'],
-        ['سه فایل: `index.html`، `image.html`، `advanced.html`.', 'در بالای راست هر صفحه لینک بین آن‌ها.', 'جستجوی متن فرم GET به `https://www.google.com/search` با `name="q"`.', 'جستجوی تصویر `tbm=isch` دارد.', 'جستجوی پیشرفته از نام فیلدهای Google استفاده می‌کند.', 'دکمهٔ I’m Feeling Lucky باشد.'],
+        ['Three pages: `index.html`, Image Search, Advanced Search — as listed on the Harvard page.', 'Upper-right links between pages.', 'Text search: GET form to `https://www.google.com/search` with `name="q"`.', 'Image search includes `tbm=isch`.', 'Advanced: four fields — all / exact / any / none (`as_q`, `as_epq`, `as_oq`, `as_eq`).', '“I’m Feeling Lucky” on the main page.', 'CSS close to Google’s look.'],
+        ['سه صفحه طبق صفحهٔ هاروارد: `index.html`، Image Search، Advanced Search.', 'لینک بالا-راست بین صفحات.', 'جستجوی متن: فرم GET به `https://www.google.com/search` با `name="q"`.', 'جستجوی تصویر با `tbm=isch`.', 'پیشرفته: چهار فیلد all / exact / any / none.', 'دکمهٔ I’m Feeling Lucky در صفحهٔ اصلی.', 'CSS نزدیک به ظاهر Google.'],
       ],
       expect: [
         ['Typing a word and submitting opens Google results for that word.', 'Image page opens Google Images.', 'All three pages link to each other.', 'The page still works with JavaScript disabled.'],
         ['با ارسال یک کلمه، نتایج Google برای همان کلمه باز شود.', 'صفحهٔ تصویر، Google Images را باز کند.', 'هر سه صفحه به هم لینک باشند.', 'بدون JavaScript هم کار کند.'],
       ],
       stuck: [
-        { problem: ['Search does nothing or reloads my own page.', 'جستجو کاری نمی‌کند یا صفحهٔ خودم را دوباره باز می‌کند.'], fix: ['The form `action` must be Google’s URL, and `method` must be `get`. The input must be named `q`.', 'مقدار `action` باید آدرس Google باشد و `method` برابر `get`. نام input باید `q` باشد.'] },
+        { problem: ['Search does nothing or reloads my own page.', 'جستجو کاری نمی‌کند یا صفحهٔ خودم را دوباره باز می‌کند.'], fix: ['The form `action` must be Google’s URL, and `method` must be `get`. The input must be named `q`. Re-read the Background on the Harvard page.', 'مقدار `action` باید آدرس Google باشد و `method` برابر `get`. نام input باید `q` باشد. بخش Background صفحهٔ هاروارد را دوباره بخوانید.'] },
         { problem: ['Links only exist on the home page.', 'لینک‌ها فقط در صفحهٔ اصلی هستند.'], fix: ['Copy the same header onto `image.html` and `advanced.html`.', 'همان هدر را در `image.html` و `advanced.html` هم بگذارید.'] },
       ],
       files: [{ name: 'index.html', lang: 'html', code: `<form action="https://www.google.com/search" method="get">\n  <input name="q" type="search" autofocus>\n  <button type="submit">Google Search</button>\n</form>` }],
@@ -170,10 +222,17 @@ const search = pack(
     {
       stage: 'setup',
       title: ['Create the Folder and Git Repo', 'پوشه و مخزن Git'],
-      lede: ['Start from an empty folder, the way Session 1’s Git slides taught.', 'از یک پوشهٔ خالی شروع کنید، همان‌طور که اسلایدهای Git جلسهٔ ۱ گفت.'],
+      lede: [
+        `Download the Harvard distribution (${CS50.searchZip}) or start from an empty folder — structure must match the spec.`,
+        `توزیع هاروارد را بگیرید (${CS50.searchZip}) یا از پوشهٔ خالی شروع کنید — ساختار باید با مشخصات یکی باشد.`,
+      ],
+      links: [
+        { label: ['Distribution ZIP', 'فایل توزیع'], href: CS50.searchZip },
+        { label: ['Official spec', 'مشخصات رسمی'], href: CS50.search },
+      ],
       todo: [
-        ['`mkdir search && cd search`', '`git init`', 'Add the three HTML files and one `styles.css`.', 'Commit: `git commit -m "Search pages"`.'],
-        ['`mkdir search && cd search`', '`git init`', 'سه فایل HTML و یک `styles.css` اضافه کنید.', 'Commit: `git commit -m "Search pages"`.'],
+        ['Unzip the distribution, or `mkdir search && cd search`.', '`git init`', 'Add the three HTML files and one stylesheet.', 'Commit: `git commit -m "Search pages"`.'],
+        ['توزیع را باز کنید، یا `mkdir search && cd search`.', '`git init`', 'سه فایل HTML و یک stylesheet اضافه کنید.', 'Commit: `git commit -m "Search pages"`.'],
       ],
       expect: [
         ['`git status` is clean after the commit.', '`git log` shows one commit.', 'Opening `index.html` in the browser shows the form.'],
@@ -207,17 +266,38 @@ const search = pack(
     {
       stage: 'submit',
       title: ['Check, Then Submit Search', 'بررسی، بعد ارسال Search'],
-      lede: ['Do not submit until a classmate can use all three pages without you explaining them.', 'تا وقتی هم‌کلاسی بدون توضیح شما هر سه صفحه را استفاده کند، ارسال نکنید.'],
+      lede: [
+        'Follow Harvard’s How to Submit on the Search page: authorize cs50, push the required branch, screencast, then the form. Gradebook: cs50.me/cs50w.',
+        'طبق How to Submit صفحهٔ Search هاروارد: authorize cs50، پوش شاخهٔ لازم، screencast، بعد فرم. کارنامه: cs50.me/cs50w.',
+      ],
+      links: [
+        { label: ['How to Submit (Search)', 'نحوهٔ ارسال (Search)'], href: CS50.search },
+        { label: ['HTML validator', 'اعتبارسنج HTML'], href: CS50.validator },
+        { label: ['CS50W gradebook', 'کارنامهٔ CS50W'], href: CS50.gradebook },
+        { label: ['Course home', 'خانهٔ دوره'], href: CS50.course },
+      ],
       todo: [
-        ['Run the pages through https://validator.w3.org — fix errors.', 'Push to the branch `web50/projects/2020/x/search`.', 'Record a short screencast: text search, image search, advanced, lucky.', 'Submit at https://cs50.me/cs50w'],
-        ['صفحه‌ها را در validator.w3.org چک کنید.', 'به شاخهٔ `web50/projects/2020/x/search` پوش کنید.', 'ویدیوی کوتاه: جستجوی متن، تصویر، پیشرفته، lucky.', 'در https://cs50.me/cs50w ارسال کنید.'],
+        [
+          `Run the pages through ${CS50.validator} — fix errors.`,
+          'Push branch `web50/projects/2020/x/search` (files at branch root, not nested).',
+          '`submit50 web50/projects/2020/x/search` or push to me50.',
+          'Screencast ≤5 min: text, image, advanced, lucky — start with edX + GitHub usernames.',
+          `Submit the form linked from ${CS50.search}, then check ${CS50.gradebook}.`,
+        ],
+        [
+          `صفحه‌ها را در ${CS50.validator} چک کنید.`,
+          'شاخهٔ `web50/projects/2020/x/search` (فایل‌ها در ریشهٔ شاخه).',
+          '`submit50 web50/projects/2020/x/search` یا پوش به me50.',
+          'ویدیو ≤۵ دقیقه: متن، تصویر، پیشرفته، lucky — با نام کاربری edX و GitHub شروع شود.',
+          `فرم لینک‌شده در ${CS50.search} را بفرستید، بعد ${CS50.gradebook} را ببینید.`,
+        ],
       ],
       expect: [
-        ['Validator reports no errors.', '`git log` on that branch contains your pages.', 'The screencast starts with your name visible.'],
-        ['اعتبارسنج خطایی ندارد.', '`git log` آن شاخه صفحه‌های شما را دارد.', 'ویدیو با نام شما شروع می‌شود.'],
+        ['Validator reports no errors.', '`git log` on that branch contains your pages.', 'The screencast starts with your usernames visible.'],
+        ['اعتبارسنج خطایی ندارد.', '`git log` آن شاخه صفحه‌های شما را دارد.', 'ویدیو با نام‌های کاربری شما شروع می‌شود.'],
       ],
       stuck: [
-        { problem: ['submit50 says the branch is empty or wrong.', 'submit50 می‌گوید شاخه خالی یا غلط است.'], fix: ['You pushed `main`. Check out and push `web50/projects/2020/x/search`.', 'به `main` پوش کرده‌اید. شاخهٔ `web50/projects/2020/x/search` را پوش کنید.'] },
+        { problem: ['submit50 says the branch is empty or wrong.', 'submit50 می‌گوید شاخه خالی یا غلط است.'], fix: ['You pushed `main`. Check out and push `web50/projects/2020/x/search`. File layout must match the distribution.', 'به `main` پوش کرده‌اید. شاخهٔ `web50/projects/2020/x/search` را پوش کنید. ساختار فایل باید مثل توزیع باشد.'] },
       ],
       files: [{ name: 'submit', lang: 'bash', code: `git checkout -b web50/projects/2020/x/search\ngit push -u origin web50/projects/2020/x/search\nsubmit50 web50/projects/2020/x/search` }],
     },
@@ -230,7 +310,15 @@ const wiki = pack(
     {
       stage: 'rules',
       title: ['What Wiki Must Do', 'Wiki چه باید بکند'],
-      lede: ['A Markdown encyclopedia: list, read, search, create, edit, and a random page. Use the CS50 distribution.', 'یک دانشنامهٔ Markdown: فهرست، خواندن، جستجو، ساخت، ویرایش و صفحهٔ تصادفی. از توزیع CS50 استفاده کنید.'],
+      lede: [
+        'Project 1 from Harvard CS50W: a Markdown encyclopedia — list, read, search, create, edit, random. Open the official spec first.',
+        'پروژهٔ ۱ از CS50W هاروارد: دانشنامهٔ Markdown — فهرست، خواندن، جستجو، ساخت، ویرایش، تصادفی. اول مشخصات رسمی را باز کنید.',
+      ],
+      links: [
+        { label: ['Official spec (Harvard)', 'مشخصات رسمی (هاروارد)'], href: CS50.wiki },
+        { label: ['Distribution ZIP', 'فایل توزیع'], href: CS50.wikiZip },
+        { label: ['Markdown guide', 'راهنمای Markdown'], href: CS50.markdown },
+      ],
       todo: [
         ['`/wiki/TITLE` renders that entry’s Markdown as HTML.', 'Index lists every entry as a link.', 'Search: exact title redirects; otherwise show partial matches.', 'New page rejects a duplicate title.', 'Edit page loads the raw Markdown, not the HTML.', 'Random page picks `random.choice` of the entries.'],
         ['`/wiki/TITLE` مارک‌داون را HTML می‌کند.', 'فهرست همهٔ مدخل‌ها را لینک می‌کند.', 'جستجو: عنوان دقیق redirect؛ وگرنه تطبیق جزئی.', 'صفحهٔ جدید عنوان تکراری را رد می‌کند.', 'ویرایش، مارک‌داون خام را می‌آورد نه HTML.', 'صفحهٔ تصادفی با `random.choice`.'],
@@ -247,10 +335,17 @@ const wiki = pack(
     {
       stage: 'setup',
       title: ['Run the Distribution', 'توزیع را اجرا کنید'],
-      lede: ['Download the Wiki distribution, install Markdown, and see the starter entries before you change anything.', 'توزیع Wiki را بگیرید، Markdown را نصب کنید و قبل از تغییر، مدخل‌های آماده را ببینید.'],
+      lede: [
+        `Download the Wiki distribution from Harvard, install Markdown, and see the starter entries before you change anything.`,
+        `توزیع Wiki را از هاروارد بگیرید، Markdown را نصب کنید و قبل از تغییر، مدخل‌های آماده را ببینید.`,
+      ],
+      links: [
+        { label: ['Distribution ZIP', 'فایل توزیع'], href: CS50.wikiZip },
+        { label: ['Official spec', 'مشخصات رسمی'], href: CS50.wiki },
+      ],
       todo: [
-        ['Unzip the distribution and `cd wiki`.', '`pip install markdown2` and add it to `requirements.txt`.', '`python manage.py runserver` and open `/wiki/Python`.'],
-        ['توزیع را باز کنید و `cd wiki`.', '`pip install markdown2` و در `requirements.txt` بنویسید.', '`runserver` و `/wiki/Python` را باز کنید.'],
+        [`Unzip ${CS50.wikiZip} and \`cd wiki\`.`, '`pip install markdown2` and add it to `requirements.txt`.', '`python manage.py runserver` and open `/wiki/Python`.'],
+        [`فایل ${CS50.wikiZip} را باز کنید و \`cd wiki\`.`, '`pip install markdown2` و در `requirements.txt` بنویسید.', '`runserver` و `/wiki/Python` را باز کنید.'],
       ],
       expect: [
         ['The server starts with no import error.', 'You can read Python, HTML, and CSS entries.', '`util.list_entries()` in the shell returns those names.'],
@@ -281,10 +376,28 @@ const wiki = pack(
     {
       stage: 'submit',
       title: ['Check, Then Submit Wiki', 'بررسی، بعد ارسال Wiki'],
-      lede: ['Walk the spec once as a stranger: index, entry, missing entry, search, new, duplicate, edit, random.', 'یک بار مثل غریبه مشخصات را بروید: فهرست، مدخل، مدخل نبود، جستجو، جدید، تکراری، ویرایش، تصادفی.'],
+      lede: [
+        'Walk Harvard’s Wiki checklist once as a stranger, then follow How to Submit on the official page.',
+        'یک بار چک‌لیست Wiki هاروارد را مثل غریبه بروید، بعد How to Submit صفحهٔ رسمی را دنبال کنید.',
+      ],
+      links: [
+        { label: ['How to Submit (Wiki)', 'نحوهٔ ارسال (Wiki)'], href: CS50.wiki },
+        { label: ['CS50W gradebook', 'کارنامهٔ CS50W'], href: CS50.gradebook },
+        { label: ['All projects', 'همهٔ پروژه‌ها'], href: CS50.projects },
+      ],
       todo: [
-        ['Every item above works without the Django debug page.', 'Push branch `web50/projects/2020/x/wiki`.', '`submit50 web50/projects/2020/x/wiki`.'],
-        ['همهٔ موارد بالا بدون صفحهٔ دیباگ جنگو کار می‌کنند.', 'شاخهٔ `web50/projects/2020/x/wiki`.', '`submit50 web50/projects/2020/x/wiki`.'],
+        [
+          'Index, entry, 404, search, new, duplicate, edit, random — no Django debug page.',
+          'Push branch `web50/projects/2020/x/wiki`.',
+          '`submit50 web50/projects/2020/x/wiki`.',
+          `Submit the form on ${CS50.wiki}, then check ${CS50.gradebook}.`,
+        ],
+        [
+          'فهرست، مدخل، ۴۰۴، جستجو، جدید، تکراری، ویرایش، تصادفی — بدون صفحهٔ دیباگ جنگو.',
+          'شاخهٔ `web50/projects/2020/x/wiki`.',
+          '`submit50 web50/projects/2020/x/wiki`.',
+          `فرم ${CS50.wiki} را بفرستید، بعد ${CS50.gradebook} را ببینید.`,
+        ],
       ],
       expect: [
         ['A new user can create and edit an entry in under two minutes.', 'Duplicate title does not destroy the old file on disk.'],
@@ -304,10 +417,18 @@ const commerce = pack(
     {
       stage: 'rules',
       title: ['What Commerce Must Do', 'Commerce چه باید بکند'],
-      lede: ['An auction site: listings, bids that must be higher, comments, a watchlist, categories, and closing the auction.', 'سایت حراج: آگهی، پیشنهاد بالاتر، نظر، watchlist، دسته، و بستن حراج.'],
+      lede: [
+        'Project 2 from Harvard CS50W: an eBay-like auction — listings, bids, comments, watchlist, categories, close. Open the official spec first.',
+        'پروژهٔ ۲ از CS50W هاروارد: حراج شبیه eBay — آگهی، پیشنهاد، نظر، watchlist، دسته، بستن. اول مشخصات رسمی را باز کنید.',
+      ],
+      links: [
+        { label: ['Official spec (Harvard)', 'مشخصات رسمی (هاروارد)'], href: CS50.commerce },
+        { label: ['Distribution ZIP', 'فایل توزیع'], href: CS50.commerceZip },
+        { label: ['All CS50W projects', 'همهٔ پروژه‌های CS50W'], href: CS50.projects },
+      ],
       todo: [
-        ['Models: `Listing`, `Bid`, `Comment`, and a watchlist (M2M or its own model).', 'Active listings show the current price (highest bid or starting bid).', 'A bid lower than or equal to the current price is rejected with an error.', 'Only the owner can close. The winner is the highest bidder.', 'Watchlist add/remove. Categories filter active listings.'],
-        ['مدل‌ها: `Listing`، `Bid`، `Comment` و watchlist.', 'آگهی فعال قیمت فعلی را نشان می‌دهد.', 'پیشنهاد کمتر یا مساوی رد می‌شود.', 'فقط مالک می‌بندد. برنده بالاترین پیشنهاد است.', 'watchlist و فیلتر دسته.'],
+        ['Models: `Listing`, `Bid`, `Comment`, and a watchlist (M2M or its own model).', 'Active listings show the current price (highest bid or starting bid).', 'A bid must beat starting bid and every prior bid — else error.', 'Only the owner can close. The winner is the highest bidder.', 'Watchlist add/remove. Categories filter active listings.'],
+        ['مدل‌ها: `Listing`، `Bid`، `Comment` و watchlist.', 'آگهی فعال قیمت فعلی را نشان می‌دهد.', 'پیشنهاد باید از قیمت شروع و همهٔ پیشنهادهای قبلی بیشتر باشد — وگرنه خطا.', 'فقط مالک می‌بندد. برنده بالاترین پیشنهاد است.', 'watchlist و فیلتر دسته.'],
       ],
       expect: [
         ['You can create a listing in the admin or via your form.', 'Two users can bid; the low bid fails.', 'After close, the page says who won.'],
@@ -321,10 +442,17 @@ const commerce = pack(
     {
       stage: 'setup',
       title: ['Migrate and Register Admin', 'migrate و ثبت در admin'],
-      lede: ['Prove the tables exist before you write the public pages.', 'قبل از صفحه‌های عمومی ثابت کنید جدول‌ها وجود دارند.'],
+      lede: [
+        'Start from the Harvard Commerce distribution. Prove the tables exist before you write the public pages.',
+        'از توزیع Commerce هاروارد شروع کنید. قبل از صفحه‌های عمومی ثابت کنید جدول‌ها وجود دارند.',
+      ],
+      links: [
+        { label: ['Distribution ZIP', 'فایل توزیع'], href: CS50.commerceZip },
+        { label: ['Official spec', 'مشخصات رسمی'], href: CS50.commerce },
+      ],
       todo: [
-        ['`python manage.py makemigrations auctions`', '`python manage.py migrate`', 'Register Listing, Bid, Comment in `admin.py`.', 'Create a superuser and add one listing by hand.'],
-        ['`makemigrations auctions`', '`migrate`', 'مدل‌ها را در `admin.py` ثبت کنید.', 'superuser بسازید و یک آگهی دستی اضافه کنید.'],
+        [`Unzip ${CS50.commerceZip}.`, '`python manage.py makemigrations auctions`', '`python manage.py migrate`', 'Register Listing, Bid, Comment in `admin.py`.', 'Create a superuser and add one listing by hand.'],
+        [`فایل ${CS50.commerceZip} را باز کنید.`, '`makemigrations auctions`', '`migrate`', 'مدل‌ها را در `admin.py` ثبت کنید.', 'superuser بسازید و یک آگهی دستی اضافه کنید.'],
       ],
       expect: [
         ['`/admin` lists your models.', 'The listing you created appears on the active-listings page.'],
@@ -355,10 +483,26 @@ const commerce = pack(
     {
       stage: 'submit',
       title: ['Check, Then Submit Commerce', 'بررسی، بعد ارسال Commerce'],
-      lede: ['Use two browser profiles. One is the seller, one is the bidder.', 'دو پروفایل مرورگر. یکی فروشنده، یکی پیشنهاددهنده.'],
+      lede: [
+        'Use two browser profiles (seller + bidder), then follow How to Submit on the Harvard Commerce page.',
+        'دو پروفایل مرورگر (فروشنده + پیشنهاددهنده)، بعد How to Submit صفحهٔ Commerce هاروارد را دنبال کنید.',
+      ],
+      links: [
+        { label: ['How to Submit (Commerce)', 'نحوهٔ ارسال (Commerce)'], href: CS50.commerce },
+        { label: ['CS50W gradebook', 'کارنامهٔ CS50W'], href: CS50.gradebook },
+        { label: ['All projects', 'همهٔ پروژه‌ها'], href: CS50.projects },
+      ],
       todo: [
-        ['Create, bid too low, bid higher, watchlist, category, close, see winner.', 'Push `web50/projects/2020/x/commerce` and run `submit50` on that slug.'],
-        ['ساخت، پیشنهاد کم، پیشنهاد بالاتر، watchlist، دسته، بستن، دیدن برنده.', 'شاخهٔ `web50/projects/2020/x/commerce` و `submit50`.'],
+        [
+          'Create, bid too low, bid higher, watchlist, category, close, see winner.',
+          'Push `web50/projects/2020/x/commerce` and `submit50` on that slug.',
+          `Submit the form on ${CS50.commerce}, then check ${CS50.gradebook}.`,
+        ],
+        [
+          'ساخت، پیشنهاد کم، پیشنهاد بالاتر، watchlist، دسته، بستن، دیدن برنده.',
+          'شاخهٔ `web50/projects/2020/x/commerce` و `submit50`.',
+          `فرم ${CS50.commerce} را بفرستید، بعد ${CS50.gradebook} را ببینید.`,
+        ],
       ],
       expect: [
         ['The database file is not required in Git if it is gitignored; migrations are required.', 'A fresh `migrate` plus your code reproduces the site.'],
@@ -378,10 +522,18 @@ const mail = pack(
     {
       stage: 'rules',
       title: ['What Mail Must Do', 'Mail چه باید بکند'],
-      lede: ['The API is already written. You only change `inbox.js`. No full page reload for mailbox, read, archive, or reply.', 'API از قبل نوشته شده. فقط `inbox.js` را عوض می‌کنید. بدون بارگذاری کامل برای صندوق، خواندن، آرشیو یا پاسخ.'],
+      lede: [
+        'Project 3 from Harvard CS50W: front-end for an email client. The API is done — you change `inbox.js`. Open the official spec first.',
+        'پروژهٔ ۳ از CS50W هاروارد: فرانت‌اند کلاینت ایمیل. API تمام است — فقط `inbox.js` را عوض می‌کنید. اول مشخصات رسمی را باز کنید.',
+      ],
+      links: [
+        { label: ['Official spec (Harvard)', 'مشخصات رسمی (هاروارد)'], href: CS50.mail },
+        { label: ['Distribution ZIP', 'فایل توزیع'], href: CS50.mailZip },
+        { label: ['All CS50W projects', 'همهٔ پروژه‌های CS50W'], href: CS50.projects },
+      ],
       todo: [
-        ['Inbox, Sent, and Archive load with `fetch("/emails/<mailbox>")`.', 'Opening an email `PUT`s `{read: true}` then shows every field.', 'Archive toggles `archived` and returns to the inbox.', 'Reply pre-fills recipient, `Re:` subject, and quoted body.', 'Unread rows look different from read rows.'],
-        ['صندوق‌ها با `fetch` پر می‌شوند.', 'باز کردن ایمیل `{read: true}` می‌فرستد.', 'آرشیو برمی‌گردد به inbox.', 'پاسخ گیرنده، `Re:` و نقل‌قول را پر می‌کند.', 'خوانده‌نشده ظاهر متفاوت دارد.'],
+        ['Inbox, Sent, and Archive load with `fetch("/emails/<mailbox>")`.', 'Opening an email `PUT`s `{read: true}` then shows every field.', 'Archive toggles `archived` and returns to the inbox.', 'Reply pre-fills recipient, `Re:` subject, and quoted body.', 'Unread rows look different from read rows.', 'No full page reload for mailbox, read, archive, or reply.'],
+        ['صندوق‌ها با `fetch` پر می‌شوند.', 'باز کردن ایمیل `{read: true}` می‌فرستد.', 'آرشیو برمی‌گردد به inbox.', 'پاسخ گیرنده، `Re:` و نقل‌قول را پر می‌کند.', 'خوانده‌نشده ظاهر متفاوت دارد.', 'بدون بارگذاری کامل برای صندوق، خواندن، آرشیو یا پاسخ.'],
       ],
       expect: [
         ['The Network tab shows `fetch` calls, not document reloads.', 'An archived mail leaves the inbox and appears under Archive.'],
@@ -395,10 +547,17 @@ const mail = pack(
     {
       stage: 'setup',
       title: ['Log In and See the API', 'وارد شوید و API را ببینید'],
-      lede: ['Before writing UI, prove the API returns JSON in the browser console.', 'قبل از UI، در کنسول مرورگر ثابت کنید API جیسون برمی‌گرداند.'],
+      lede: [
+        'Start from the Harvard Mail distribution. Before writing UI, prove the API returns JSON in the browser console.',
+        'از توزیع Mail هاروارد شروع کنید. قبل از UI، در کنسول مرورگر ثابت کنید API جیسون برمی‌گرداند.',
+      ],
+      links: [
+        { label: ['Distribution ZIP', 'فایل توزیع'], href: CS50.mailZip },
+        { label: ['Official spec', 'مشخصات رسمی'], href: CS50.mail },
+      ],
       todo: [
-        ['`python manage.py runserver` and register a user.', 'In the console: `fetch("/emails/inbox").then(r => r.json()).then(console.log)`.'],
-        ['سرور را بالا بیاورید و ثبت‌نام کنید.', 'در کنسول همان `fetch` را بزنید.'],
+        [`Unzip ${CS50.mailZip}.`, '`python manage.py runserver` and register a user.', 'In the console: `fetch("/emails/inbox").then(r => r.json()).then(console.log)`.'],
+        [`فایل ${CS50.mailZip} را باز کنید.`, 'سرور را بالا بیاورید و ثبت‌نام کنید.', 'در کنسول همان `fetch` را بزنید.'],
       ],
       expect: [
         ['The console prints an array (maybe empty).', 'Sending a mail to yourself makes it appear in that array.'],
@@ -429,10 +588,26 @@ const mail = pack(
     {
       stage: 'submit',
       title: ['Check, Then Submit Mail', 'بررسی، بعد ارسال Mail'],
-      lede: ['Only `inbox.js` (and maybe CSS) should be yours. Do not rewrite the API.', 'فقط `inbox.js` (و شاید CSS) مال شماست. API را از نو ننویسید.'],
+      lede: [
+        'Only `inbox.js` (and maybe CSS) should be yours. Follow How to Submit on the Harvard Mail page.',
+        'فقط `inbox.js` (و شاید CSS) مال شماست. How to Submit صفحهٔ Mail هاروارد را دنبال کنید.',
+      ],
+      links: [
+        { label: ['How to Submit (Mail)', 'نحوهٔ ارسال (Mail)'], href: CS50.mail },
+        { label: ['CS50W gradebook', 'کارنامهٔ CS50W'], href: CS50.gradebook },
+        { label: ['All projects', 'همهٔ پروژه‌ها'], href: CS50.projects },
+      ],
       todo: [
-        ['Send, open, archive, unarchive, reply — all without a white flash.', 'Push `web50/projects/2020/x/mail` and `submit50`.'],
-        ['ارسال، باز کردن، آرشیو، برگرداندن، پاسخ — بدون فلش سفید.', 'شاخهٔ mail و `submit50`.'],
+        [
+          'Send, open, archive, unarchive, reply — all without a white flash.',
+          'Push `web50/projects/2020/x/mail` and `submit50`.',
+          `Submit the form on ${CS50.mail}, then check ${CS50.gradebook}.`,
+        ],
+        [
+          'ارسال، باز کردن، آرشیو، برگرداندن، پاسخ — بدون فلش سفید.',
+          'شاخهٔ mail و `submit50`.',
+          `فرم ${CS50.mail} را بفرستید، بعد ${CS50.gradebook} را ببینید.`,
+        ],
       ],
       expect: [
         ['`git diff` is almost entirely `mail/static/mail/inbox.js`.', 'The compose form still uses the provided POST behavior or your fetch equivalent.'],
@@ -452,7 +627,15 @@ const network = pack(
     {
       stage: 'rules',
       title: ['What Network Must Do', 'Network چه باید بکند'],
-      lede: ['Posts, profiles, follow, a following feed, pagination of 10, inline edit of your own posts, and a like button that does not reload.', 'پست، پروفایل، دنبال کردن، فید دنبال‌شده‌ها، صفحه‌بندی ۱۰تایی، ویرایش خطی پست خودتان، و لایک بدون reload.'],
+      lede: [
+        'Project 4 from Harvard CS50W: a social network — posts, profiles, follow, following feed, pagination of 10, edit, like. Open the official spec first.',
+        'پروژهٔ ۴ از CS50W هاروارد: شبکهٔ اجتماعی — پست، پروفایل، دنبال کردن، فید، صفحه‌بندی ۱۰تایی، ویرایش، لایک. اول مشخصات رسمی را باز کنید.',
+      ],
+      links: [
+        { label: ['Official spec (Harvard)', 'مشخصات رسمی (هاروارد)'], href: CS50.network },
+        { label: ['Distribution ZIP', 'فایل توزیع'], href: CS50.networkZip },
+        { label: ['All CS50W projects', 'همهٔ پروژه‌های CS50W'], href: CS50.projects },
+      ],
       todo: [
         ['New post form for logged-in users.', 'All Posts ordered newest first.', 'Profile shows counts and that user’s posts, plus Follow.', 'Following page shows only followed users’ posts.', '`Paginator(..., 10)`.', 'Edit and like go through `fetch` PUT and update the DOM.'],
         ['فرم پست برای کاربر واردشده.', 'همهٔ پست‌ها از جدید به قدیم.', 'پروفایل شمارنده‌ها و دکمهٔ Follow.', 'صفحهٔ Following فقط دنبال‌شده‌ها.', 'صفحه‌بندی ۱۰تایی.', 'ویرایش و لایک با fetch.'],
@@ -469,10 +652,17 @@ const network = pack(
     {
       stage: 'setup',
       title: ['Two Users and a Post', 'دو کاربر و یک پست'],
-      lede: ['Migrate, register two accounts, and post once before you touch JavaScript.', 'migrate کنید، دو حساب بسازید و یک پست بگذارید، بعد سراغ جاوااسکریپت بروید.'],
+      lede: [
+        'Start from the Harvard Network distribution. Migrate, register two accounts, and post once before you touch JavaScript.',
+        'از توزیع Network هاروارد شروع کنید. migrate کنید، دو حساب بسازید و یک پست بگذارید، بعد سراغ جاوااسکریپت بروید.',
+      ],
+      links: [
+        { label: ['Distribution ZIP', 'فایل توزیع'], href: CS50.networkZip },
+        { label: ['Official spec', 'مشخصات رسمی'], href: CS50.network },
+      ],
       todo: [
-        ['`makemigrations` and `migrate`.', 'Register user A and user B in the browser.', 'As A, publish “hello”.'],
-        ['`makemigrations` و `migrate`.', 'کاربر A و B را در مرورگر بسازید.', 'به‌عنوان A بنویسید «hello».'],
+        [`Unzip ${CS50.networkZip}.`, '`makemigrations` and `migrate`.', 'Register user A and user B in the browser.', 'As A, publish “hello”.'],
+        [`فایل ${CS50.networkZip} را باز کنید.`, '`makemigrations` و `migrate`.', 'کاربر A و B را در مرورگر بسازید.', 'به‌عنوان A بنویسید «hello».'],
       ],
       expect: [
         ['Both accounts can log in.', '“hello” is on All Posts for both.'],
@@ -503,10 +693,26 @@ const network = pack(
     {
       stage: 'submit',
       title: ['Check, Then Submit Network', 'بررسی، بعد ارسال Network'],
-      lede: ['Add the tests from this session’s testing slides if you have them, then submit.', 'اگر تست‌های جلسهٔ ۷ را نوشتید اجرا کنید، بعد ارسال کنید.'],
+      lede: [
+        'Walk Harvard’s Network checklist with two users, then follow How to Submit on the official page.',
+        'چک‌لیست Network هاروارد را با دو کاربر بروید، بعد How to Submit صفحهٔ رسمی را دنبال کنید.',
+      ],
+      links: [
+        { label: ['How to Submit (Network)', 'نحوهٔ ارسال (Network)'], href: CS50.network },
+        { label: ['CS50W gradebook', 'کارنامهٔ CS50W'], href: CS50.gradebook },
+        { label: ['All projects', 'همهٔ پروژه‌ها'], href: CS50.projects },
+      ],
       todo: [
-        ['Two users: post, follow, following feed, paginate, edit own, fail to edit other, like.', 'Push `web50/projects/2020/x/network` and `submit50`.'],
-        ['دو کاربر: پست، دنبال کردن، فید، صفحه، ویرایش خود، شکست ویرایش دیگری، لایک.', 'شاخهٔ network و `submit50`.'],
+        [
+          'Two users: post, follow, following feed, paginate, edit own, fail to edit other, like.',
+          'Push `web50/projects/2020/x/network` and `submit50`.',
+          `Submit the form on ${CS50.network}, then check ${CS50.gradebook}.`,
+        ],
+        [
+          'دو کاربر: پست، دنبال کردن، فید، صفحه، ویرایش خود، شکست ویرایش دیگری، لایک.',
+          'شاخهٔ network و `submit50`.',
+          `فرم ${CS50.network} را بفرستید، بعد ${CS50.gradebook} را ببینید.`,
+        ],
       ],
       expect: [
         ['`python manage.py test` is green if you added tests.', 'Migrations are committed.'],
@@ -520,160 +726,11 @@ const network = pack(
   ],
 )
 
-const pyPractice = pack(
-  { en: 'Session 2 · Practice', fa: 'جلسهٔ ۲ · تمرین' },
-  [
-    {
-      stage: 'rules',
-      title: ['Finish Only Today’s Notebooks', 'فقط notebookهای امروز'],
-      lede: ['This is not a new app. Finish bootcamp folders 00, 01, 02, and 03, then push them.', 'اپ تازه نیست. پوشه‌های ۰۰ تا ۰۳ بوت‌کمپ را تمام کنید و پوش کنید.'],
-      todo: [
-        ['Folders: data structures, comparisons, statements, functions.', 'Exercise cells are yours, not left as `pass`.', 'Each notebook survives Kernel → Restart & Run All.'],
-        ['پوشه‌ها: داده، مقایسه، دستور، تابع.', 'سلول‌های تمرین پر شده‌اند.', 'هر notebook با Restart & Run All زنده می‌ماند.'],
-      ],
-      expect: [
-        ['No `NameError` when the notebook runs from the top.', 'You can explain one function you wrote, in one sentence.'],
-        ['از بالا اجرا شدن `NameError` نمی‌دهد.', 'یک تابعی که نوشتید را در یک جمله توضیح می‌دهید.'],
-      ],
-      stuck: [
-        { problem: ['A later cell says a name is not defined.', 'سلول بعدی می‌گوید نام تعریف نشده.'], fix: ['You ran cells out of order. Restart & Run All, and fix the first red cell.', 'سلول‌ها را بی‌ترتیب اجرا کرده‌اید. Restart & Run All و اولین سلول قرمز را درست کنید.'] },
-      ],
-      files: [{ name: 'order', lang: 'bash', code: `# Complete-Python-3-Bootcamp\n# 00-Python Object and Data Structure Basics\n# 01-Python Comparison Operators\n# 02-Python Statements\n# 03-Methods and Functions\njupyter notebook` }],
-    },
-    {
-      stage: 'setup',
-      title: ['Open Jupyter on the Bootcamp', 'Jupyter را روی بوت‌کمپ باز کنید'],
-      lede: ['Same commands as the Jupyter setup slides. Do not install a second Python.', 'همان دستورهای اسلاید راه‌اندازی. پایتون دوم نصب نکنید.'],
-      todo: [
-        ['`cd` into `Complete-Python-3-Bootcamp`.', '`jupyter notebook`.', 'Open folder 00 and start at the first notebook.'],
-        ['وارد پوشهٔ بوت‌کمپ شوید.', '`jupyter notebook`.', 'پوشهٔ ۰۰ و اولین notebook.'],
-      ],
-      expect: [
-        ['The browser lists the numbered folders.', 'A code cell prints an output under it.'],
-        ['مرورگر پوشه‌های شماره‌دار را نشان می‌دهد.', 'سلول کد زیر خودش خروجی دارد.'],
-      ],
-      stuck: [
-        { problem: ['`jupyter` is not recognized.', 'دستور `jupyter` شناخته نمی‌شود.'], fix: ['`pip install notebook` in the environment you just activated, then open a new terminal.', 'در همان محیطی که فعال کردید `pip install notebook`، بعد ترمینال تازه.'] },
-      ],
-      files: [{ name: 'terminal', lang: 'bash', code: `cd Complete-Python-3-Bootcamp\njupyter notebook` }],
-    },
-    {
-      stage: 'build',
-      title: ['Write the Exercise Cells', 'سلول‌های تمرین را بنویسید'],
-      lede: ['Stay inside the four folders. Skip 05 and 07 until this is green.', 'داخل همین چهار پوشه بمانید. ۰۵ و ۰۷ را تا سبز شدن این‌ها کنار بگذارید.'],
-      todo: [
-        ['Lists, dicts, and loops in 00.', '`if` / `for` / `while` in 02.', 'At least one `def` with a return value in 03.', 'Save each notebook (checkpoint).'],
-        ['لیست، دیکشنری و حلقه در ۰۰.', '`if` / `for` / `while` در ۰۲.', 'دست‌کم یک `def` با return در ۰۳.', 'هر notebook را ذخیره کنید.'],
-      ],
-      expect: [
-        ['Restart & Run All on 03 finishes on the last cell.', 'You did not paste the walkthrough over every answer without reading it.'],
-        ['Restart & Run All روی ۰۳ تا سلول آخر می‌رود.', 'راه‌حل را کورکورانه روی همهٔ جواب‌ها نچسبانده‌اید.'],
-      ],
-      stuck: [
-        { problem: ['The walkthrough runs but you cannot change it.', 'راه‌حل اجرا می‌شود ولی نمی‌توانید عوضش کنید.'], fix: ['Work in the Assignment notebook. Use the walkthrough only after ten minutes stuck.', 'در notebook تکلیف کار کنید. راه‌حل را فقط بعد از ده دقیقه گیر کردن باز کنید.'] },
-      ],
-      files: [{ name: 'function', lang: 'python', code: `def shout(word):\n    return word.upper() + "!"\n\nshout("jupyter")  # 'JUPYTER!'` }],
-    },
-    {
-      stage: 'submit',
-      title: ['Push the Notebooks', 'notebookها را پوش کنید'],
-      lede: ['There is no submit50 for this practice. Your GitHub repo is the hand-in.', 'برای این تمرین submit50 نیست. مخزن GitHub تحویل شماست.'],
-      todo: [
-        ['`git add` the notebooks you changed.', 'Commit message mentions Session 2.', '`git push`.'],
-        ['notebookهایی که عوض کردید را `git add` کنید.', 'پیام commit به جلسهٔ ۲ اشاره کند.', '`git push`.'],
-      ],
-      expect: [
-        ['The repo on GitHub shows folders 00–03.', 'A partner can clone and Restart & Run All one notebook.'],
-        ['مخزن GitHub پوشه‌های ۰۰ تا ۰۳ را نشان می‌دهد.', 'هم‌تیمی می‌تواند clone کند و یک notebook را از نو اجرا کند.'],
-      ],
-      stuck: [
-        { problem: ['GitHub does not show the ipynb files.', 'GitHub فایل‌های ipynb را نشان نمی‌دهد.'], fix: ['You committed outside the repo, or did not push. `git status` and `git remote -v`.', 'بیرون از مخزن commit کرده‌اید یا push نکرده‌اید. `git status` و `git remote -v`.'] },
-      ],
-      files: [{ name: 'git', lang: 'bash', code: `git add "00-Python Object and Data Structure Basics" "01-Python Comparison Operators" "02-Python Statements" "03-Methods and Functions"\ngit commit -m "Session 2 notebooks"\ngit push` }],
-    },
-  ],
-)
-
-const uiPractice = pack(
-  { en: 'Session 6 · Practice', fa: 'جلسهٔ ۶ · تمرین' },
-  [
-    {
-      stage: 'rules',
-      title: ['A Two-View Page, Nothing Else', 'یک صفحه با دو نما، نه بیشتر'],
-      lede: ['Practice only what Session 6 taught: hide/show, `pushState`, Back button, one CSS transition.', 'فقط آنچه جلسهٔ ۶ گفت: پنهان/نمایان، `pushState`، دکمهٔ Back، یک transition در CSS.'],
-      todo: [
-        ['One `index.html` and one `app.js`. No React, no framework.', 'Two sections: `#home` and `#about`.', 'Buttons call `history.pushState` and do not load a new document.', '`popstate` shows the matching section.'],
-        ['یک `index.html` و یک `app.js`. بدون React.', 'دو بخش: `#home` و `#about`.', 'دکمه‌ها `pushState` می‌زنند.', '`popstate` بخش درست را نشان می‌دهد.'],
-      ],
-      expect: [
-        ['Clicking About changes the path to `/about` with no white flash.', 'Browser Back returns to Home and shows the home section.'],
-        ['کلیک About مسیر را `/about` می‌کند بدون فلش سفید.', 'Back مرورگر به Home برمی‌گردد.'],
-      ],
-      stuck: [
-        { problem: ['Back changes the URL but the old section stays on screen.', 'Back آدرس را عوض می‌کند ولی بخش قبلی می‌ماند.'], fix: ['You updated history but not the DOM. `popstate` must call the same `show()` function.', 'تاریخچه را عوض کردید نه DOM را. `popstate` باید همان `show()` را صدا بزند.'] },
-      ],
-      files: [{ name: 'app.js', lang: 'javascript', code: `function show(name) {\n  document.querySelectorAll("[data-view]").forEach((el) => {\n    el.hidden = el.dataset.view !== name;\n  });\n}\ndocument.querySelector("#nav-about").onclick = () => {\n  history.pushState({ view: "about" }, "", "/about");\n  show("about");\n};\nwindow.onpopstate = (e) => show(e.state?.view || "home");` }],
-    },
-    {
-      stage: 'setup',
-      title: ['One Folder, Opened in a Browser', 'یک پوشه، باز شده در مرورگر'],
-      lede: ['A static file is enough. Use a tiny server so the path can change.', 'فایل استاتیک کافی است. یک سرور کوچک تا مسیر عوض شود.'],
-      todo: [
-        ['`mkdir mini-spa && cd mini-spa`', 'Add `index.html`, `app.js`, `styles.css`.', '`python -m http.server` and open the printed URL.'],
-        ['پوشهٔ `mini-spa`.', 'سه فایل را بسازید.', '`python -m http.server` و آدرس چاپ‌شده.'],
-      ],
-      expect: [
-        ['The home section is visible.', 'The about section exists in the HTML but is hidden.'],
-        ['بخش خانه دیده می‌شود.', 'بخش درباره در HTML هست ولی پنهان است.'],
-      ],
-      stuck: [
-        { problem: ['`pushState` throws a security error.', '`pushState` خطای امنیتی می‌دهد.'], fix: ['You opened the file with `file://`. Use `python -m http.server` instead.', 'فایل را با `file://` باز کرده‌اید. از `http.server` استفاده کنید.'] },
-      ],
-      files: [{ name: 'index.html', lang: 'html', code: `<nav>\n  <button id="nav-home">Home</button>\n  <button id="nav-about">About</button>\n</nav>\n<section data-view="home">Home</section>\n<section data-view="about" hidden>About</section>\n<script src="app.js"></script>` }],
-    },
-    {
-      stage: 'build',
-      title: ['Transition When the View Changes', 'وقتی نما عوض شد، transition'],
-      lede: ['One CSS transition on the visible panel. Respect reduced motion if you already know that slide.', 'یک transition روی پنل نمایان. اگر اسلاید reduced motion را دیدید، رعایت کنید.'],
-      todo: [
-        ['Do not `display: none` if you want a fade; use a class `.is-on` and `opacity`.', 'Or keep `hidden` if a fade is too much — the history behavior matters more.', 'The visible panel should change within one click.'],
-        ['برای محو شدن از کلاس و `opacity` استفاده کنید.', 'اگر محو سخت است، `hidden` کافی است؛ تاریخچه مهم‌تر است.', 'پنل نمایان با یک کلیک عوض شود.'],
-      ],
-      expect: [
-        ['Clicking twice does not stack history entries incorrectly: Back once returns Home.', 'There is still only one HTML file.'],
-        ['دو کلیک تاریخچه را خراب نمی‌کند: یک Back به خانه برمی‌گردد.', 'هنوز فقط یک فایل HTML است.'],
-      ],
-      stuck: [
-        { problem: ['Every click adds `/about/about`.', 'هر کلیک `/about/about` اضافه می‌کند.'], fix: ['Pass an absolute path `"/about"`, not `"about"`.', 'مسیر مطلق `"/about"` بدهید نه `"about"`.'] },
-      ],
-      files: [{ name: 'styles.css', lang: 'css', code: `[data-view] { opacity: 0; transition: opacity 0.2s ease; }\n[data-view].is-on { opacity: 1; }\n@media (prefers-reduced-motion: reduce) {\n  [data-view] { transition: none; }\n}` }],
-    },
-    {
-      stage: 'submit',
-      title: ['Push the Mini SPA', 'SPA کوچک را پوش کنید'],
-      lede: ['Hand-in is the GitHub repo plus a partner who can use Back.', 'تحویل مخزن GitHub است به‌علاوهٔ هم‌تیمی که Back را امتحان کند.'],
-      todo: [
-        ['Commit `index.html`, `app.js`, `styles.css`.', 'Push to your repo.', 'Partner: open the server, click About, press Back.'],
-        ['سه فایل را commit کنید.', 'به مخزن خودتان push کنید.', 'هم‌تیمی About و بعد Back را بزند.'],
-      ],
-      expect: [
-        ['Partner never sees a full white reload.', 'The address bar and the visible section always match.'],
-        ['هم‌تیمی reload سفید کامل نمی‌بیند.', 'نوار آدرس و بخش نمایان همیشه یکی‌اند.'],
-      ],
-      stuck: [
-        { problem: ['Partner opens `file://` and history breaks.', 'هم‌تیمی با `file://` باز می‌کند و تاریخچه می‌شکند.'], fix: ['Write in the README: `python -m http.server` then open localhost.', 'در README بنویسید اول `http.server` بعد localhost.'] },
-      ],
-      files: [{ name: 'git', lang: 'bash', code: `git init\ngit add index.html app.js styles.css README.md\ngit commit -m "Session 6 mini SPA"\ngit push -u origin main` }],
-    },
-  ],
-)
-
+/** Official CS50W projects only — sessions without a Harvard project have no walk. */
 export const sessionWalks = {
   1: search,
-  2: pyPractice,
   3: wiki,
   4: commerce,
   5: mail,
-  6: uiPractice,
   7: network,
 }

@@ -1,5 +1,6 @@
 // CS50 Web Programming deck — 8 teaching sessions.
-// Every session ends with a submit / practice section for that session only.
+// Official CS50W projects only at submit time (Search, Wiki, Commerce, Mail, Network, Capstone).
+// Sessions without a CS50 project (Python, User Interfaces) have no submit block.
 import * as Act1 from './act1'
 import * as Act2 from './act2'
 import * as Html from './actHtml'
@@ -56,13 +57,12 @@ push(10, '1', 'cs50S1Name', 'c', 1, 'CssSlide', 1, Css)
 push(10, '1', 'cs50S1Name', 'git', 1, 'GitSlide', 1, Git)
 add('1', 'cs50S1Submit', sessionWalks[1])
 
-// ── Session 2 — Python → Practice: notebooks + push ────────────────────────────
+// ── Session 2 — Python (no CS50 project this session) ──────────────────────────
 add('2', 'cs50S2Setup', [topic('jupyInstall'), topic('jupyClone'), topic('jupyBasics')])
 add('2', 'cs50S2Name', [topic('bootcampMap')])
 push(10, '2', 'cs50S2Name', 'p', 1, 'ProgrammingSlide', 1, Programming)
-add('2', 'cs50S2Submit', sessionWalks[2])
 
-// ── Session 3 — Django (library-course style, encyclopedia example) → Wiki ──
+// ── Session 3 — Django → Submit Wiki ───────────────────────────────────────────
 add('3', 'cs50S3Name', djangoSlides)
 add('3', 'cs50S3Submit', sessionWalks[3])
 
@@ -77,7 +77,7 @@ push(10, '5', 'cs50S5Name', 's', 31, 'Slide', 31, JsAdvanced)
 push(10, '5', 'cs50S5Name', 'jf', 1, 'JsFrontSlide', 1, JsFront)
 add('5', 'cs50S5Submit', sessionWalks[5])
 
-// ── Session 6 — User Interfaces → Practice: Mini SPA from this session ─────────
+// ── Session 6 — User Interfaces (no CS50 project this session) ─────────────────
 add('6', 'cs50S6Name', [
   topic('spa'),
   topic('historyApi'),
@@ -86,9 +86,7 @@ add('6', 'cs50S6Name', [
   topic('cssAnim'),
   topic('animateIn'),
   topic('uiPatterns'),
-  topic('uiActivity'),
 ])
-add('6', 'cs50S6Submit', sessionWalks[6])
 
 // ── Session 7 — Testing & CI/CD → Submit Network ───────────────────────────────
 add('7', 'cs50S7Name', [

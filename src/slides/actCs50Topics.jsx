@@ -298,25 +298,6 @@ const LESSONS = {
     },
     code: `likeBtn.onclick = async () => {\n  const was = likeBtn.classList.contains("on");\n  likeBtn.classList.toggle("on");           // optimistic\n  count.textContent = Number(count.textContent) + (was ? -1 : 1);\n  try {\n    await fetch(\`/posts/\${id}/like\`, { method: "PUT" });\n  } catch {\n    likeBtn.classList.toggle("on");         // roll back\n    count.textContent = Number(count.textContent) + (was ? 1 : -1);\n  }\n};`,
   },
-  uiActivity: {
-    lang: 'js',
-    en: { title: 'Activity: Mini SPA Shell', kicker: 'Session 6 · Practice', lede: 'In one HTML file, build two views and switch them with buttons and pushState — no framework.' },
-    fa: { title: 'فعالیت: پوستهٔ کوچک SPA', kicker: 'جلسهٔ ۶ · تمرین', lede: 'در یک فایل HTML دو نما بسازید و با دکمه و pushState عوضشان کنید — بدون فریم‌ورک.' },
-    concepts: [
-      ['Step 1', 'Two divs: #home and #about; hide one', 'دو div: #home و #about؛ یکی را پنهان کنید'],
-      ['Step 2', 'Buttons call show(view) + pushState', 'دکمه‌ها show(view) و pushState را صدا بزنند'],
-      ['Step 3', 'popstate restores the right view', 'popstate نمای درست را برگرداند'],
-      ['Step 4', 'Add a CSS transition on the visible panel', 'روی پنل visible یک transition CSS بگذارید'],
-    ],
-    visual: {
-      type: 'mock',
-      frames: [
-        { url: '/', lines: [{ en: 'Home content', fa: 'محتوای Home' }], caption: { en: 'View A', fa: 'نمای A' } },
-        { url: '/about', lines: [{ en: 'About content', fa: 'محتوای About' }], caption: { en: 'View B after click', fa: 'نمای B بعد از کلیک' } },
-      ],
-    },
-    code: `function show(name) {\n  document.querySelectorAll("[data-view]").forEach((el) => {\n    el.hidden = el.dataset.view !== name;\n  });\n}\ndocument.querySelector("#nav-about").onclick = () => {\n  history.pushState({ view: "about" }, "", "/about");\n  show("about");\n};\nwindow.onpopstate = (e) => show(e.state?.view || "home");`,
-  },
 }
 
 function TopicLesson({ lesson }) {
