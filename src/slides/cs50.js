@@ -81,15 +81,22 @@ push(TEACH, '5', 'cs50S5Name', 's', 31, 'Slide', 31, JsAdvanced) // skip JS Caps
 push(TEACH, '5', 'cs50S5Name', 'jf', 1, 'JsFrontSlide', 1, JsFront) // skip architecture finale
 add('5', 'cs50S5Submit', sessionWalks[5])
 
-// ── Session 6 — User Interfaces (no CS50 project this session) ─────────────────
+// ── Session 6 — User Interfaces = Harvard CS50W Lecture 6 (no project this week) ─
 add('6', 'cs50S6Name', [
+  topic('uiIntro'),
   topic('spa'),
+  topic('spaFetch'),
   topic('historyApi'),
-  topic('scrollEvents'),
+  topic('scrollMetrics'),
   topic('infiniteScroll'),
   topic('cssAnim'),
-  topic('animateIn'),
-  topic('uiPatterns'),
+  topic('animJs'),
+  topic('hidePosts'),
+  topic('reactWhy'),
+  topic('reactSetup'),
+  topic('reactProps'),
+  topic('reactState'),
+  topic('reactAdd'),
 ])
 
 // ── Session 7 — Testing & CI/CD → Submit Network ───────────────────────────────
